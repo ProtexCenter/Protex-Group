@@ -33,16 +33,17 @@
     {
       "id": "pm-package",
       "slot": "compact_mid_right",
-      "badge": "บริการ",
-      "title": "แพ็กเกจ PM รายปี",
-      "subtitle": "ตรวจเช็ก 4 ครั้ง/ปี พร้อมรายงานสุขภาพเครื่อง",
-      "highlight": "−20%",
-      "offer": "−20%",
-      "validUntil": "2027-01-31",
-      "image": "",
+      "badge": "ติดต่อสอบถาม",
+      "title": "ติดต่อสอบถาม",
+      "subtitle": "ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX GROUP",
+      "highlight": "PARTS",
+      "offer": "PARTS",
+      "validUntil": "2027-12-31",
+      "image": "assets/images/promotions/promo-cover-contact-parts.jpg",
       "displayMode": "image_only",
       "tone": "silver",
-      "link": "spare-parts.html"
+      "link": "contact.html",
+      "adminTitle": "ติดต่อสอบถาม (ภาพปกอะไหล่และแพล้นท์)"
     },
     {
       "id": "baghouse",
