@@ -222,11 +222,15 @@
       }
     } catch (e) {}
 
-    // 3. Fallback to static JSON file in backend/data/
+    // 3. Fallback to static JSON file in backend/data/ or frontend data/
     try {
       const localRes = await fetch(`../backend/data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
       if (localRes.ok) return await localRes.json();
     } catch (e2) {}
+    try {
+      const staticRes = await fetch(`data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
+      if (staticRes.ok) return await staticRes.json();
+    } catch (e3) {}
 
     return state.data[fallbackKey] || {};
   }

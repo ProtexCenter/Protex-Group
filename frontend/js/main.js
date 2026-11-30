@@ -903,6 +903,12 @@
           const localPr = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (localPr.ok) promos = await localPr.json();
         } catch (e2) {}
+        if (!promos.banners || !promos.banners.length) {
+          try {
+            const staticPr = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+            if (staticPr.ok) promos = await staticPr.json();
+          } catch (e3) {}
+        }
       }
     }
 
@@ -1415,6 +1421,12 @@
             const localRes = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
             if (localRes.ok) data = await localRes.json();
           } catch (e2) {}
+          if (!data.banners || !data.banners.length) {
+            try {
+              const staticRes = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+              if (staticRes.ok) data = await staticRes.json();
+            } catch (e3) {}
+          }
         }
       }
 
