@@ -18,16 +18,17 @@
     {
       "id": "rap-upgrade",
       "slot": "compact_top_right",
-      "badge": "อัปเกรด",
-      "title": "เปลี่ยนแพล้นท์เดิมเป็นระบบรีไซเคิล",
-      "subtitle": "ผ่อน 0% นาน 24 เดือน สำหรับชุด RAP",
-      "highlight": "0%",
-      "offer": "0%",
-      "validUntil": "2027-03-31",
-      "image": "",
+      "badge": "โปรโมชั่นพิเศษ",
+      "title": "ติดต่อสอบถาม โปรโมชั่นพิเศษ สำหรับลูกค้าที่สนใจซื้อแพล้นท์",
+      "adminTitle": "ติดต่อสอบถาม โปรโมชั่นพิเศษ สำหรับลูกค้าที่สนใจซื้อแพล้นท์",
+      "subtitle": "แพล้นท์ยางมะตอย • ระบบถังจัดเก็บ • งานติดตั้งครบวงจร",
+      "highlight": "SPECIAL",
+      "offer": "SPECIAL",
+      "validUntil": "2027-12-31",
+      "image": "assets/images/promotions/promo-contact-special.jpg",
       "displayMode": "image_only",
       "tone": "pearl",
-      "link": "index.html#hot-re"
+      "link": "contact.html"
     },
     {
       "id": "pm-package",
