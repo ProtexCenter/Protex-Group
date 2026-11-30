@@ -1829,6 +1829,8 @@
     });
 
     const form = document.getElementById('inquiryForm');
+    initLiquidGlassDropdown();
+
     if (form) {
       form.addEventListener('submit', async (e) => {
         e.preventDefault();
@@ -1861,6 +1863,153 @@
         }
       });
     }
+  }
+
+  function initLiquidGlassDropdown() {
+    const wrap = document.getElementById('inqTopicWrap');
+    if (!wrap) return;
+
+    const trigger = wrap.querySelector('.glass-select-trigger');
+    const popover = wrap.querySelector('.glass-select-popover');
+    const nativeSelect = wrap.querySelector('.glass-select-native');
+    const valueDisplay = wrap.querySelector('.glass-select-value');
+    const options = Array.from(wrap.querySelectorAll('.glass-select-option'));
+
+    if (!trigger || !popover || !nativeSelect || !valueDisplay || options.length === 0) return;
+
+    function setSelection(val, emitChange = true) {
+      let matchedOpt = null;
+      options.forEach((opt) => {
+        const isMatch = opt.dataset.value === val;
+        opt.classList.toggle('is-selected', isMatch);
+        opt.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        if (isMatch) matchedOpt = opt;
+      });
+
+      if (!matchedOpt && options.length > 0) {
+        matchedOpt = options[0];
+        matchedOpt.classList.add('is-selected');
+        matchedOpt.setAttribute('aria-selected', 'true');
+      }
+
+      if (matchedOpt) {
+        const label = matchedOpt.querySelector('.glass-select-option-text')?.textContent.trim() || matchedOpt.textContent.trim();
+        valueDisplay.textContent = label;
+        nativeSelect.value = matchedOpt.dataset.value;
+        if (emitChange) {
+          nativeSelect.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+      }
+    }
+
+    function openDropdown() {
+      wrap.classList.add('is-open');
+      trigger.setAttribute('aria-expanded', 'true');
+      const selected = wrap.querySelector('.glass-select-option.is-selected');
+      if (selected) {
+        options.forEach(o => o.classList.remove('is-highlighted'));
+        selected.classList.add('is-highlighted');
+        selected.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function closeDropdown() {
+      wrap.classList.remove('is-open');
+      trigger.setAttribute('aria-expanded', 'false');
+      options.forEach(o => o.classList.remove('is-highlighted'));
+    }
+
+    function toggleDropdown() {
+      if (wrap.classList.contains('is-open')) {
+        closeDropdown();
+      } else {
+        openDropdown();
+      }
+    }
+
+    trigger.addEventListener('click', (e) => {
+      e.preventDefault();
+      toggleDropdown();
+    });
+
+    options.forEach((opt) => {
+      opt.addEventListener('click', (e) => {
+        e.stopPropagation();
+        setSelection(opt.dataset.value, true);
+        closeDropdown();
+        trigger.focus();
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!wrap.contains(e.target)) {
+        closeDropdown();
+      }
+    });
+
+    trigger.addEventListener('keydown', (e) => {
+      const isOpen = wrap.classList.contains('is-open');
+
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp' || e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        if (!isOpen) {
+          openDropdown();
+          return;
+        }
+      }
+
+      if (isOpen) {
+        const highlighted = wrap.querySelector('.glass-select-option.is-highlighted') || wrap.querySelector('.glass-select-option.is-selected');
+        let idx = options.indexOf(highlighted);
+
+        if (e.key === 'ArrowDown') {
+          e.preventDefault();
+          idx = (idx + 1) % options.length;
+          options.forEach(o => o.classList.remove('is-highlighted'));
+          options[idx].classList.add('is-highlighted');
+          options[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'ArrowUp') {
+          e.preventDefault();
+          idx = (idx - 1 + options.length) % options.length;
+          options.forEach(o => o.classList.remove('is-highlighted'));
+          options[idx].classList.add('is-highlighted');
+          options[idx].scrollIntoView({ block: 'nearest' });
+        } else if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          if (idx >= 0 && options[idx]) {
+            setSelection(options[idx].dataset.value, true);
+          }
+          closeDropdown();
+          trigger.focus();
+        } else if (e.key === 'Escape') {
+          e.preventDefault();
+          closeDropdown();
+          trigger.focus();
+        } else if (e.key === 'Tab') {
+          closeDropdown();
+        }
+      }
+    });
+
+    const form = wrap.closest('form');
+    if (form) {
+      form.addEventListener('reset', () => {
+        setTimeout(() => {
+          setSelection(options[0]?.dataset.value || 'new-plant', false);
+        }, 10);
+      });
+    }
+
+    try {
+      const urlParams = new URLSearchParams(window.location.search);
+      const paramTopic = urlParams.get('topic');
+      if (paramTopic) {
+        const match = options.find(o => o.dataset.value === paramTopic);
+        if (match) {
+          setSelection(paramTopic, false);
+        }
+      }
+    } catch (err) { }
   }
 
   async function initAfterSalesPage() {

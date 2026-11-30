@@ -8767,6 +8767,224 @@ main>.section--tight:last-of-type {
   resize: vertical;
 }
 
+/* ==========================================================================
+   Custom Liquid Glass Dropdown (Ultra-Clear iOS 27 Liquid Glass Style)
+   ========================================================================== */
+.field--custom-dropdown {
+  position: relative;
+  z-index: 20;
+}
+
+.glass-select-wrapper {
+  position: relative;
+  width: 100%;
+}
+
+/* Native select is kept accessible to form submission & screen readers, but visually hidden */
+.glass-select-native {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Trigger Button */
+.glass-select-trigger {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.86);
+  backdrop-filter: blur(18px) saturate(180%);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  cursor: pointer;
+  box-sizing: border-box;
+  text-align: left;
+  font-family: inherit;
+  transition: border-color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              box-shadow 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              background 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.glass-select-trigger:hover {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(15, 23, 42, 0.22);
+}
+
+.glass-select-trigger:focus,
+.glass-select-trigger:focus-visible,
+.glass-select-wrapper.is-open .glass-select-trigger {
+  outline: none;
+  background: #FFFFFF;
+  border-color: rgba(220, 38, 38, 0.55);
+  box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.10);
+}
+
+.glass-select-value {
+  font-size: 14px;
+  font-weight: 500;
+  color: #0F172A;
+  line-height: 1.45;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+  min-width: 0;
+}
+
+.glass-select-chevron {
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #64748B;
+  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              color 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.glass-select-chevron svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.glass-select-wrapper.is-open .glass-select-chevron {
+  transform: rotate(180deg);
+  color: #DC2626;
+}
+
+/* Liquid Glass Popover Panel */
+.glass-select-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  right: 0;
+  z-index: 120;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.86) 100%);
+  backdrop-filter: blur(28px) saturate(200%);
+  -webkit-backdrop-filter: blur(28px) saturate(200%);
+  border: 1px solid rgba(255, 255, 255, 0.95);
+  border-radius: 20px;
+  padding: 6px;
+  box-shadow:
+    0 20px 48px -12px rgba(15, 23, 42, 0.18),
+    0 4px 14px -4px rgba(15, 23, 42, 0.08),
+    inset 0 1px 0 rgba(255, 255, 255, 1);
+  box-sizing: border-box;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-8px) scale(0.985);
+  transform-origin: top center;
+  transition: opacity 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+              transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+              visibility 0.25s;
+}
+
+.glass-select-wrapper.is-open .glass-select-popover {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translateY(0) scale(1);
+}
+
+/* Option List */
+.glass-select-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 290px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2px;
+}
+
+.glass-select-list::-webkit-scrollbar {
+  width: 5px;
+}
+
+.glass-select-list::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.glass-select-list::-webkit-scrollbar-thumb {
+  background: rgba(15, 23, 42, 0.14);
+  border-radius: 99px;
+}
+
+.glass-select-list::-webkit-scrollbar-thumb:hover {
+  background: rgba(15, 23, 42, 0.25);
+}
+
+/* Option Item */
+.glass-select-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 14px;
+  border-radius: 13px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #1E293B;
+  cursor: pointer;
+  line-height: 1.4;
+  outline: none;
+  user-select: none;
+  transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  position: relative;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.glass-select-option:hover,
+.glass-select-option.is-highlighted {
+  background: rgba(220, 38, 38, 0.06);
+  color: #B91C1C;
+  transform: translateX(2px);
+}
+
+.glass-select-option.is-selected {
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.10) 0%, rgba(220, 38, 38, 0.04) 100%);
+  color: #DC2626;
+  font-weight: 600;
+}
+
+.glass-select-option-text {
+  flex: 1;
+}
+
+.glass-select-check {
+  flex-shrink: 0;
+  width: 18px;
+  height: 18px;
+  display: none;
+  color: #DC2626;
+  stroke: #DC2626;
+}
+
+.glass-select-option.is-selected .glass-select-check {
+  display: inline-block;
+}
+
 .inquiry-form__foot {
   display: flex;
   flex-wrap: wrap;
