@@ -740,29 +740,48 @@
 
   /* =========================================================================
      5.1 SEQUENTIAL TIMELINE ANIMATION (มาตรฐานการดูแลตลอดอายุแพล้นท์)
+     - Progressive flow: Point 1 -> Line 1->2 -> Point 2 -> Line 2->3 -> Point 3 -> Line 3->4 -> Point 4
+     - Point 4 has ZERO line continuing!
      ========================================================================= */
   function initPlantCareTimeline() {
     const timeline = document.getElementById('plantCareTimeline') || document.querySelector('.timeline');
     if (!timeline) return;
 
     const items = timeline.querySelectorAll('.timeline__item, .timeline li');
-    const trackFill = document.getElementById('timelineProgressLine') || timeline.querySelector('.timeline__track-progress');
+    if (!items.length) return;
 
     let hasTriggered = false;
+    const STEP_DURATION = 380; // duration for each segment to fill in ms
+
     function triggerSequence() {
       if (hasTriggered) return;
       hasTriggered = true;
       timeline.classList.add('is-animated');
 
-      if (trackFill) {
-        trackFill.style.transform = 'scaleY(1)';
-      }
+      // Step 1 (0ms): Point 1 active + Connector 1 starts drawing 1 -> 2
+      items[0]?.classList.add('is-active', 'is-visible');
+      const conn1 = items[0]?.querySelector('.timeline__connector-fill');
+      if (conn1) conn1.style.transform = 'scaleY(1)';
 
-      items.forEach((item, index) => {
-        setTimeout(() => {
-          item.classList.add('is-active', 'is-visible');
-        }, index * 250);
-      });
+      // Step 2 (+380ms): Line 1 arrives at Point 2 -> Point 2 active + Connector 2 starts drawing 2 -> 3
+      setTimeout(() => {
+        items[1]?.classList.add('is-active', 'is-visible');
+        const conn2 = items[1]?.querySelector('.timeline__connector-fill');
+        if (conn2) conn2.style.transform = 'scaleY(1)';
+      }, STEP_DURATION);
+
+      // Step 3 (+760ms): Line 2 arrives at Point 3 -> Point 3 active + Connector 3 starts drawing 3 -> 4
+      setTimeout(() => {
+        items[2]?.classList.add('is-active', 'is-visible');
+        const conn3 = items[2]?.querySelector('.timeline__connector-fill');
+        if (conn3) conn3.style.transform = 'scaleY(1)';
+      }, STEP_DURATION * 2);
+
+      // Step 4 (+1140ms): Line 3 arrives at Point 4 -> Point 4 active (NO line continues!)
+      setTimeout(() => {
+        items[3]?.classList.add('is-active', 'is-visible');
+        // Point 4 is terminal — no connector line exists
+      }, STEP_DURATION * 3);
     }
 
     // Touch & mobile interaction: highlight tapped step

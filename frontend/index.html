@@ -907,8 +907,6 @@
         <aside class="timeline glass reveal" id="plantCareTimeline" aria-label="มาตรฐานการดูแลตลอดอายุแพล้นท์">
           <h3 class="h3">มาตรฐานการดูแลตลอดอายุแพล้นท์</h3>
           <ol class="timeline__list">
-            <span class="timeline__track-base" aria-hidden="true"></span>
-            <span class="timeline__track-progress" id="timelineProgressLine" aria-hidden="true"></span>
             <li class="timeline__item" data-step="1">
               <span class="timeline__node" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
@@ -917,6 +915,10 @@
                     d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
                 </svg>
               </span>
+              <div class="timeline__connector" data-connector="1" aria-hidden="true">
+                <span class="timeline__connector-base"></span>
+                <span class="timeline__connector-fill"></span>
+              </div>
               <div class="timeline__body">
                 <span class="timeline__when">สิทธิพิเศษส่งมอบ</span>
                 <strong class="timeline__headline"><span class="timeline__step-num">1.</span> ดูแล Service ฟรี 5 ครั้ง</strong>
@@ -933,6 +935,10 @@
                   <circle cx="7" cy="18" r="2" />
                 </svg>
               </span>
+              <div class="timeline__connector" data-connector="2" aria-hidden="true">
+                <span class="timeline__connector-base"></span>
+                <span class="timeline__connector-fill"></span>
+              </div>
               <div class="timeline__body">
                 <span class="timeline__when">บริการหลังการขาย 24/7</span>
                 <strong class="timeline__headline"><span class="timeline__step-num">2.</span> ดูแล หลังการขายตลอดการใช้งาน</strong>
@@ -947,6 +953,10 @@
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                 </svg>
               </span>
+              <div class="timeline__connector" data-connector="3" aria-hidden="true">
+                <span class="timeline__connector-base"></span>
+                <span class="timeline__connector-fill"></span>
+              </div>
               <div class="timeline__body">
                 <span class="timeline__when">ตามรอบระยะมาตรฐาน</span>
                 <strong class="timeline__headline"><span class="timeline__step-num">3.</span> เช๊คฟรี</strong>
@@ -960,6 +970,7 @@
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </span>
+              <!-- จุดที่ 4 จุดสิ้นสุดสมบูรณ์: ไม่มีเส้นเชื่อมโยงออกไปไหนเด็ดขาด -->
               <div class="timeline__body">
                 <span class="timeline__when">รับประกันความมั่นใจ</span>
                 <strong class="timeline__headline"><span class="timeline__step-num">4.</span> ดูแลตลอดการใช้งาน</strong>
