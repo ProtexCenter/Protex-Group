@@ -3668,12 +3668,13 @@ select.adm-ord-status-select:focus {
   cursor: pointer;
   border-radius: 16px;
   overflow: hidden;
-  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  transition: box-shadow 0.25s ease;
+  transform: none !important;
 }
 
 .adm-bento-admin-card__preview:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 24px -10px rgba(15, 23, 42, 0.22);
+  transform: none !important;
+  box-shadow: 0 4px 12px -4px rgba(15, 23, 42, 0.14);
 }
 
 .adm-bento-size-pill {
@@ -3763,12 +3764,13 @@ select.adm-ord-status-select:focus {
   object-fit: cover !important;
   object-position: center !important;
   z-index: 0;
-  transition: transform 0.45s ease;
+  transform: none !important;
+  transition: none !important;
   display: block;
 }
 
 .adm-bento-mock:hover .adm-bento-mock__img {
-  transform: scale(1.045);
+  transform: none !important;
 }
 
 .adm-bento-mock__scrim {

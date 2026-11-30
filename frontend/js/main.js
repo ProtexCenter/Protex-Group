@@ -829,7 +829,7 @@
         const imgSrc = hasImg ? (b.image.startsWith('data:') ? b.image : `${esc(b.image)}${b.image.includes('?') ? '&' : '?'}v=${b._updatedAt || Date.now()}`) : '';
 
         return `
-        <article class="promo-card ${hero ? 'promo-card--hero' : ''} ${span === 6 ? 'is-full' : ''} glass glass-interactive" style="--span:${span}" data-promo-slot="${esc(b.slot || '')}">
+        <article class="promo-card ${hero ? 'promo-card--hero' : ''} ${span === 6 ? 'is-full' : ''} glass" style="--span:${span}" data-promo-slot="${esc(b.slot || '')}">
           <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'โปรโมชั่น PROTEX')}">
             ${
               hasImg

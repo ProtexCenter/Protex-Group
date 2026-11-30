@@ -3173,6 +3173,16 @@ main>.section--tight:last-of-type {
   border-radius: 32px;
   padding: 10px;
   display: flex;
+  transform: none !important;
+  transition: border-color var(--t-fast) var(--ease), box-shadow var(--t-fast) var(--ease) !important;
+}
+
+.promo-card:hover,
+.promo-card:active,
+.promo-card.glass-interactive:hover,
+.promo-card.glass-interactive:active {
+  transform: none !important;
+  animation: none !important;
 }
 
 .promo-card--hero {
@@ -3235,12 +3245,15 @@ main>.section--tight:last-of-type {
   object-fit: cover !important;
   object-position: center !important;
   z-index: 0;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+  transform: none !important;
+  transition: none !important;
   display: block;
 }
 
-.promo-card:hover .promo-art>img.promo-art__img {
-  transform: scale(1.035);
+.promo-card:hover .promo-art>img.promo-art__img,
+.promo-art>img.promo-art__img:hover {
+  transform: none !important;
+  animation: none !important;
 }
 
 .promo-art__scrim {
@@ -3286,7 +3299,7 @@ main>.section--tight:last-of-type {
 }
 
 .promo-card:hover .promo-art__plant {
-  transform: translate3d(-2%, -2%, 0) scale(1.03);
+  transform: none !important;
 }
 
 .promo-art.ph--crimson .promo-art__plant,
@@ -3360,7 +3373,7 @@ main>.section--tight:last-of-type {
 }
 
 .promo-card:hover .promo-art__go {
-  transform: translateX(4px) rotate(-45deg);
+  transform: none !important;
 }
 
 .ph--crimson .chip,
