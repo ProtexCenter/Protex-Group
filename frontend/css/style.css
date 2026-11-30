@@ -3160,7 +3160,7 @@ main>.section--tight:last-of-type {
   z-index: 3;
 }
 
-/* Promotions showcase (auto-balanced) */
+/* Promotions showcase (auto-balanced & fixed slot coordinates) */
 .promo-grid {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
@@ -3187,6 +3187,77 @@ main>.section--tight:last-of-type {
 
 .promo-card--hero {
   grid-row: span 2;
+}
+
+/* --------------------------------------------------------------------------
+   Strict Bento 5-Slot Grid Locking (Coordinates per [data-promo-slot])
+   -------------------------------------------------------------------------- */
+@media (min-width: 900px) {
+  .promo-grid {
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+  }
+
+  /* Slot 1: Featured 2x2 (Top Left) */
+  .promo-card[data-promo-slot="featured_top_left"] {
+    grid-column: 1 / 5 !important;
+    grid-row: 1 / 3 !important;
+    min-height: 576px;
+  }
+
+  /* Slot 2: Compact (Top Right) */
+  .promo-card[data-promo-slot="compact_top_right"] {
+    grid-column: 5 / 7 !important;
+    grid-row: 1 / 2 !important;
+  }
+
+  /* Slot 3: Compact (Mid Right) */
+  .promo-card[data-promo-slot="compact_mid_right"] {
+    grid-column: 5 / 7 !important;
+    grid-row: 2 / 3 !important;
+  }
+
+  /* Slot 4: Wide (Bottom Left) */
+  .promo-card[data-promo-slot="wide_bottom_left"] {
+    grid-column: 1 / 4 !important;
+    grid-row: 3 / 4 !important;
+  }
+
+  /* Slot 5: Wide (Bottom Right) */
+  .promo-card[data-promo-slot="wide_bottom_right"] {
+    grid-column: 4 / 7 !important;
+    grid-row: 3 / 4 !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 899px) {
+  .promo-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+
+  .promo-card[data-promo-slot="featured_top_left"] {
+    grid-column: 1 / 3 !important;
+    grid-row: auto !important;
+  }
+
+  .promo-card[data-promo-slot="compact_top_right"] {
+    grid-column: 1 / 2 !important;
+    grid-row: auto !important;
+  }
+
+  .promo-card[data-promo-slot="compact_mid_right"] {
+    grid-column: 2 / 3 !important;
+    grid-row: auto !important;
+  }
+
+  .promo-card[data-promo-slot="wide_bottom_left"] {
+    grid-column: 1 / 2 !important;
+    grid-row: auto !important;
+  }
+
+  .promo-card[data-promo-slot="wide_bottom_right"] {
+    grid-column: 2 / 3 !important;
+    grid-row: auto !important;
+  }
 }
 
 .promo-art {

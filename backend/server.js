@@ -609,6 +609,14 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
 
   // If saving promotions, also cross-sync partsMarquee into spare-parts.json
   if (collection === 'promotions') {
+    if (payload && Array.isArray(payload.banners)) {
+      const SLOT_ORDER = ['featured_top_left', 'compact_top_right', 'compact_mid_right', 'wide_bottom_left', 'wide_bottom_right'];
+      payload.banners.sort((a, b) => {
+        const idxA = SLOT_ORDER.indexOf(a && a.slot);
+        const idxB = SLOT_ORDER.indexOf(b && b.slot);
+        return (idxA !== -1 ? idxA : 99) - (idxB !== -1 ? idxB : 99);
+      });
+    }
     await writeJSON('promotions', payload);
     if (Array.isArray(payload.partsMarquee)) {
       try {

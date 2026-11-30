@@ -795,34 +795,121 @@
     video.addEventListener('canplay', tryPlay, { once: true });
   }
 
-  function renderPromotionsGrid(container, banners) {
-    if (!container) return;
-    if (!banners || !banners.length) {
-      container.innerHTML = '<div class="empty-state glass"><p>ยังไม่มีรายการโปรโมชั่น</p></div>';
-      return;
-    }
+  const BENTO_SLOT_ORDER = [
+    'featured_top_left',
+    'compact_top_right',
+    'compact_mid_right',
+    'wide_bottom_left',
+    'wide_bottom_right',
+  ];
 
-    // Auto-balancing spans on a 6-column grid so any count (1, 2, 3, 4, 5, 6+) fills cleanly
-    const count = banners.length;
-    const spanFor = (b, idx) => {
-      if (count === 1) return 6;
-      if (count === 2) return 3;
+  const BENTO_SLOT_DEFAULTS = {
+    featured_top_left: {
+      id: 'year-end',
+      slot: 'featured_top_left',
+      badge: 'แคมเปญพิเศษ',
+      title: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
+      adminTitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
+      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX GROUP',
+      highlight: 'SPECIAL',
+      offer: 'SPECIAL',
+      validUntil: '2027-12-31',
+      image: 'assets/images/promotions/promo-asphalt-discount.jpg',
+      displayMode: 'image_only',
+      tone: 'crimson',
+      link: 'design-plant.html',
+    },
+    compact_top_right: {
+      id: 'rap-upgrade',
+      slot: 'compact_top_right',
+      badge: 'อัปเกรด',
+      title: 'เปลี่ยนแพล้นท์เดิมเป็นระบบรีไซเคิล',
+      adminTitle: 'เปลี่ยนแพล้นท์เดิมเป็นระบบรีไซเคิล (RAP Upgrade)',
+      subtitle: 'ผ่อน 0% นาน 24 เดือน สำหรับชุด RAP',
+      highlight: '0%',
+      offer: '0%',
+      validUntil: '2027-03-31',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'pearl',
+      link: 'index.html#hot-re',
+    },
+    compact_mid_right: {
+      id: 'pm-package',
+      slot: 'compact_mid_right',
+      badge: 'บริการ',
+      title: 'แพ็กเกจ PM รายปี',
+      adminTitle: 'แพ็กเกจ PM รายปี ตรวจเช็กสุขภาพเครื่อง',
+      subtitle: 'ตรวจเช็ก 4 ครั้ง/ปี พร้อมรายงานสุขภาพเครื่อง',
+      highlight: '−20%',
+      offer: '−20%',
+      validUntil: '2027-01-31',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'silver',
+      link: 'spare-parts.html',
+    },
+    wide_bottom_left: {
+      id: 'baghouse',
+      slot: 'wide_bottom_left',
+      badge: 'สิ่งแวดล้อม',
+      title: 'ถุงกรอง Baghouse ชุดใหม่',
+      adminTitle: 'ถุงกรอง Baghouse ชุดใหม่ ซื้อครบชุดแถมติดตั้ง',
+      subtitle: 'ซื้อครบชุด แถมค่าติดตั้ง',
+      highlight: 'FREE',
+      offer: 'FREE',
+      validUntil: '2027-02-28',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'deep',
+      link: 'spare-parts.html',
+    },
+    wide_bottom_right: {
+      id: 'trade-in',
+      slot: 'wide_bottom_right',
+      badge: 'เทิร์นแพล้นท์',
+      title: 'นำแพล้นท์เก่ามาแลกรุ่นใหม่',
+      adminTitle: 'นำแพล้นท์เก่ามาแลกรุ่นใหม่ ประเมินถึงหน้างาน',
+      subtitle: 'ประเมินราคาโดยวิศวกรถึงหน้างาน',
+      highlight: 'TRADE',
+      offer: 'TRADE',
+      validUntil: '2027-06-30',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'pearl',
+      link: 'promotions.html',
+    },
+  };
+
+  function normalizePromoBanners(rawBanners) {
+    const list = Array.isArray(rawBanners) ? [...rawBanners] : [];
+    return BENTO_SLOT_ORDER.map((slotKey, idx) => {
+      const found = list.find((b) => b && b.slot === slotKey);
+      if (found) {
+        return { ...BENTO_SLOT_DEFAULTS[slotKey], ...found, slot: slotKey };
+      }
+      if (list[idx] && (!list[idx].slot || !BENTO_SLOT_ORDER.includes(list[idx].slot))) {
+        return { ...BENTO_SLOT_DEFAULTS[slotKey], ...list[idx], slot: slotKey };
+      }
+      return { ...BENTO_SLOT_DEFAULTS[slotKey] };
+    });
+  }
+
+  function renderPromotionsGrid(container, rawBanners) {
+    if (!container) return;
+    const banners = normalizePromoBanners(rawBanners);
+
+    const spanFor = (b) => {
       if (b && b.slot === 'featured_top_left') return 4;
       if (b && (b.slot === 'compact_top_right' || b.slot === 'compact_mid_right')) return 2;
       if (b && (b.slot === 'wide_bottom_left' || b.slot === 'wide_bottom_right')) return 3;
-      if (idx === 0) return 4;
-      if (idx === 1 || idx === 2) return 2;
-      const rem = count - 3;
-      const pos = idx - 3;
-      if (rem % 3 === 1 && pos === rem - 1) return 6;
-      if (rem % 3 === 2 && pos >= rem - 2) return 3;
       return 2;
     };
 
     container.innerHTML = banners
       .map((b, idx) => {
-        const span = spanFor(b, idx);
-        const hero = (b.slot === 'featured_top_left' || idx === 0) && count >= 3;
+        const span = spanFor(b);
+        const hero = b.slot === 'featured_top_left';
         const tone = b.tone ? `ph--${esc(b.tone)}` : '';
         const hasImg = Boolean(b.image && String(b.image).trim());
         const plantArt = idx % 2 === 0 ? 'assets/images/renders/plant-fully-hot.svg' : 'assets/images/renders/plant-hot-re.svg';

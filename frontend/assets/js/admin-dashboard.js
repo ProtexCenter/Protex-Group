@@ -200,12 +200,21 @@
   }
 
   async function fetchCollection(name, fallbackKey) {
+    const wrapData = (d) => {
+      if (d && typeof d === 'object') {
+        if (name === 'promotions' && Array.isArray(d.banners)) {
+          d.banners = normalizePromoBanners(d.banners);
+        }
+      }
+      return d;
+    };
+
     // 1. Check client localStorage first (user edits persist 100% without backend!)
     try {
       const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + name);
       if (storedRaw) {
         const parsed = JSON.parse(storedRaw);
-        if (parsed && typeof parsed === 'object') return parsed;
+        if (parsed && typeof parsed === 'object') return wrapData(parsed);
       }
     } catch (e) {}
 
@@ -218,24 +227,27 @@
       });
       if (res.ok) {
         const data = await res.json();
-        if (data && typeof data === 'object') return data;
+        if (data && typeof data === 'object') return wrapData(data);
       }
     } catch (e) {}
 
     // 3. Fallback to static JSON file in backend/data/ or frontend data/
     try {
       const localRes = await fetch(`../backend/data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (localRes.ok) return await localRes.json();
+      if (localRes.ok) return wrapData(await localRes.json());
     } catch (e2) {}
     try {
       const staticRes = await fetch(`data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (staticRes.ok) return await staticRes.json();
+      if (staticRes.ok) return wrapData(await staticRes.json());
     } catch (e3) {}
 
-    return state.data[fallbackKey] || {};
+    return wrapData(state.data[fallbackKey] || {});
   }
 
   async function saveCollection(name, payload) {
+    if (name === 'promotions' && payload && Array.isArray(payload.banners)) {
+      payload.banners = normalizePromoBanners(payload.banners);
+    }
     if (payload && typeof payload === 'object' && !Array.isArray(payload)) {
       payload._updatedAt = Date.now();
     }
@@ -2914,6 +2926,98 @@
     'wide_bottom_right',
   ];
 
+  const BENTO_SLOT_DEFAULTS = {
+    featured_top_left: {
+      id: 'year-end',
+      slot: 'featured_top_left',
+      badge: 'แคมเปญพิเศษ',
+      title: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
+      adminTitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
+      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX GROUP',
+      highlight: 'SPECIAL',
+      offer: 'SPECIAL',
+      validUntil: '2027-12-31',
+      image: 'assets/images/promotions/promo-asphalt-discount.jpg',
+      displayMode: 'image_only',
+      tone: 'crimson',
+      link: 'design-plant.html',
+    },
+    compact_top_right: {
+      id: 'rap-upgrade',
+      slot: 'compact_top_right',
+      badge: 'อัปเกรด',
+      title: 'เปลี่ยนแพล้นท์เดิมเป็นระบบรีไซเคิล',
+      adminTitle: 'เปลี่ยนแพล้นท์เดิมเป็นระบบรีไซเคิล (RAP Upgrade)',
+      subtitle: 'ผ่อน 0% นาน 24 เดือน สำหรับชุด RAP',
+      highlight: '0%',
+      offer: '0%',
+      validUntil: '2027-03-31',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'pearl',
+      link: 'index.html#hot-re',
+    },
+    compact_mid_right: {
+      id: 'pm-package',
+      slot: 'compact_mid_right',
+      badge: 'บริการ',
+      title: 'แพ็กเกจ PM รายปี',
+      adminTitle: 'แพ็กเกจ PM รายปี ตรวจเช็กสุขภาพเครื่อง',
+      subtitle: 'ตรวจเช็ก 4 ครั้ง/ปี พร้อมรายงานสุขภาพเครื่อง',
+      highlight: '−20%',
+      offer: '−20%',
+      validUntil: '2027-01-31',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'silver',
+      link: 'spare-parts.html',
+    },
+    wide_bottom_left: {
+      id: 'baghouse',
+      slot: 'wide_bottom_left',
+      badge: 'สิ่งแวดล้อม',
+      title: 'ถุงกรอง Baghouse ชุดใหม่',
+      adminTitle: 'ถุงกรอง Baghouse ชุดใหม่ ซื้อครบชุดแถมติดตั้ง',
+      subtitle: 'ซื้อครบชุด แถมค่าติดตั้ง',
+      highlight: 'FREE',
+      offer: 'FREE',
+      validUntil: '2027-02-28',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'deep',
+      link: 'spare-parts.html',
+    },
+    wide_bottom_right: {
+      id: 'trade-in',
+      slot: 'wide_bottom_right',
+      badge: 'เทิร์นแพล้นท์',
+      title: 'นำแพล้นท์เก่ามาแลกรุ่นใหม่',
+      adminTitle: 'นำแพล้นท์เก่ามาแลกรุ่นใหม่ ประเมินถึงหน้างาน',
+      subtitle: 'ประเมินราคาโดยวิศวกรถึงหน้างาน',
+      highlight: 'TRADE',
+      offer: 'TRADE',
+      validUntil: '2027-06-30',
+      image: '',
+      displayMode: 'image_only',
+      tone: 'pearl',
+      link: 'promotions.html',
+    },
+  };
+
+  function normalizePromoBanners(rawBanners) {
+    const list = Array.isArray(rawBanners) ? [...rawBanners] : [];
+    return PROMO_BENTO_SLOT_ORDER.map((slotKey, idx) => {
+      const found = list.find((b) => b && b.slot === slotKey);
+      if (found) {
+        return { ...BENTO_SLOT_DEFAULTS[slotKey], ...found, slot: slotKey };
+      }
+      if (list[idx] && (!list[idx].slot || !PROMO_BENTO_SLOT_ORDER.includes(list[idx].slot))) {
+        return { ...BENTO_SLOT_DEFAULTS[slotKey], ...list[idx], slot: slotKey };
+      }
+      return { ...BENTO_SLOT_DEFAULTS[slotKey] };
+    });
+  }
+
   function getPromoSlotMeta(item, idx = 0) {
     const fallbackSlot = PROMO_BENTO_SLOT_ORDER[idx] || 'compact_top_right';
     const key = item && item.slot && PROMO_BENTO_SLOTS[item.slot] ? item.slot : fallbackSlot;
@@ -2968,18 +3072,20 @@
 
     let listHTML = '';
     if (sub === 'banners') {
-      listHTML = banners
+      const normalizedBanners = normalizePromoBanners(banners);
+      state.data.promotions.banners = normalizedBanners;
+      listHTML = normalizedBanners
         .map((b, idx) => {
           const slotMeta = getPromoSlotMeta(b, idx);
           const imgStatusLabel = b.image ? '✓ อัปโหลดรูปภาพแล้ว' : 'ใช้ลายมาตรฐาน';
           const linkLabel = b.link ? b.link : 'ไม่ได้ระบุลิงก์';
           return `
-          <article class="adm-item-card adm-bento-admin-card">
+          <article class="adm-item-card adm-bento-admin-card" data-promo-slot="${esc(slotMeta.key)}">
             <div class="adm-bento-admin-card__head">
               <span class="adm-bento-slot-pill">${esc(slotMeta.shortPos)}</span>
               <span class="adm-bento-mode-pill ${b.image ? 'is-custom-img' : ''}">${esc(imgStatusLabel)} · รูปภาพล้วน</span>
             </div>
-            <div class="adm-bento-admin-card__preview" data-bn-edit="${esc(b.id)}" title="คลิกเพื่อเปลี่ยนรูปภาพหรือตั้งค่า">
+            <div class="adm-bento-admin-card__preview" data-bn-edit="${esc(slotMeta.key)}" title="คลิกเพื่อเปลี่ยนรูปภาพหรือตั้งค่า">
               ${buildPromoCardVisualPreviewHTML(b, slotMeta)}
             </div>
             <div class="adm-item-card__body adm-bento-admin-card__body">
@@ -2991,11 +3097,11 @@
               <span class="adm-item-card__meta">ลิงก์ปลายทาง: <strong>${esc(linkLabel)}</strong></span>
             </div>
             <div class="adm-item-card__foot adm-bento-admin-card__foot">
-              <button type="button" class="adm-btn adm-btn--red adm-btn--sm adm-bento-edit-btn" data-bn-edit="${esc(b.id)}">
+              <button type="button" class="adm-btn adm-btn--red adm-btn--sm adm-bento-edit-btn" data-bn-edit="${esc(slotMeta.key)}">
                 <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
                 <span>เปลี่ยนรูปภาพ / ตั้งค่า</span>
               </button>
-              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-bn-del="${esc(b.id)}">ลบ</button>
+              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-bn-del="${esc(slotMeta.key)}" title="ลบรูปภาพและรีเซ็ตช่องนี้เป็นค่ามาตรฐาน">ลบรูป / รีเซ็ต</button>
             </div>
           </article>`;
         })
@@ -3095,26 +3201,46 @@
     );
 
     container.querySelector('#admAddPromoBtn')?.addEventListener('click', () => {
-      if (sub === 'banners') openBannerEditor(null, banners.length);
+      if (sub === 'banners') {
+        const bannersList = normalizePromoBanners(state.data.promotions.banners);
+        const emptyIdx = bannersList.findIndex((b) => !b.image);
+        const targetIdx = emptyIdx !== -1 ? emptyIdx : 0;
+        openBannerEditor(bannersList[targetIdx], targetIdx);
+      }
       else if (sub === 'campaigns') openCampaignEditor(null);
       else if (sub === 'videos') openVideoEditor(null);
     });
 
     container.querySelectorAll('[data-bn-edit]').forEach((b) =>
       b.addEventListener('click', () => {
-        const targetId = b.getAttribute('data-bn-edit');
-        const idx = banners.findIndex((x) => x.id === targetId);
-        if (idx !== -1) openBannerEditor(banners[idx], idx);
+        const targetSlot = b.getAttribute('data-bn-edit');
+        const bannersList = normalizePromoBanners(state.data.promotions.banners);
+        const idx = bannersList.findIndex((x) => x.slot === targetSlot || x.id === targetSlot);
+        if (idx !== -1) openBannerEditor(bannersList[idx], idx);
       })
     );
     container.querySelectorAll('[data-bn-del]').forEach((b) =>
       b.addEventListener('click', () => {
-        const id = b.getAttribute('data-bn-del');
-        askConfirm('ลบแบนเนอร์โปรโมชั่นนี้?', 'แบนเนอร์จะถูกลบออกจากหน้าหลักทันที', async () => {
-          state.data.promotions.banners = banners.filter((x) => x.id !== id);
-          await saveCollection('promotions', state.data.promotions);
-          renderPromotionsModule(container);
-        });
+        const slotKey = b.getAttribute('data-bn-del');
+        askConfirm(
+          'รีเซ็ตช่องโปรโมชั่นนี้?',
+          'รูปภาพในการ์ดช่องนี้จะถูกลบออกและกลับไปใช้ลายกราฟิกมาตรฐาน โดยตำแหน่งช่องจะคงอยู่เหมือนเดิม ไม่เลื่อนหรือสลับที่',
+          async () => {
+            const bannersList = normalizePromoBanners(state.data.promotions.banners);
+            const idx = bannersList.findIndex((x) => x.slot === slotKey || x.id === slotKey);
+            if (idx !== -1) {
+              const defaultItem = BENTO_SLOT_DEFAULTS[slotKey] || BENTO_SLOT_DEFAULTS[bannersList[idx].slot];
+              bannersList[idx] = {
+                ...defaultItem,
+                image: '',
+              };
+            }
+            state.data.promotions.banners = normalizePromoBanners(bannersList);
+            await saveCollection('promotions', state.data.promotions);
+            renderPromotionsModule(container);
+            showToast('รีเซ็ตการ์ดในช่องนี้เรียบร้อยแล้ว');
+          }
+        );
       })
     );
 
@@ -3327,17 +3453,21 @@
       isNew ? 'เพิ่มการ์ดโปรโมชั่น Bento Grid' : `แก้ไขการ์ดโปรโมชั่น: ${item.title || initialSlotMeta.shortPos}`,
       html,
       async (bodyEl) => {
-        item.slot = bodyEl.querySelector('#fBnSlot').value.trim() || defaultSlotKey;
+        const chosenSlot = bodyEl.querySelector('#fBnSlot').value.trim() || item.slot || defaultSlotKey;
+        item.slot = chosenSlot;
         item.title = bodyEl.querySelector('#fBnTitle').value.trim() || 'โปรโมชั่นพิเศษ';
         item.link = bodyEl.querySelector('#fBnLink').value.trim() || 'promotions.html';
         item.image = bodyEl.querySelector('#fBnImg').value.trim();
         item.displayMode = 'image_only';
 
-        if (isNew) state.data.promotions.banners.push(item);
-        else {
-          const idx = state.data.promotions.banners.findIndex((x) => x.id === item.id);
-          if (idx !== -1) state.data.promotions.banners[idx] = item;
+        const currentBanners = normalizePromoBanners(state.data.promotions.banners);
+        const slotIdx = currentBanners.findIndex((x) => x.slot === chosenSlot);
+        if (slotIdx !== -1) {
+          currentBanners[slotIdx] = { ...currentBanners[slotIdx], ...item, slot: chosenSlot };
+        } else {
+          currentBanners.push(item);
         }
+        state.data.promotions.banners = normalizePromoBanners(currentBanners);
         await saveCollection('promotions', state.data.promotions);
         closeEditorModal();
         renderActiveTab();
