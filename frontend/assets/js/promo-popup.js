@@ -51,24 +51,36 @@
     if (!isHome) return;
 
     let popup = null;
+    // 1. Network-First: Always fetch latest popup configuration from server API first
     try {
-      const stored = localStorage.getItem('ptx_cms_collection_popup');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && typeof parsed === 'object') popup = parsed;
-      }
+      const res = await fetch(`/api/popup?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) popup = await res.json();
     } catch (e) {}
 
     if (!popup) {
       try {
-        const res = await fetch(`/api/popup?_t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) popup = await res.json();
-      } catch (e) {
+        const localRes = await fetch(`../backend/data/popup.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localRes.ok) popup = await localRes.json();
+      } catch (e2) {}
+      if (!popup) {
         try {
-          const localRes = await fetch(`../backend/data/popup.json?_t=${Date.now()}`, { cache: 'no-store' });
-          if (localRes.ok) popup = await localRes.json();
-        } catch (e2) {}
+          const staticRes = await fetch(`data/popup.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) popup = await staticRes.json();
+        } catch (e3) {}
       }
+    }
+
+    if (popup) {
+      try { localStorage.setItem('ptx_cms_collection_popup', JSON.stringify(popup)); } catch (e) {}
+    } else {
+      // Offline fallback
+      try {
+        const stored = localStorage.getItem('ptx_cms_collection_popup');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === 'object') popup = parsed;
+        }
+      } catch (e) {}
     }
 
     if (!popup || !popup.enabled) return;
@@ -672,24 +684,36 @@
   /* -------------------- 2. Live Site-Settings Sync Across All Pages -------------------- */
   async function syncSiteSettings() {
     let settings = null;
+    // 1. Network-First: Always fetch latest site settings from server API first
     try {
-      const stored = localStorage.getItem('ptx_cms_collection_site-settings');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (parsed && typeof parsed === 'object') settings = parsed;
-      }
+      const res = await fetch(`/api/site-settings?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) settings = await res.json();
     } catch (e) {}
 
     if (!settings) {
       try {
-        const res = await fetch(`/api/site-settings?_t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) settings = await res.json();
-      } catch (e) {
+        const localRes = await fetch(`../backend/data/site-settings.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localRes.ok) settings = await localRes.json();
+      } catch (e2) {}
+      if (!settings) {
         try {
-          const localRes = await fetch(`../backend/data/site-settings.json?_t=${Date.now()}`, { cache: 'no-store' });
-          if (localRes.ok) settings = await localRes.json();
-        } catch (e2) {}
+          const staticRes = await fetch(`data/site-settings.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) settings = await staticRes.json();
+        } catch (e3) {}
       }
+    }
+
+    if (settings) {
+      try { localStorage.setItem('ptx_cms_collection_site-settings', JSON.stringify(settings)); } catch (e) {}
+    } else {
+      // Offline fallback
+      try {
+        const stored = localStorage.getItem('ptx_cms_collection_site-settings');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (parsed && typeof parsed === 'object') settings = parsed;
+        }
+      } catch (e) {}
     }
 
     if (!settings) return;

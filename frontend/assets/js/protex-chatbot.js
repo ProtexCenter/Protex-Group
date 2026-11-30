@@ -803,6 +803,33 @@
 
   /* -------------------- Load Knowledge Base JSON -------------------- */
   async function loadKnowledgeBase() {
+    let kb = null;
+    // 1. Network-First: Always fetch latest knowledge base from server API first
+    try {
+      const apiRes = await fetch(`/api/chatbot-knowledge?_t=${Date.now()}`, { cache: 'no-store' });
+      if (apiRes.ok) kb = await apiRes.json();
+    } catch (e) {}
+
+    if (!kb) {
+      try {
+        const localRes = await fetch(`../backend/data/chatbot-knowledge.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localRes.ok) kb = await localRes.json();
+      } catch (err) {}
+      if (!kb) {
+        try {
+          const staticRes = await fetch(`data/chatbot-knowledge.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) kb = await staticRes.json();
+        } catch (err2) {}
+      }
+    }
+
+    if (kb) {
+      knowledgeData = kb;
+      try { localStorage.setItem('ptx_cms_collection_chatbot-knowledge', JSON.stringify(kb)); } catch (e) {}
+      return knowledgeData;
+    }
+
+    // 2. Offline fallback
     try {
       const stored = localStorage.getItem('ptx_cms_collection_chatbot-knowledge');
       if (stored) {
@@ -813,22 +840,6 @@
         }
       }
     } catch (e) {}
-
-    try {
-      const apiRes = await fetch(`/api/chatbot-knowledge?_t=${Date.now()}`, { cache: 'no-store' });
-      if (apiRes.ok) {
-        knowledgeData = await apiRes.json();
-        return knowledgeData;
-      }
-    } catch (e) {}
-
-    try {
-      const localRes = await fetch(`../backend/data/chatbot-knowledge.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (localRes.ok) {
-        knowledgeData = await localRes.json();
-        return knowledgeData;
-      }
-    } catch (err) {}
 
     knowledgeData = FALLBACK_KNOWLEDGE;
     return knowledgeData;

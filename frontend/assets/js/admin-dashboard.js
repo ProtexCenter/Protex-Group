@@ -209,16 +209,7 @@
       return d;
     };
 
-    // 1. Check client localStorage first (user edits persist 100% without backend!)
-    try {
-      const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + name);
-      if (storedRaw) {
-        const parsed = JSON.parse(storedRaw);
-        if (parsed && typeof parsed === 'object') return wrapData(parsed);
-      }
-    } catch (e) {}
-
-    // 2. Fetch from backend API if running
+    // 1. Network-First: Always fetch latest authoritative data from backend API if available
     const apiBase = getApiBase();
     try {
       const res = await fetch(`${apiBase}/api/${name}?_t=${Date.now()}`, {
@@ -227,19 +218,43 @@
       });
       if (res.ok) {
         const data = await res.json();
-        if (data && typeof data === 'object') return wrapData(data);
+        if (data && typeof data === 'object') {
+          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+          return wrapData(data);
+        }
       }
     } catch (e) {}
 
-    // 3. Fallback to static JSON file in backend/data/ or frontend data/
+    // 2. Fallback to static JSON file in backend/data/ or frontend data/
     try {
       const localRes = await fetch(`../backend/data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (localRes.ok) return wrapData(await localRes.json());
+      if (localRes.ok) {
+        const data = await localRes.json();
+        if (data && typeof data === 'object') {
+          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+          return wrapData(data);
+        }
+      }
     } catch (e2) {}
     try {
       const staticRes = await fetch(`data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
-      if (staticRes.ok) return wrapData(await staticRes.json());
+      if (staticRes.ok) {
+        const data = await staticRes.json();
+        if (data && typeof data === 'object') {
+          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+          return wrapData(data);
+        }
+      }
     } catch (e3) {}
+
+    // 3. Fallback to client localStorage only if network/server is unavailable (Offline mode)
+    try {
+      const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + name);
+      if (storedRaw) {
+        const parsed = JSON.parse(storedRaw);
+        if (parsed && typeof parsed === 'object') return wrapData(parsed);
+      }
+    } catch (e) {}
 
     return wrapData(state.data[fallbackKey] || {});
   }

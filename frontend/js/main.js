@@ -957,46 +957,69 @@
   }
 
   async function loadHomePageData() {
-    let plants = getStoredCollection('plants') || { categories: {}, models: [] };
-    let promos = getStoredCollection('promotions') || { banners: [], campaigns: [], videos: [], partsMarquee: [], social: [] };
     const apiBase = getApiBase();
+    let plants = null;
+    let promos = null;
 
-    if (!plants.models || !plants.models.length) {
-      try {
-        const pRes = await fetch(`${apiBase}/api/plants?_t=${Date.now()}`, { cache: 'no-store' });
-        if (pRes.ok) {
-          const pData = await pRes.json();
-          if (pData && typeof pData === 'object') plants = pData;
+    // 1. Network-First: Always fetch authoritative plants data from server/API first
+    try {
+      const pRes = await fetch(`${apiBase}/api/plants?_t=${Date.now()}`, { cache: 'no-store' });
+      if (pRes.ok) {
+        const pData = await pRes.json();
+        if (pData && typeof pData === 'object' && Array.isArray(pData.models) && pData.models.length) {
+          plants = pData;
         }
-      } catch (e) {}
-      if (!plants.models || !plants.models.length) {
+      }
+    } catch (e) {}
+
+    if (!plants) {
+      try {
+        const localRes = await fetch(`../backend/data/plants.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localRes.ok) plants = await localRes.json();
+      } catch (e2) {}
+      if (!plants) {
         try {
-          const localRes = await fetch(`../backend/data/plants.json?_t=${Date.now()}`, { cache: 'no-store' });
-          if (localRes.ok) plants = await localRes.json();
-        } catch (e2) {}
+          const staticRes = await fetch(`data/plants.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) plants = await staticRes.json();
+        } catch (e3) {}
       }
     }
 
-    if (!promos.banners || !promos.banners.length) {
-      try {
-        const prRes = await fetch(`${apiBase}/api/promotions?_t=${Date.now()}`, { cache: 'no-store' });
-        if (prRes.ok) {
-          const prData = await prRes.json();
-          if (prData && typeof prData === 'object') promos = prData;
-        }
-      } catch (e) {}
-      if (!promos.banners || !promos.banners.length) {
-        try {
-          const localPr = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
-          if (localPr.ok) promos = await localPr.json();
-        } catch (e2) {}
-        if (!promos.banners || !promos.banners.length) {
-          try {
-            const staticPr = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
-            if (staticPr.ok) promos = await staticPr.json();
-          } catch (e3) {}
+    // 2. Network-First: Always fetch authoritative promotions data from server/API first
+    try {
+      const prRes = await fetch(`${apiBase}/api/promotions?_t=${Date.now()}`, { cache: 'no-store' });
+      if (prRes.ok) {
+        const prData = await prRes.json();
+        if (prData && typeof prData === 'object' && Array.isArray(prData.banners) && prData.banners.length) {
+          promos = prData;
         }
       }
+    } catch (e) {}
+
+    if (!promos) {
+      try {
+        const localPr = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localPr.ok) promos = await localPr.json();
+      } catch (e2) {}
+      if (!promos) {
+        try {
+          const staticPr = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticPr.ok) promos = await staticPr.json();
+        } catch (e3) {}
+      }
+    }
+
+    // Sync fresh server data to localStorage so every machine and future offline visit stays 100% identical
+    if (plants && Array.isArray(plants.models) && plants.models.length) {
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'plants', JSON.stringify(plants)); } catch (e) {}
+    } else {
+      plants = getStoredCollection('plants') || { categories: {}, models: [] };
+    }
+
+    if (promos && Array.isArray(promos.banners) && promos.banners.length) {
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(promos)); } catch (e) {}
+    } else {
+      promos = getStoredCollection('promotions') || { banners: [], campaigns: [], videos: [], partsMarquee: [], social: [] };
     }
 
     return { plants, promos };
@@ -1497,24 +1520,38 @@
      ========================================================================= */
   async function initPromotionsPage() {
     try {
-      let data = getStoredCollection('promotions') || { banners: [], campaigns: [] };
       const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
-      if (!data.banners || !data.banners.length) {
-        try {
-          const res = await fetch(`${apiBase}/api/promotions?_t=${Date.now()}`, { cache: 'no-store' });
-          if (res.ok) data = await res.json();
-        } catch (e) {
-          try {
-            const localRes = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
-            if (localRes.ok) data = await localRes.json();
-          } catch (e2) {}
-          if (!data.banners || !data.banners.length) {
-            try {
-              const staticRes = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
-              if (staticRes.ok) data = await staticRes.json();
-            } catch (e3) {}
+      let data = null;
+
+      // 1. Network-First: Always fetch authoritative promotions data from server/API first
+      try {
+        const res = await fetch(`${apiBase}/api/promotions?_t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const fetched = await res.json();
+          if (fetched && typeof fetched === 'object' && Array.isArray(fetched.banners) && fetched.banners.length) {
+            data = fetched;
           }
         }
+      } catch (e) {}
+
+      if (!data) {
+        try {
+          const localRes = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (localRes.ok) data = await localRes.json();
+        } catch (e2) {}
+        if (!data || !data.banners || !data.banners.length) {
+          try {
+            const staticRes = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
+            if (staticRes.ok) data = await staticRes.json();
+          } catch (e3) {}
+        }
+      }
+
+      // Sync fresh server data to localStorage so every machine stays 100% identical
+      if (data && Array.isArray(data.banners) && data.banners.length) {
+        try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(data)); } catch (e) {}
+      } else {
+        data = getStoredCollection('promotions') || { banners: [], campaigns: [] };
       }
 
       /* Render 5-Card Bento Promotions Grid on promotions.html if mount exists */
@@ -1740,20 +1777,38 @@
      8. CONTACT, AFTER-SALES & SERVICE PLANTS (Interactive Maps & Directory)
      ========================================================================= */
   async function loadLocationsData() {
-    const stored = getStoredCollection('locations');
-    if (stored && stored.installations) return stored;
+    const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
+    let locs = null;
+
+    // 1. Network-First: Always fetch latest locations from server API first
     try {
-      const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
       const res = await fetch(`${apiBase}/api/locations?_t=${Date.now()}`, { cache: 'no-store' });
-      if (!res.ok) throw new Error('api locations');
-      return await res.json();
-    } catch (e) {
+      if (res.ok) locs = await res.json();
+    } catch (e) {}
+
+    if (!locs) {
       try {
         const localRes = await fetch(`../backend/data/locations.json?_t=${Date.now()}`, { cache: 'no-store' });
-        if (localRes.ok) return await localRes.json();
-      } catch (err) { }
-      return { headquarters: {}, regions: [], serviceCenters: [], servicePlants: [], installations: [] };
+        if (localRes.ok) locs = await localRes.json();
+      } catch (err) {}
+      if (!locs) {
+        try {
+          const staticRes = await fetch(`data/locations.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) locs = await staticRes.json();
+        } catch (err2) {}
+      }
     }
+
+    if (locs && locs.installations) {
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'locations', JSON.stringify(locs)); } catch (e) {}
+      return locs;
+    }
+
+    // 2. Offline fallback
+    const stored = getStoredCollection('locations');
+    if (stored && stored.installations) return stored;
+
+    return { headquarters: {}, regions: [], serviceCenters: [], servicePlants: [], installations: [] };
   }
 
   function createInteractiveMap(containerId, items, opts = {}) {

@@ -1286,16 +1286,9 @@
 
   async function loadCollectionWithFallback(apiPath, jsonPath, defaultData) {
     const colName = apiPath.replace('/api/', '').trim();
-    // 1. Check client localStorage first (works without running backend)
-    try {
-      const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + colName);
-      if (storedRaw) {
-        const parsed = JSON.parse(storedRaw);
-        if (parsed && typeof parsed === 'object') return parsed;
-      }
-    } catch (e) {}
-
     let data = null;
+
+    // 1. Network-First: Always fetch authoritative data from server/API first
     try {
       const res = await fetch(`${apiPath}?_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) data = await res.json();
@@ -1306,9 +1299,32 @@
         const localRes = await fetch(`${jsonPath}?_t=${Date.now()}`, { cache: 'no-store' });
         if (localRes.ok) data = await localRes.json();
       } catch (e2) {}
+      if (!data) {
+        try {
+          const staticRes = await fetch(`data/${colName}.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) data = await staticRes.json();
+        } catch (e3) {}
+      }
     }
 
-    return data || defaultData;
+    // Sync to localStorage if fetched
+    if (data) {
+      try {
+        localStorage.setItem(STORAGE_KEY_PREFIX + colName, JSON.stringify(data));
+      } catch (e) {}
+      return data;
+    }
+
+    // 2. Offline fallback: check client localStorage only if network/server is completely offline
+    try {
+      const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + colName);
+      if (storedRaw) {
+        const parsed = JSON.parse(storedRaw);
+        if (parsed && typeof parsed === 'object') return parsed;
+      }
+    } catch (e) {}
+
+    return defaultData;
   }
 
   async function init() {

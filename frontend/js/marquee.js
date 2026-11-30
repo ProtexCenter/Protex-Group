@@ -66,30 +66,47 @@
 
     let rawCatalog = [];
     const STORAGE_KEY_PREFIX = 'ptx_cms_collection_';
+
+    // 1. Network-First: Always fetch latest spare parts from server API first
     try {
-      const stored = localStorage.getItem(STORAGE_KEY_PREFIX + 'spare-parts');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        if (Array.isArray(parsed.catalog)) rawCatalog = parsed.catalog;
+      const res = await fetch(`/api/spare-parts?_t=${Date.now()}`, { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
       }
     } catch (e) {}
 
     if (!rawCatalog.length) {
       try {
-        const res = await fetch(`/api/spare-parts?_t=${Date.now()}`, { cache: 'no-store' });
-        if (res.ok) {
-          const data = await res.json();
+        const localRes = await fetch(`../backend/data/spare-parts.json?_t=${Date.now()}`, { cache: 'no-store' });
+        if (localRes.ok) {
+          const data = await localRes.json();
           if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
         }
-      } catch (e) {
+      } catch (e2) {}
+      if (!rawCatalog.length) {
         try {
-          const localRes = await fetch(`../backend/data/spare-parts.json?_t=${Date.now()}`, { cache: 'no-store' });
-          if (localRes.ok) {
-            const data = await localRes.json();
+          const staticRes = await fetch(`data/spare-parts.json?_t=${Date.now()}`, { cache: 'no-store' });
+          if (staticRes.ok) {
+            const data = await staticRes.json();
             if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
           }
-        } catch (e2) {}
+        } catch (e3) {}
       }
+    }
+
+    // Sync to localStorage if fetched
+    if (rawCatalog.length) {
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'spare-parts', JSON.stringify({ catalog: rawCatalog })); } catch (e) {}
+    } else {
+      // 2. Offline fallback: check client localStorage only if network/server is completely offline
+      try {
+        const stored = localStorage.getItem(STORAGE_KEY_PREFIX + 'spare-parts');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed.catalog)) rawCatalog = parsed.catalog;
+        }
+      } catch (e) {}
     }
 
     const catalog = rawCatalog.filter(isOrderablePart);
