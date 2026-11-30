@@ -4227,26 +4227,41 @@ main>.section--tight:last-of-type {
 }
 
 .studio-acc-row__icon {
-  width: 30px;
-  height: 30px;
-  border-radius: 9px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   color: #DC2626;
-  background: rgba(255, 255, 255, 0.8);
-  border: 1px solid rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(255, 255, 255, 0.95);
   flex-shrink: 0;
-  transition: background 0.26s, color 0.26s;
+  transition: background 0.26s, color 0.26s, border-color 0.26s;
+  overflow: hidden;
+  box-shadow: 0 2px 6px -1px rgba(15, 23, 42, 0.06);
+}
+
+.studio-acc-row__thumb {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .studio-acc-row__icon svg {
-  width: 16px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
 }
 
 .studio-acc-row.is-selected .studio-acc-row__icon {
   background: linear-gradient(135deg, #DC2626, #B91C1C);
   color: #FFFFFF;
+}
+
+.studio-acc-row.is-selected .studio-acc-row__icon:has(.studio-acc-row__thumb) {
+  background: transparent;
+  border-color: #DC2626;
+  box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.35);
 }
 
 .studio-acc-row__mid {
@@ -4470,16 +4485,370 @@ main>.section--tight:last-of-type {
   font-size: 0.74rem;
 }
 
-.studio-receipt-item__right {
+.studio-receipt-item__tag {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 700;
+  color: #DC2626;
+  background: rgba(220, 38, 38, 0.1);
+}
+
+/* Selected Selection Summary Row (Clean, No Pricing) */
+.studio-selection-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.studio-selection-summary__meta {
   display: flex;
   align-items: center;
-  gap: 6px;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #0F172A;
+}
+
+/* =========================================================================
+   ULTRA-CLEAR iOS 27 LIQUID GLASS PURCHASE CONFIRMATION MODAL
+   ========================================================================= */
+.modal--purchase {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.28s var(--ease), visibility 0.28s;
+}
+
+.modal--purchase.is-open {
+  opacity: 1;
+  visibility: visible;
+}
+
+.modal--purchase .modal__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.purchase-dialog {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 620px;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border-radius: 28px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 255, 255, 0.88) 100%);
+  backdrop-filter: blur(36px) saturate(190%);
+  -webkit-backdrop-filter: blur(36px) saturate(190%);
+  border: 1.5px solid rgba(255, 255, 255, 0.95);
+  box-shadow:
+    inset 0 1.5px 1px #FFFFFF,
+    0 24px 60px -12px rgba(15, 23, 42, 0.28);
+  display: flex;
+  flex-direction: column;
+  animation: purchaseModalSlideUp 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+@keyframes purchaseModalSlideUp {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.purchase-modal-head {
+  padding: 20px 24px 16px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  border-bottom: 1px solid rgba(15, 23, 42, 0.07);
+}
+
+.purchase-modal-head__left {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.purchase-modal-head__squircle {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, #DC2626 0%, #991B1B 100%);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 4px 14px rgba(220, 38, 38, 0.35);
   flex-shrink: 0;
 }
 
-.studio-receipt-item__price {
+.purchase-modal-head__title {
+  margin: 0;
+  font-size: 1.05rem;
   font-weight: 800;
   color: #0F172A;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.purchase-modal-head__pill {
+  font-size: 0.72rem;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(220, 38, 38, 0.1);
+  color: #DC2626;
+  border: 1px solid rgba(220, 38, 38, 0.2);
+}
+
+.purchase-modal-head__sub {
+  margin: 4px 0 0;
+  font-size: 0.78rem;
+  color: #64748B;
+  line-height: 1.45;
+}
+
+.purchase-modal-body {
+  padding: 20px 24px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.purchase-spec-review {
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: linear-gradient(145deg, rgba(254, 242, 242, 0.8) 0%, rgba(255, 255, 255, 0.9) 100%);
+  border: 1px solid rgba(220, 38, 38, 0.2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.purchase-spec-review__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.purchase-spec-review__badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  color: #DC2626;
+  letter-spacing: 0.04em;
+}
+
+.purchase-spec-review__model {
+  font-weight: 800;
+  font-size: 0.9rem;
+  color: #0F172A;
+}
+
+.purchase-spec-review__color {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.purchase-color-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1.5px solid #FFFFFF;
+  box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.18);
+  flex-shrink: 0;
+}
+
+.purchase-spec-review__addons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-top: 4px;
+  border-top: 1px dashed rgba(220, 38, 38, 0.15);
+}
+
+.purchase-addon-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.76rem;
+  padding: 3px 9px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  border: 1px solid rgba(15, 23, 42, 0.1);
+  color: #0F172A;
+}
+
+.purchase-addon-pill--none {
+  color: #94A3B8;
+  border-style: dashed;
+  background: transparent;
+}
+
+.purchase-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.purchase-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.purchase-field--full {
+  grid-column: 1 / -1;
+}
+
+.purchase-field label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #334155;
+}
+
+.purchase-req {
+  color: #DC2626;
+}
+
+.purchase-input,
+.purchase-textarea {
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 12px;
+  font-size: 0.85rem;
+  color: #0F172A;
+  background: rgba(255, 255, 255, 0.85);
+  border: 1px solid rgba(15, 23, 42, 0.15);
+  transition: border-color 0.2s, box-shadow 0.2s;
+  box-sizing: border-box;
+}
+
+.purchase-input:focus,
+.purchase-textarea:focus {
+  outline: none;
+  border-color: #DC2626;
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.15);
+  background: #FFFFFF;
+}
+
+.purchase-field__error {
+  font-size: 0.72rem;
+  color: #DC2626;
+  font-weight: 600;
+  min-height: 14px;
+}
+
+.purchase-field.has-error .purchase-input,
+.purchase-field.has-error .purchase-textarea {
+  border-color: #DC2626;
+  background: #FFF5F5;
+}
+
+.purchase-form-actions {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+}
+
+.purchase-submit-btn {
+  width: 100%;
+  padding: 13px;
+  font-size: 0.95rem;
+  font-weight: 800;
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.purchase-success-stack {
+  text-align: center;
+  padding: 16px 8px;
+}
+
+.purchase-success-card {
+  padding: 24px;
+  border-radius: 22px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(240, 253, 244, 0.9) 100%);
+  border: 1px solid rgba(34, 197, 94, 0.3);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+}
+
+.purchase-success-icon {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #16A34A 0%, #15803D 100%);
+  color: #FFFFFF;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 6px 18px rgba(22, 163, 74, 0.35);
+  margin-bottom: 4px;
+}
+
+.purchase-success-title {
+  margin: 0;
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #14532D;
+}
+
+.purchase-success-lead {
+  margin: 0;
+  font-size: 0.9rem;
+  color: #334155;
+}
+
+.purchase-success-ref {
+  font-size: 1rem;
+  color: #DC2626;
+  font-weight: 800;
+}
+
+.purchase-success-note {
+  margin: 0;
+  font-size: 0.8rem;
+  color: #64748B;
+  line-height: 1.5;
+  max-width: 440px;
+}
+
+.purchase-success-actions {
+  margin-top: 10px;
+  width: 100%;
+}
+
+.purchase-success-actions button {
+  width: 100%;
+  padding: 12px;
 }
 
 .studio-receipt-item__rm {

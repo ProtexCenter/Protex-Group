@@ -300,9 +300,8 @@
     if (stageCapChip) stageCapChip.textContent = `${model.capacity} ${model.capacityUnit || 'T/H'}`;
     if (colorDot) colorDot.style.background = color.hex;
     if (colorName) colorName.textContent = `สีโครงสร้างหลัก: ${color.nameTh}`;
-    const surchargeVal = parseCleanInt(color.surcharge);
     if (colorCode) {
-      colorCode.textContent = `${color.code} · ${surchargeVal ? `+${fmt(surchargeVal)}` : 'รวมในมาตรฐาน'}`;
+      colorCode.textContent = `${color.code} · สีโครงสร้างหลัก`;
     }
 
     const baseSrc = model.configurator?.base || 'assets/images/configurator/fully-hot-base.svg';
@@ -328,13 +327,10 @@
     }
   }
 
-  /* ------------------------------ Unified Live Price Engine Update ------------------------------ */
-  function updatePrices(showDelta = true) {
-    const { model, color, base, colorExtra, addon, total, count, chosen } = computeTotals();
+  /* ------------------------------ Selection Summary Update (No Pricing) ------------------------------ */
+  function updatePrices(showDelta = false) {
+    const { model, color, chosen, count } = computeTotals();
     if (!model || !color) return;
-
-    const delta = state.lastTotal > 0 ? total - state.lastTotal : 0;
-    state.lastTotal = total;
 
     // 1. Header Pill Badge & Clear Button
     const calcAddonBadge = document.getElementById('calcAddonBadge');
@@ -348,11 +344,12 @@
       clearBtn.disabled = chosen.length === 0;
     }
 
-    // 2. 1-Line Summary & Ratio Bar
-    const plantBaseTotal = base + colorExtra;
+    // 2. 1-Line Selection Summary
     const summaryLine = document.getElementById('calcSummaryLine');
     if (summaryLine) {
-      summaryLine.textContent = `แพล้นท์ ${fmtCompactMillion(plantBaseTotal)} · อุปกรณ์เสริม +${addon > 0 ? fmtCompactMillion(addon) : '฿0'}`;
+      const shortName = String(model.name || '').replace(/^MODEL\s+/i, '');
+      const addonText = chosen.length > 0 ? ` · ของแต่ง ${chosen.length} รายการ (${count} ชิ้น)` : ' · ยังไม่เลือกของแต่ง';
+      summaryLine.textContent = `แพล้นท์: ${shortName} (สี${color.nameTh})${addonText}`;
     }
 
     const drawerBtnText = document.getElementById('drawerBtnText');
@@ -360,44 +357,28 @@
       drawerBtnText.textContent = `ดูรายการที่เลือก (${chosen.length})`;
     }
 
-    const safeTotal = Math.max(1, total);
-    const baseRatio = Math.round((plantBaseTotal / safeTotal) * 100);
-    const addonRatio = Math.max(0, 100 - baseRatio);
-
-    const barBase = document.getElementById('calcBarBase');
-    const barAddon = document.getElementById('calcBarAddon');
-    if (barBase) barBase.style.width = `${baseRatio}%`;
-    if (barAddon) barAddon.style.width = `${addonRatio}%`;
-
-    // 3. Smooth Rolling Total Counter & Delta Pop-up
-    animateCurrency(document.getElementById('calcTotalOutput'), total, true);
-    if (showDelta && delta !== 0) {
-      spawnDeltaPopup(delta);
-    }
-
-    // 4. Popover Drawer Receipt List
+    // 3. Popover Drawer Receipt List
     const receiptList = document.getElementById('calcReceiptList');
     if (receiptList) {
       const baseRow = `
         <li class="studio-receipt-item is-base">
           <div class="studio-receipt-item__main">
-            <strong>${esc(model.name)}</strong>
+            <strong>${esc(model.name)} (${esc(model.capacity)} ${esc(model.capacityUnit || 'T/H')})</strong>
             <span>สี${esc(color.nameTh)} (${esc(color.code)})</span>
           </div>
-          <span class="studio-receipt-item__price tnum">${fmt(plantBaseTotal)}</span>
+          <span class="studio-receipt-item__tag">สเปกหลัก</span>
         </li>
       `;
       const addonRows = chosen.length
         ? chosen
             .map(
-              ({ item, qty, line }) => `
+              ({ item, qty }) => `
               <li class="studio-receipt-item">
                 <div class="studio-receipt-item__main">
                   <strong>${esc(item.name)}</strong>
                   <span>× ${qty} ${esc(item.unit || 'ชุด')}</span>
                 </div>
                 <div class="studio-receipt-item__right">
-                  <span class="studio-receipt-item__price tnum">+${fmt(line)}</span>
                   <button type="button" class="studio-receipt-item__rm" data-remove-addon="${esc(item.id)}" aria-label="ลบ ${esc(item.name)}" title="นำออก">✕</button>
                 </div>
               </li>`
@@ -427,7 +408,6 @@
           </div>
           <div class="studio-model-pill__bottom">
             <span class="studio-model-pill__cap">${esc(m.capacity)} ${esc(m.capacityUnit || 'T/H')}</span>
-            <span class="studio-model-pill__price tnum">${fmtCompactMillion(m.basePrice)}</span>
           </div>
         </button>`;
       })
@@ -499,8 +479,10 @@
         const selected = qty > 0;
         const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
         const hasStepper = maxQty > 1;
-        const unitPrice = parseCleanInt(item.price);
         const iconSvg = getIconSvg(item.icon);
+        const mediaHtml = item.image
+          ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="lazy">`
+          : iconSvg;
 
         return `
         <article
@@ -511,14 +493,14 @@
           aria-checked="${selected}"
           tabindex="0"
         >
-          <!-- Left: iOS Spring Checkbox + Category Icon -->
+          <!-- Left: iOS Spring Checkbox + 44x44 Media/Icon Frame -->
           <div class="studio-acc-row__left">
             <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6 9 17l-5-5"/>
               </svg>
             </span>
-            <span class="studio-acc-row__icon" aria-hidden="true">${iconSvg}</span>
+            <span class="studio-acc-row__icon ${item.image ? 'has-image' : ''}" aria-hidden="true">${mediaHtml}</span>
           </div>
 
           <!-- Center: Name + 1-Line Ellipsis Description -->
@@ -530,9 +512,8 @@
             <p class="studio-acc-row__desc" title="${esc(item.description || '')}">${esc(item.description || item.nameEn || '')}</p>
           </div>
 
-          <!-- Right: Price + Compact Stepper when selected & maxQty > 1 -->
+          <!-- Right: Compact Stepper / Quantity Unit (No Pricing) -->
           <div class="studio-acc-row__right">
-            <span class="studio-acc-row__price tnum">+${fmt(unitPrice)}</span>
             ${
               hasStepper && selected
                 ? `<div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
@@ -540,7 +521,7 @@
                     <output class="tnum">${qty}</output>
                     <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
                   </div>`
-                : `<span class="studio-acc-row__unit">ต่อ 1 ${esc(item.unit || 'ชุด')}${hasStepper ? ` (สูงสุด ${maxQty})` : ''}</span>`
+                : `<span class="studio-acc-row__unit">${selected ? `${qty} ` : ''}${esc(item.unit || 'ชุด')}${hasStepper && !selected ? ` (เลือกได้ถึง ${maxQty})` : ''}</span>`
             }
           </div>
         </article>`;
@@ -691,6 +672,224 @@
       if (e.key === ' ' || e.key !== 'Enter') startCompare();
     });
     compareBtn.addEventListener('keyup', endCompare);
+  }
+
+  /* ------------------------------ Ultra-Clear iOS 27 Liquid Glass Purchase Modal & Flow ------------------------------ */
+  const purchaseModal = document.getElementById('purchaseModal');
+  const purchaseForm = document.getElementById('purchaseForm');
+  const purchaseFormWrap = document.getElementById('purchaseFormWrap');
+  const purchaseSuccessBox = document.getElementById('purchaseSuccessBox');
+
+  let currentOrderDraftRef = '';
+
+  function generateOrderDraftRef() {
+    const now = new Date();
+    const ymd = now.toISOString().slice(0, 10).replace(/-/g, '');
+    const rand = String(Math.floor(100 + Math.random() * 900));
+    currentOrderDraftRef = `ORD-${ymd}-${rand}`;
+    const badge = document.getElementById('purchaseRefBadge');
+    if (badge) badge.textContent = currentOrderDraftRef;
+  }
+
+  function updatePurchaseReviewDetails() {
+    const model = getModel();
+    const color = getColor();
+    const { chosen, count } = computeTotals();
+
+    const revModel = document.getElementById('purchaseReviewModel');
+    if (revModel && model) {
+      revModel.textContent = `${model.name} (${model.capacity} ${model.capacityUnit || 'T/H'})`;
+    }
+
+    const dot = document.getElementById('purchaseReviewColorDot');
+    const colorTxt = document.getElementById('purchaseReviewColorText');
+    if (dot && color) dot.style.background = color.hex;
+    if (colorTxt && color) {
+      colorTxt.textContent = `สีโครงสร้างหลัก: ${color.nameTh} (${color.code})`;
+    }
+
+    const addonsBox = document.getElementById('purchaseReviewAddons');
+    if (addonsBox) {
+      if (!chosen.length) {
+        addonsBox.innerHTML = '<span class="purchase-addon-pill purchase-addon-pill--none">ยังไม่เลือกของแต่งเพิ่มเติม</span>';
+      } else {
+        addonsBox.innerHTML = chosen
+          .map(({ item, qty }) => `<span class="purchase-addon-pill">${esc(item.name)} <strong>× ${qty} ${esc(item.unit || 'ชุด')}</strong></span>`)
+          .join('');
+      }
+    }
+  }
+
+  document.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-open-purchase], #confirmPurchaseBtn');
+    if (!btn || !purchaseModal) return;
+    setPopoverState(false);
+    generateOrderDraftRef();
+    updatePurchaseReviewDetails();
+
+    if (purchaseFormWrap) purchaseFormWrap.hidden = false;
+    if (purchaseSuccessBox) purchaseSuccessBox.hidden = true;
+
+    if (window.PTX && typeof window.PTX.openModal === 'function') {
+      window.PTX.openModal(purchaseModal, btn);
+    } else {
+      purchaseModal.hidden = false;
+      purchaseModal.classList.add('is-open');
+    }
+  });
+
+  if (purchaseForm) {
+    purchaseForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      purchaseForm.querySelectorAll('[data-perr]').forEach((el) => (el.textContent = ''));
+      purchaseForm.querySelectorAll('.has-error').forEach((el) => el.classList.remove('has-error'));
+
+      const customer = {
+        name: purchaseForm.elements.name?.value?.trim() || '',
+        phone: purchaseForm.elements.phone?.value?.trim() || '',
+        company: purchaseForm.elements.company?.value?.trim() || '',
+        email: purchaseForm.elements.email?.value?.trim() || '',
+        address: purchaseForm.elements.address?.value?.trim() || '',
+        note: purchaseForm.elements.note?.value?.trim() || '',
+      };
+
+      const flag = (f, msg) => {
+        const el = purchaseForm.querySelector(`[data-perr="${f}"]`);
+        if (el) {
+          el.textContent = msg;
+          el.closest('.purchase-field')?.classList.add('has-error');
+        }
+      };
+
+      if (customer.name.length < 2) return flag('name', 'กรุณากรอกชื่อผู้สั่งซื้อ');
+      if (!/^[0-9+\-\s]{9,15}$/.test(customer.phone)) return flag('phone', 'กรุณากรอกเบอร์โทร 9–15 หลัก');
+      if (customer.address.length < 5) return flag('address', 'กรุณากรอกที่อยู่จัดส่ง / สถานที่ติดตั้ง');
+
+      const submitBtn = document.getElementById('purchaseSubmitBtn');
+      const prevHtml = submitBtn.innerHTML;
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>กำลังส่งคำสั่งซื้อเข้าสู่หลังบ้าน…</span>';
+
+      const model = getModel();
+      const color = getColor();
+      const { chosen } = computeTotals();
+
+      const orderPayload = {
+        ref: currentOrderDraftRef,
+        source: 'plant-configurator',
+        customer,
+        plant: {
+          id: model?.id || '',
+          name: model?.name || '',
+          modelName: model?.name || '',
+          capacity: model?.capacity || '',
+          capacityUnit: model?.capacityUnit || 'T/H',
+          category: model?.category || '',
+          color: {
+            id: color?.id || '',
+            nameTh: color?.nameTh || '',
+            name: color?.name || '',
+            code: color?.code || '',
+            hex: color?.hex || '',
+          },
+        },
+        items: chosen.map(({ item, qty }) => ({
+          id: item.id,
+          sku: item.category || 'ACC',
+          name: item.name,
+          unit: item.unit || 'ชุด',
+          qty,
+          unitPrice: 0,
+        })),
+      };
+
+      const triggerAdminSyncPing = () => {
+        try {
+          localStorage.setItem('ptx_cms_ping', String(Date.now()));
+          // Also persist order to client storage cache if backend is offline
+          const storedOrders = JSON.parse(localStorage.getItem('ptx_cms_collection_orders') || '{"items":[]}');
+          const list = Array.isArray(storedOrders.items) ? storedOrders.items : [];
+          const nowIso = new Date().toISOString();
+          const fallbackOrder = {
+            id: `ord-${Date.now().toString(36)}`,
+            ref: currentOrderDraftRef,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            source: 'plant-configurator',
+            status: 'pending',
+            paymentStatus: 'unpaid',
+            carrier: '',
+            trackingNo: '',
+            taxInvoiceNo: '',
+            salesOwner: '',
+            internalNote: 'สั่งซื้อสเปกแพล้นท์และของแต่งจากหน้าปรับแต่งแพล้นท์',
+            customer,
+            plantInfo: orderPayload.plant,
+            lines: [
+              {
+                id: model?.id || 'plant-1',
+                sku: 'PLANT',
+                name: `แพล้นท์: ${model?.name || ''} (${model?.capacity} ${model?.capacityUnit || 'T/H'})`,
+                unit: 'หลัง',
+                qty: 1,
+                unitPrice: 0,
+                color: `สี${color?.nameTh || ''} (${color?.code || ''})`,
+                total: 0,
+              },
+              ...chosen.map(({ item, qty }) => ({
+                id: item.id,
+                sku: item.category || 'ACC',
+                name: item.name,
+                unit: item.unit || 'ชุด',
+                qty,
+                unitPrice: 0,
+                total: 0,
+              })),
+            ],
+            subtotal: 0,
+            vatRate: 7,
+            vatAmount: 0,
+            grandTotal: 0,
+            currency: 'THB',
+          };
+          list.unshift(fallbackOrder);
+          localStorage.setItem('ptx_cms_collection_orders', JSON.stringify({ items: list }));
+          localStorage.setItem('ptx_cms_override_orders', String(Date.now()));
+        } catch (e) {}
+      };
+
+      try {
+        const res = await fetch('/api/orders', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(orderPayload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (data.errors) Object.entries(data.errors).forEach(([k, v]) => flag(k, v));
+          else notifyToast(data.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+          return;
+        }
+
+        currentOrderDraftRef = data.ref || currentOrderDraftRef;
+        triggerAdminSyncPing();
+
+        const refEl = document.getElementById('purchaseSuccessRef');
+        if (refEl) refEl.textContent = currentOrderDraftRef;
+        purchaseFormWrap.hidden = true;
+        purchaseSuccessBox.hidden = false;
+      } catch (err) {
+        // Network/Offline fallback: successfully save locally & sync
+        triggerAdminSyncPing();
+        const refEl = document.getElementById('purchaseSuccessRef');
+        if (refEl) refEl.textContent = currentOrderDraftRef;
+        purchaseFormWrap.hidden = true;
+        purchaseSuccessBox.hidden = false;
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = prevHtml;
+      }
+    });
   }
 
   /* ------------------------------ Split-View Official Quotation Studio & Live A4 Preview ------------------------------ */

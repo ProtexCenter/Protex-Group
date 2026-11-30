@@ -1506,7 +1506,7 @@ function recalculateOrderTotals(lines = [], discountAmount = 0, shippingFee = 0)
 }
 
 app.post('/api/orders', asyncRoute(async (req, res) => {
-  const { customer = {}, items = [] } = req.body || {};
+  const { customer = {}, items = [], plant = null, source = 'website_cart' } = req.body || {};
   const name = String(customer.name || '').trim();
   const phone = String(customer.phone || '').trim();
   const company = String(customer.company || '').trim();
@@ -1518,8 +1518,12 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
   if (name.length < 2) errors.name = 'กรุณากรอกชื่อผู้สั่งซื้อ';
   if (!/^[0-9+\-\s]{9,15}$/.test(phone)) errors.phone = 'กรุณากรอกเบอร์โทร 9–15 หลัก';
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'รูปแบบอีเมลไม่ถูกต้อง';
-  if (address.length < 5) errors.address = 'กรุณากรอกที่อยู่จัดส่ง';
-  if (!Array.isArray(items) || !items.length) errors.items = 'กรุณาเลือกสินค้าอะไหล่อย่างน้อย 1 รายการ';
+  if (address.length < 5) errors.address = 'กรุณากรอกที่อยู่จัดส่ง / สถานที่ติดตั้ง';
+
+  const isPlantConfigurator = source === 'plant-configurator' || !!plant;
+  if (!isPlantConfigurator && (!Array.isArray(items) || !items.length)) {
+    errors.items = 'กรุณาเลือกสินค้าอะไหล่อย่างน้อย 1 รายการ';
+  }
   if (Object.keys(errors).length) return res.status(422).json({ ok: false, errors, message: Object.values(errors)[0] });
 
   const [spData, ordStore] = await Promise.all([
@@ -1529,24 +1533,52 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
 
   const catalog = Array.isArray(spData.catalog) ? spData.catalog : [];
   const rawLines = [];
-  for (const entry of items) {
-    const found = catalog.find((c) => c.id === entry.id);
-    const qty = Math.max(1, Math.min(999, Math.floor(Number(entry.qty) || 1)));
-    const unitPrice = Math.round(Number(found ? found.price : entry.unitPrice) || 0);
-    if (unitPrice <= 0) continue;
-    rawLines.push({
-      id: found ? found.id : String(entry.id || `sp-${rawLines.length + 1}`),
-      sku: found ? found.sku || '' : String(entry.sku || ''),
-      name: found ? found.name : String(entry.name || 'อะไหล่แท้ PROTEX'),
-      unit: found ? found.unit || 'ชิ้น' : String(entry.unit || 'ชิ้น'),
-      qty,
-      unitPrice,
-    });
+
+  if (isPlantConfigurator) {
+    if (plant && (plant.name || plant.modelName)) {
+      rawLines.push({
+        id: String(plant.id || 'plant-selected'),
+        sku: String(plant.code || plant.id || 'PLANT'),
+        name: `แพล้นท์: ${String(plant.name || plant.modelName || 'PROTEX Plant')} (${plant.capacity || ''} ${plant.capacityUnit || 'T/H'})`,
+        unit: 'หลัง',
+        qty: 1,
+        unitPrice: 0,
+        color: plant.color ? `${plant.color.nameTh || plant.color.name || ''} (${plant.color.code || ''})` : '',
+      });
+    }
+    if (Array.isArray(items)) {
+      for (const entry of items) {
+        const qty = Math.max(1, Math.min(99, Math.floor(Number(entry.qty) || 1)));
+        rawLines.push({
+          id: String(entry.id || `acc-${rawLines.length + 1}`),
+          sku: String(entry.sku || entry.category || 'ACC'),
+          name: String(entry.name || 'อุปกรณ์เสริมแพล้นท์'),
+          unit: String(entry.unit || 'ชุด'),
+          qty,
+          unitPrice: 0,
+        });
+      }
+    }
+  } else {
+    for (const entry of items) {
+      const found = catalog.find((c) => c.id === entry.id);
+      const qty = Math.max(1, Math.min(999, Math.floor(Number(entry.qty) || 1)));
+      const unitPrice = Math.round(Number(found ? found.price : entry.unitPrice) || 0);
+      if (unitPrice <= 0) continue;
+      rawLines.push({
+        id: found ? found.id : String(entry.id || `sp-${rawLines.length + 1}`),
+        sku: found ? found.sku || '' : String(entry.sku || ''),
+        name: found ? found.name : String(entry.name || 'อะไหล่แท้ PROTEX'),
+        unit: found ? found.unit || 'ชิ้น' : String(entry.unit || 'ชิ้น'),
+        qty,
+        unitPrice,
+      });
+    }
   }
 
   const calc = recalculateOrderTotals(rawLines, 0, 0);
   if (!calc.lines.length) {
-    return res.status(400).json({ ok: false, message: 'ไม่พบรายการสินค้าอะไหล่ที่สามารถสั่งซื้อได้' });
+    return res.status(400).json({ ok: false, message: 'ไม่พบรายการสินค้าที่สามารถสั่งซื้อได้' });
   }
 
   const now = new Date();
@@ -1560,14 +1592,15 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
     ref,
     createdAt: now.toISOString(),
     updatedAt: now.toISOString(),
-    source: 'website_cart',
+    source: isPlantConfigurator ? 'plant-configurator' : 'website_cart',
+    plantInfo: plant || null,
     status: 'pending',
     paymentStatus: 'unpaid',
     carrier: '',
     trackingNo: '',
     taxInvoiceNo: '',
     salesOwner: '',
-    internalNote: '',
+    internalNote: isPlantConfigurator ? 'สั่งซื้อสเปกแพล้นท์และของแต่งจากหน้าปรับแต่งแพล้นท์' : '',
     customer: { name, phone, company, email, address, note },
     ...calc,
     currency: 'THB',
@@ -1583,7 +1616,7 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
     ok: true,
     ref: orderRecord.ref,
     order: orderRecord,
-    message: 'บันทึกคำสั่งซื้ออะไหล่เรียบร้อยแล้ว',
+    message: isPlantConfigurator ? 'ส่งคำสั่งซื้อแพล้นท์เข้าสู่ระบบเรียบร้อยแล้ว' : 'บันทึกคำสั่งซื้ออะไหล่เรียบร้อยแล้ว',
   });
 }));
 

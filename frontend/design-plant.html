@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>ออกแบบแพล้นท์ &amp; คำนวณราคา — PROTEX GROUP</title>
-  <meta name="description" content="Interactive Plant Configurator ปรับแต่งสีเฉพาะโครงหลักของแพล้นท์ยางมะตอย เลือกอุปกรณ์เสริม และคำนวณราคาประเมินแบบเรียลไทม์">
+  <title>ออกแบบและปรับแต่งสเปกแพล้นท์ — PROTEX GROUP</title>
+  <meta name="description" content="Interactive Plant Configurator ปรับแต่งสีเฉพาะโครงหลักของแพล้นท์ยางมะตอย เลือกอุปกรณ์เสริมและของแต่งครบทุกหมวดหมู่ พร้อมยืนยันการซื้อส่งตรงเข้าหลังบ้าน">
   <meta name="theme-color" content="#F6F7F9">
   <link rel="icon" type="image/svg+xml" href="assets/logo/protex-logo.svg">
   <link rel="icon" type="image/png" href="assets/logo/protex-logo.png">
@@ -122,13 +122,13 @@
       <div class="page-hero__grid">
         <div>
           <h1 class="display">PLANT <span class="outline">STUDIO</span></h1>
-          <p class="display-th">ออกแบบสีโครงหลัก เลือกอุปกรณ์เสริม และคำนวณราคาสุทธิแบบเรียลไทม์ในกรอบเดียว</p>
+          <p class="display-th">ออกแบบสีโครงหลัก เลือกอุปกรณ์เสริมและของแต่ง พร้อมยืนยันการซื้อส่งตรงเข้าหลังบ้านทันที</p>
         </div>
         <div>
           <div class="page-hero__meta">
             <span class="chip"><span class="dot"></span>Main Structure Mask Layer</span>
             <span class="chip">RAL Industrial Color Standard</span>
-            <span class="chip">Live Price Engine</span>
+            <span class="chip">Direct Order to Admin</span>
           </div>
         </div>
       </div>
@@ -137,7 +137,7 @@
     <!-- ================================================================
          UNIFIED BENTO CONFIGURATOR STUDIO (Compact Single-Screen Cockpit)
          ================================================================ -->
-    <section class="studio-wrap container" aria-label="สตูดิโอออกแบบแพล้นท์และคำนวณราคา">
+    <section class="studio-wrap container" aria-label="สตูดิโอออกแบบแพล้นท์และปรับแต่งสเปก">
       <!-- PART 1: 1-Row Horizontal Compact Model Selector Bar -->
       <div class="studio-models-bar" id="modelOptions" role="radiogroup" aria-label="เลือกรุ่นแพล้นท์หลัก"></div>
 
@@ -184,8 +184,8 @@
           </section>
         </div>
 
-        <!-- RIGHT COLUMN (~43%): Unified Equipment Checklist & Single Live Price Engine Deck -->
-        <aside class="studio-deck glass glass--strong" id="liveCalcPanel" aria-label="แผงเลือกอุปกรณ์เสริมและคำนวณราคาสุทธิ">
+        <!-- RIGHT COLUMN (~43%): Unified Equipment Checklist & Selected Summary Deck -->
+        <aside class="studio-deck glass glass--strong" id="liveCalcPanel" aria-label="แผงเลือกอุปกรณ์เสริมและสรุปรายการ">
           <!-- 1. Fixed Top Header & Single-Line Horizontal Category Filters -->
           <div class="studio-deck__head">
             <div class="studio-deck__title-row">
@@ -207,6 +207,7 @@
           </div>
 
           <!-- 3. Docked Bottom Live Price Engine (The Only Price Summary on the Page) -->
+          <!-- 3. Docked Bottom Selection Summary & Purchase Action -->
           <div class="studio-deck__price-dock" id="calcTotalBox">
             <!-- Popover Drawer for Selected Items Breakdown (Expands Upward Without Lengthening Page) -->
             <div class="studio-receipt-popover glass glass--strong" id="studioReceiptPopover" hidden>
@@ -217,36 +218,20 @@
               <ul class="studio-receipt-popover__list" id="calcReceiptList"></ul>
             </div>
 
-            <!-- Visual Ratio Bar + 1-Line Summary -->
-            <div class="studio-ratio">
-              <div class="studio-ratio__meta">
-                <span id="calcSummaryLine">แพล้นท์ ฿36.90M · อุปกรณ์เสริม +฿0</span>
+            <!-- Selected Selection Summary Row -->
+            <div class="studio-selection-summary">
+              <div class="studio-selection-summary__meta">
+                <span id="calcSummaryLine">รุ่นแพล้นท์: PT-1510RAP · สีแดงคริมสัน</span>
                 <button type="button" class="studio-ratio__drawer-btn" id="toggleReceiptPopoverBtn" aria-expanded="false" aria-controls="studioReceiptPopover">
                   <span id="drawerBtnText">ดูรายการที่เลือก (0)</span>
                   <svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><path d="m6 15 6-6 6 6"/></svg>
                 </button>
               </div>
-              <div class="studio-ratio__track" aria-hidden="true">
-                <div class="studio-ratio__base" id="calcBarBase" style="width:100%;"></div>
-                <div class="studio-ratio__addon" id="calcBarAddon" style="width:0%;"></div>
-              </div>
             </div>
 
-            <!-- Grand Total Row with Smooth 60fps Rolling Counter & Floating Delta Pop-up -->
-            <div class="studio-total-row">
-              <div class="studio-total-row__left">
-                <div class="studio-total-row__label-wrap">
-                  <span class="studio-total-row__label">ราคารวมประเมินสุทธิ (THB)</span>
-                  <span class="studio-total-row__delta" id="calcDeltaAnchor" aria-hidden="true"></span>
-                </div>
-                <output class="studio-total-row__val tnum" id="calcTotalOutput" for="modelOptions colorSwatches accGrid">฿36,900,000</output>
-                <span class="studio-total-row__vat" id="calcVatNote">ราคายังไม่รวม VAT 7% ค่าขนส่ง และงานฐานราก</span>
-              </div>
-            </div>
-
-            <!-- Primary CTA Button -->
-            <button type="button" class="btn btn--red studio-deck__cta" data-open-quote>
-              <span>ขอใบเสนอราคาสเปกนี้</span>
+            <!-- Primary CTA Button: Confirm Purchase -->
+            <button type="button" class="btn btn--red studio-deck__cta" id="confirmPurchaseBtn" data-open-purchase>
+              <span>ยืนยันการซื้อ</span>
               <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
             </button>
           </div>
@@ -254,6 +239,121 @@
       </div>
     </section>
   </main>
+
+  <!-- ================================================================
+       ULTRA-CLEAR iOS 27 LIQUID GLASS PURCHASE CONFIRMATION MODAL
+       ================================================================ -->
+  <div class="modal modal--purchase" id="purchaseModal" role="dialog" aria-modal="true" aria-labelledby="purchaseModalTitle" hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__dialog purchase-dialog glass glass--strong">
+      <!-- Top Sticky Glass Modal Header -->
+      <header class="purchase-modal-head" aria-label="ส่วนหัวของหน้าต่างยืนยันการซื้อ">
+        <div class="purchase-modal-head__left">
+          <span class="purchase-modal-head__squircle" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.4L23 6H6.2"/></svg>
+          </span>
+          <div>
+            <h2 class="purchase-modal-head__title" id="purchaseModalTitle">
+              <span>ยืนยันการสั่งซื้อแพล้นท์และของแต่ง</span>
+              <span class="purchase-modal-head__pill" id="purchaseRefBadge">ORD-NEW</span>
+            </h2>
+            <p class="purchase-modal-head__sub">ส่งคำสั่งซื้อตรงเข้าสู่ศูนย์กลางหลังบ้าน PROTEX ทันที วิศวกรจะติดต่อกลับเพื่อยืนยันแผนการผลิตและการติดตั้ง</p>
+          </div>
+        </div>
+        <div class="purchase-modal-head__right">
+          <button type="button" class="icon-btn modal__close" data-modal-close aria-label="ปิดหน้าต่าง">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </header>
+
+      <!-- Modal Body -->
+      <div class="purchase-modal-body">
+        <div id="purchaseFormWrap" class="purchase-form-stack">
+          <!-- Selection Review Box -->
+          <div class="purchase-spec-review glass">
+            <div class="purchase-spec-review__head">
+              <span class="purchase-spec-review__badge">สเปกแพล้นท์ที่เลือกสั่งซื้อ</span>
+              <span class="purchase-spec-review__model" id="purchaseReviewModel">MODEL PT-1510RAP</span>
+            </div>
+            <div class="purchase-spec-review__color" id="purchaseReviewColor">
+              <span class="purchase-color-dot" id="purchaseReviewColorDot"></span>
+              <span id="purchaseReviewColorText">สีโครงสร้าง: แดงคริมสัน (RAL 3020)</span>
+            </div>
+            <div class="purchase-spec-review__addons" id="purchaseReviewAddons">
+              <!-- Render selected add-on list -->
+            </div>
+          </div>
+
+          <!-- Customer Input Form -->
+          <form class="purchase-form-grid" id="purchaseForm" novalidate>
+            <div class="purchase-field">
+              <label for="pName">ชื่อผู้สั่งซื้อ / ผู้ติดต่อ <span class="purchase-req">*</span></label>
+              <input class="purchase-input" id="pName" name="name" type="text" placeholder="เช่น คุณสมชาย วงศ์ไพศาล" required autocomplete="name">
+              <span class="purchase-field__error" data-perr="name"></span>
+            </div>
+
+            <div class="purchase-field">
+              <label for="pPhone">เบอร์โทรศัพท์ <span class="purchase-req">*</span></label>
+              <input class="purchase-input" id="pPhone" name="phone" type="tel" placeholder="เช่น 081-234-5678" required autocomplete="tel">
+              <span class="purchase-field__error" data-perr="phone"></span>
+            </div>
+
+            <div class="purchase-field">
+              <label for="pCompany">บริษัท / หน่วยงาน</label>
+              <input class="purchase-input" id="pCompany" name="company" type="text" placeholder="เช่น บจก. ศิลาไทย คอนสตรัคชั่น" autocomplete="organization">
+              <span class="purchase-field__error" data-perr="company"></span>
+            </div>
+
+            <div class="purchase-field">
+              <label for="pEmail">อีเมล</label>
+              <input class="purchase-input" id="pEmail" name="email" type="email" placeholder="เช่น somchai@company.co.th" autocomplete="email">
+              <span class="purchase-field__error" data-perr="email"></span>
+            </div>
+
+            <div class="purchase-field purchase-field--full">
+              <label for="pAddress">ที่อยู่จัดส่ง / สถานที่ติดตั้ง <span class="purchase-req">*</span></label>
+              <input class="purchase-input" id="pAddress" name="address" type="text" placeholder="เช่น อ.เมือง จ.ขอนแก่น (ไซต์งานโครงการถนนทางหลวง)" required>
+              <span class="purchase-field__error" data-perr="address"></span>
+            </div>
+
+            <div class="purchase-field purchase-field--full">
+              <label for="pNote">หมายเหตุเพิ่มเติม</label>
+              <textarea class="purchase-textarea" id="pNote" name="note" rows="2" placeholder="ระบุกำหนดการเริ่มงาน หรือข้อกำหนดพิเศษของไซต์งาน (ถ้ามี)"></textarea>
+            </div>
+
+            <div class="purchase-form-actions">
+              <button type="submit" class="btn btn--red purchase-submit-btn" id="purchaseSubmitBtn">
+                <span>ส่งคำสั่งซื้อเข้าสู่หลังบ้านทันที</span>
+                <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Success Notification Box -->
+        <div id="purchaseSuccessBox" class="purchase-success-stack" hidden>
+          <div class="purchase-success-card glass">
+            <div class="purchase-success-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="36" height="36" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3 class="purchase-success-title">ส่งคำสั่งซื้อเข้าสู่หลังบ้านเรียบร้อยแล้ว!</h3>
+            <p class="purchase-success-lead">
+              เลขที่อ้างอิงคำสั่งซื้อ: <strong class="purchase-success-ref" id="purchaseSuccessRef">ORD-XXXX</strong>
+            </p>
+            <p class="purchase-success-note" id="purchaseSuccessNote">
+              ข้อมูลสเปกแพล้นท์ สี และของแต่งทุกรายการถูกส่งเข้าสู่ระบบจัดการคำสั่งซื้อหลังบ้าน PROTEX GROUP เรียบร้อยแล้ว ทีมงานวิศวกรจะติดต่อกลับทางเบอร์โทรศัพท์ที่ท่านระบุไว้โดยเร็วที่สุด
+            </p>
+            <div class="purchase-success-actions">
+              <button type="button" class="btn btn--red" data-modal-close>
+                <span>กลับสู่หน้าปรับแต่งแพล้นท์</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- ================================================================
        SPLIT-VIEW OFFICIAL QUOTATION STUDIO MODAL (Form Left + Live A4 Document Right)

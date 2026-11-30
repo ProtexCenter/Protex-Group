@@ -421,16 +421,21 @@
     const ordList = state.data.orders?.items || [];
     ordList.forEach((o) => {
       const id = `order-${o.ref || o.id || ''}`;
-      const total = Number(o.total || o.summary?.total || 0);
-      const itemCount = (o.items || []).reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
+      const total = Number(o.grandTotal || o.total || o.summary?.total || 0);
+      const isPlant = o.source === 'plant-configurator' || !!o.plantInfo;
+      const lines = Array.isArray(o.lines) ? o.lines : [];
+      const itemCount = lines.reduce((sum, item) => sum + (Number(item.qty) || 1), 0);
       const isNewStatus = (o.status || 'pending') === 'pending';
+      const plantTitle = o.plantInfo?.name || o.plantInfo?.modelName || (lines[0] && lines[0].sku === 'PLANT' ? lines[0].name : '');
       feed.push({
         id,
         type: 'order',
         ref: o.ref || o.id || '',
-        customerName: o.customerName || o.customer?.name || 'ลูกค้าสั่งซื้ออะไหล่',
+        customerName: o.customerName || o.customer?.name || (isPlant ? 'ลูกค้าสั่งซื้อแพล้นท์' : 'ลูกค้าสั่งซื้ออะไหล่'),
         itemCount,
         total,
+        isPlant,
+        plantTitle,
         createdAt: o.createdAt || '',
         isNewStatus,
         timeAgo: formatRelativeTime(o.createdAt),
@@ -539,6 +544,10 @@
             </div>
           `;
         } else {
+          const badgeText = n.isPlant ? 'คำสั่งซื้อแพล้นท์' : 'คำสั่งซื้ออะไหล่';
+          const subText = n.isPlant
+            ? (n.plantTitle ? `รุ่น: <strong>${esc(n.plantTitle)}</strong>` : 'สั่งซื้อจากหน้าปรับแต่งแพล้นท์ 3D')
+            : `${n.itemCount ? `${n.itemCount} ชิ้น • ` : ''}ยอดสุทธิ: <strong>${fmtTHB(n.total)}</strong>`;
           return `
             <div class="adm-notif-item ${isUnread ? 'is-unread' : ''}" data-notif-id="${n.id}" data-notif-type="order" data-target-ref="${esc(n.ref)}">
               <div class="adm-notif-item__icon adm-notif-item__icon--order">
@@ -546,11 +555,11 @@
               </div>
               <div class="adm-notif-item__content">
                 <div class="adm-notif-item__top">
-                  <span class="adm-notif-item__badge adm-notif-item__badge--order">คำสั่งซื้ออะไหล่</span>
+                  <span class="adm-notif-item__badge adm-notif-item__badge--order">${badgeText}</span>
                   <span class="adm-notif-item__time">${esc(n.timeAgo)}</span>
                 </div>
-                <div class="adm-notif-item__title">${esc(n.customerName || 'ลูกค้าสั่งซื้ออะไหล่')}</div>
-                <div class="adm-notif-item__sub">${n.itemCount ? `${n.itemCount} ชิ้น • ` : ''}ยอดสุทธิ: <strong>${fmtTHB(n.total)}</strong></div>
+                <div class="adm-notif-item__title">${esc(n.customerName)}</div>
+                <div class="adm-notif-item__sub">${subText}</div>
                 <div class="adm-notif-item__ref">เลขที่: ${esc(n.ref)}</div>
               </div>
               ${isUnread ? '<span class="adm-notif-item__dot" title="ยังไม่ได้อ่าน"></span>' : ''}
@@ -2477,6 +2486,13 @@
             <div class="adm-ord-card__top">
               <div class="adm-ord-card__top-left">
                 <span class="adm-ord-ref">${esc(ord.ref)}</span>
+                ${
+                  ord.source === 'plant-configurator' || ord.plantInfo
+                    ? `<span class="adm-ord-ref-chip adm-ord-ref-chip--crimson" style="background:rgba(220,38,38,0.1);color:#DC2626;border:1px solid rgba(220,38,38,0.25);">
+                        <span>สั่งซื้อแพล้นท์ &amp; ของแต่ง</span>
+                      </span>`
+                    : ''
+                }
                 <span class="adm-ord-time">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                   <span>${esc(formatThaiOrderDateTime(ord.createdAt))}</span>
@@ -3911,14 +3927,23 @@
                     (item) => `
                   <article class="adm-item-card">
                     <div class="adm-item-card__body">
-                      <span class="adm-item-card__meta">หมวด: ${esc(item.category)} · สูงสุด ${esc(item.maxQty)} ${esc(item.unit)}</span>
-                      <h3 class="adm-item-card__title">${esc(item.name)}</h3>
-                      <small style="color:#64748B;">${esc(item.nameEn || '')}</small>
+                      <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+                        ${
+                          item.image
+                            ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid rgba(15,23,42,0.1);background:#FFF;flex-shrink:0;">`
+                            : `<div style="width:52px;height:52px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;color:#94A3B8;flex-shrink:0;border:1px dashed #CBD5E1;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
+                        }
+                        <div>
+                          <span class="adm-item-card__meta">หมวด: ${esc(item.category)} · สูงสุด ${esc(item.maxQty)} ${esc(item.unit)}</span>
+                          <h3 class="adm-item-card__title" style="margin:2px 0;">${esc(item.name)}</h3>
+                          <small style="color:#64748B;">${esc(item.nameEn || '')}</small>
+                        </div>
+                      </div>
                       <p class="adm-item-card__desc">${esc(item.description)}</p>
-                      <strong style="font-size:1rem;color:#DC2626;">+${fmtTHB(item.price)} / ${esc(item.unit)}</strong>
+                      <strong style="font-size:0.9rem;color:#64748B;">หน่วยนับ: ${esc(item.unit)} (ไม่คำนวณราคาในหน้าออกแบบ)</strong>
                     </div>
                     <div class="adm-item-card__foot">
-                      <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-acc-edit="${esc(item.id)}">แก้ไขราคา / ข้อมูล</button>
+                      <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-acc-edit="${esc(item.id)}">แก้ไขข้อมูล / อัปโหลดรูป</button>
                       <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-acc-del="${esc(item.id)}">ลบ</button>
                     </div>
                   </article>`
@@ -3994,7 +4019,7 @@
     const isNew = !existing;
     const item = existing
       ? { ...existing }
-      : { id: `acc-${Date.now().toString(36)}`, name: '', nameEn: '', category: 'ควบคุม', icon: 'gear', price: 950000, unit: 'ชุด', maxQty: 1, description: '' };
+      : { id: `acc-${Date.now().toString(36)}`, name: '', nameEn: '', category: 'ควบคุม', icon: 'gear', image: '', price: 950000, unit: 'ชุด', maxQty: 1, description: '' };
 
     const html = `
       <div class="adm-form-grid">
@@ -4012,10 +4037,6 @@
           <input type="text" id="fAccCat" class="adm-input" value="${esc(item.category)}">
         </div>
         <div class="adm-field adm-field--sapphire">
-          <label for="fAccPrice">ราคาต่อหน่วย (บาท) *</label>
-          <input type="number" id="fAccPrice" class="adm-input" value="${Number(item.price || 0)}">
-        </div>
-        <div class="adm-field adm-field--sapphire">
           <label for="fAccUnit">หน่วยนับ (เช่น ชุด, ถัง, ไซโล)</label>
           <input type="text" id="fAccUnit" class="adm-input" value="${esc(item.unit)}">
         </div>
@@ -4023,6 +4044,7 @@
           <label for="fAccMax">จำนวนสูงสุดที่ลูกค้าเลือกได้</label>
           <input type="number" min="1" max="10" id="fAccMax" class="adm-input" value="${Number(item.maxQty || 1)}">
         </div>
+        ${buildImageUploaderField('fAccImage', 'รูปภาพของแต่ง / อุปกรณ์เสริม (แสดงขนาด 44×44px ในหน้าปรับแต่งแพล้นท์)', item.image || '')}
         <div class="adm-field adm-field--full adm-field--emerald">
           <label for="fAccDesc">คำอธิบายรายละเอียดทางเทคนิค</label>
           <textarea id="fAccDesc" class="adm-textarea">${esc(item.description)}</textarea>
@@ -4034,7 +4056,7 @@
       item.name = bodyEl.querySelector('#fAccName').value.trim() || 'อุปกรณ์เสริมใหม่';
       item.nameEn = bodyEl.querySelector('#fAccEn').value.trim();
       item.category = bodyEl.querySelector('#fAccCat').value.trim() || 'อุปกรณ์เสริม';
-      item.price = Number(bodyEl.querySelector('#fAccPrice').value) || 0;
+      item.image = bodyEl.querySelector('#fAccImage').value.trim();
       item.unit = bodyEl.querySelector('#fAccUnit').value.trim() || 'ชุด';
       item.maxQty = Math.max(1, Number(bodyEl.querySelector('#fAccMax').value) || 1);
       item.description = bodyEl.querySelector('#fAccDesc').value.trim();
