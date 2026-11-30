@@ -55,65 +55,127 @@
     {
       id: 'ptx-160',
       category: 'fully-hot',
+      series: 'INDUSTRIAL BATCH MIX SERIES',
+      badge: 'PT-1510RAP',
       name: 'MODEL PT-1510RAP',
       capacity: '110-130',
       capacityUnit: 'T/H',
       basePrice: 36900000,
       tagline: 'RAP 10-80% · Mixer 1,600 kg',
+      description: 'แพล้นท์ผสมยางมะตอยแบบ Batch Mix ประสิทธิภาพสูง รองรับการผสม RAP สูงสุดถึง 80% พร้อมมิกเซอร์ Twin-shaft 1,600 กก. และระบบควบคุมอัตโนมัติแม่นยำสูง',
+      image: 'assets/images/image_plant1.jpg',
+      specs: [
+        { icon: 'capacity', label: 'Total Capacity', value: '110-130 T/H' },
+        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '110-120 T/H' },
+        { icon: 'rap', label: 'Capacity of RAP', value: '50-60 T/H' },
+        { icon: 'mixer', label: 'Capacity of Mixer', value: '1600 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
+        { icon: 'power', label: 'Total power', value: '490 kW' },
+      ],
       configurator: {
-        base: 'assets/images/configurator/fully-hot-base.svg',
+        base: 'assets/images/image_plant1.jpg',
         mask: 'assets/images/configurator/fully-hot-mask.svg',
       },
     },
     {
       id: 'ptx-2010rap',
       category: 'fully-hot',
+      series: 'ADVANCED HIGH-OUTPUT SERIES',
+      badge: 'PT-2010RAP',
       name: 'MODEL PT-2010RAP',
       capacity: '180-200',
       capacityUnit: 'T/H',
       basePrice: 48500000,
       tagline: 'RAP 10-80% · Mixer 2,500 kg',
+      description: 'แพล้นท์ผสมยางมะตอย Batch Mix กำลังผลิตสูง 180-200 ตัน/ชม. มิกเซอร์ 2,500 กก. ควบคุมความแม่นยำด้วยระบบ SCADA Real-time พร้อมชุดรีไซเคิล RAP ประสิทธิภาพสูง',
+      image: 'assets/images/image_79d043.jpg',
+      specs: [
+        { icon: 'capacity', label: 'Total Capacity', value: '180-200 T/H' },
+        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '140-160 T/H' },
+        { icon: 'rap', label: 'Capacity of RAP', value: '70-80 T/H' },
+        { icon: 'mixer', label: 'Capacity of Mixer', value: '2500 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
+        { icon: 'power', label: 'Total power', value: '780 kW' },
+      ],
       configurator: {
-        base: 'assets/images/configurator/fully-hot-base.svg',
+        base: 'assets/images/image_79d043.jpg',
         mask: 'assets/images/configurator/fully-hot-mask.svg',
       },
     },
     {
       id: 'ptx-3015rap',
       category: 'fully-hot',
+      series: 'FLAGSHIP HEAVY-DUTY SERIES',
+      badge: 'PT-3015RAP',
       name: 'MODEL PT-3015RAP',
       capacity: '300-320',
       capacityUnit: 'T/H',
       basePrice: 58900000,
       tagline: 'RAP 10-80% · Mixer 4,000 kg',
+      description: 'เรือธงแห่งวงการผสมแอสฟัลต์คอนกรีต มิกเซอร์ยักษ์ 4,000 กก. รองรับงานทางหลวงพิเศษ มอเตอร์เวย์ และรันเวย์สนามบิน สต็อกไซโลร้อนสูงสุด 200 ตัน',
+      image: 'assets/images/โรงงาน PROTEX ยามอาทิตย์อัสดง.png',
+      specs: [
+        { icon: 'capacity', label: 'Total Capacity', value: '300-320 T/H' },
+        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '230-240 T/H' },
+        { icon: 'rap', label: 'Capacity of RAP', value: '100-120 T/H' },
+        { icon: 'mixer', label: 'Capacity of Mixer', value: '4000 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
+        { icon: 'power', label: 'Total power', value: '980 kW' },
+      ],
       configurator: {
-        base: 'assets/images/configurator/fully-hot-base.svg',
+        base: 'assets/images/โรงงาน PROTEX ยามอาทิตย์อัสดง.png',
         mask: 'assets/images/configurator/fully-hot-mask.svg',
       },
     },
     {
       id: 'model-rap50',
       category: 'hot-re',
+      series: 'RAP RECYCLE SERIES',
+      badge: 'RAP50',
       name: 'MODEL RAP50',
       capacity: '50-60',
       capacityUnit: 't/h',
       basePrice: 44500000,
       tagline: 'Recycle Asphalt 50-60 t/h · A-TECH Korea',
+      description: 'แพล้นท์รีไซเคิลแอสฟัลต์ประสิทธิภาพสูง Parallel Drum อุ่น RAP แยกอิสระ รักษาคุณภาพยางมะตอยเก่า พร้อมหัวเผา A-TECH South Korea ควบคุมอุณหภูมิ RAP แบบ Closed-loop',
+      image: 'assets/images/image_877e29.jpg',
+      specs: [
+        { icon: 'capacity', label: 'Recycle Asphalt Output', value: '50-60 t/h' },
+        { icon: 'fuel', label: 'Fuel Type', value: 'Diesel / Heavy oil' },
+        { icon: 'power', label: 'Total Power', value: '185 kW' },
+        { icon: 'hopper', label: 'Cold Aggregates', value: '8 m³' },
+        { icon: 'drum', label: 'Drying Drum', value: 'Φ1.5x8.0 m.' },
+        { icon: 'burner', label: 'Burner RAP', value: 'A-TECH South Korea' },
+        { icon: 'silo', label: 'Storage Silo', value: '6 m³' },
+      ],
       configurator: {
-        base: 'assets/images/configurator/hot-re-base.svg',
+        base: 'assets/images/image_877e29.jpg',
         mask: 'assets/images/configurator/hot-re-mask.svg',
       },
     },
     {
       id: 'model-rap80',
       category: 'hot-re',
+      series: 'RAP RECYCLE SERIES',
+      badge: 'RAP80',
       name: 'MODEL RAP80',
       capacity: '70-80',
       capacityUnit: 't/h',
       basePrice: 52500000,
       tagline: 'Recycle Asphalt 70-80 t/h · A-TECH Korea',
+      description: 'แพล้นท์รีไซเคิลแอสฟัลต์ประสิทธิภาพสูง Parallel Drum อุ่น RAP แยกอิสระ รักษาคุณภาพยางมะตอยเก่า พร้อมหัวเผา A-TECH South Korea ควบคุมอุณหภูมิ RAP แบบ Closed-loop',
+      image: 'assets/images/image_893d02.jpg',
+      specs: [
+        { icon: 'capacity', label: 'Recycle Asphalt Output', value: '70-80 t/h' },
+        { icon: 'fuel', label: 'Fuel Type', value: 'Diesel / Heavy oil' },
+        { icon: 'power', label: 'Total Power', value: '215 kW' },
+        { icon: 'hopper', label: 'Cold Aggregates', value: '8 m³' },
+        { icon: 'drum', label: 'Drying Drum', value: 'Φ1.8x8.5 m.' },
+        { icon: 'burner', label: 'Burner RAP', value: 'A-TECH South Korea' },
+        { icon: 'silo', label: 'Storage Silo', value: '10 m³' },
+      ],
       configurator: {
-        base: 'assets/images/configurator/hot-re-base.svg',
+        base: 'assets/images/image_893d02.jpg',
         mask: 'assets/images/configurator/hot-re-mask.svg',
       },
     },
@@ -280,6 +342,27 @@
     return { model, color, base, colorExtra, addon, total, count, chosen };
   }
 
+  /* ------------------------------ Engineering Specs Icons (Matching Homepage) ------------------------------ */
+  const SPEC_ICONS = {
+    capacity: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 10"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="14" r="1.5"/></svg>',
+    virgin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>',
+    rap: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 0 1 15-6.7L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-15 6.7L3 16"/><path d="M3 21v-5h5"/></svg>',
+    mixer: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5h14v9a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V5Z"/><path d="M9 5v10m6-10v10"/><path d="M7 10h10"/></svg>',
+    ratio: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"/><circle cx="6.5" cy="6.5" r="2.5"/><circle cx="17.5" cy="17.5" r="2.5"/></svg>',
+    power: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>',
+    fuel: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 22h12M4 9h10M4 22V4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v18M14 13h2a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-2"/></svg>',
+    hopper: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v6l-5 6h-6L4 11V5Z"/><path d="M9 17v4m6-4v4M12 5v6"/></svg>',
+    drum: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="10" rx="4"/><path d="M7 7v10m10-10v10"/></svg>',
+    burner: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2c1 4.5 6 6.5 6 12a6 6 0 1 1-12 0c0-3 2-5.5 3.5-7 0 2.2 1.5 3 2.5 3 0-3-.5-5.5 0-8Z"/></svg>',
+    silo: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 5a5 5 0 0 1 10 0v11l-3 4h-4l-3-4V5Z"/><path d="M7 9h10M7 13h10M9 20v2m6-2v2"/></svg>',
+  };
+
+  function getSpecIcon(iconKey, idx = 0) {
+    if (iconKey && SPEC_ICONS[iconKey]) return SPEC_ICONS[iconKey];
+    const keys = Object.keys(SPEC_ICONS);
+    return SPEC_ICONS[keys[idx % keys.length]];
+  }
+
   /* ------------------------------ Visual Stage & Color Dock Update ------------------------------ */
   let currentBaseSrc = '';
   function updateStageVisual() {
@@ -304,23 +387,32 @@
       colorCode.textContent = `${color.code} · สีโครงสร้างหลัก`;
     }
 
-    const baseSrc = model.configurator?.base || 'assets/images/configurator/fully-hot-base.svg';
-    const maskSrc = model.configurator?.mask || 'assets/images/configurator/fully-hot-mask.svg';
-    if (baseSrc !== currentBaseSrc) {
-      currentBaseSrc = baseSrc;
+    // 1. Render Specs Grid directly matching Homepage
+    const specsContainer = document.getElementById('studioPlantSpecs');
+    if (specsContainer && Array.isArray(model.specs) && model.specs.length) {
+      specsContainer.innerHTML = model.specs
+        .map((s, idx) => `
+          <div class="studio-spec-pill">
+            <span class="studio-spec-pill__icon" aria-hidden="true">${getSpecIcon(s.icon, idx)}</span>
+            <div class="studio-spec-pill__meta">
+              <span class="studio-spec-pill__label">${esc(s.label)}</span>
+              <strong class="studio-spec-pill__val">${esc(s.value)}</strong>
+            </div>
+          </div>`)
+        .join('');
+    }
+
+    // 2. Load Plant Real Image from Homepage (or fallback)
+    const plantImgSrc = model.image || 'assets/images/image_plant1.jpg';
+    if (plantImgSrc !== currentBaseSrc) {
+      currentBaseSrc = plantImgSrc;
       const layers = document.getElementById('stageLayers');
       const baseImg = document.getElementById('baseLayer');
-      const tint = document.getElementById('tintLayer');
-      const sheen = document.getElementById('sheenLayer');
-      if (layers && baseImg && tint && sheen) {
+      if (layers && baseImg) {
         layers.classList.add('is-swapping');
         setTimeout(() => {
-          baseImg.src = baseSrc;
-          const maskCss = `url('${maskSrc}')`;
-          tint.style.webkitMaskImage = maskCss;
-          tint.style.maskImage = maskCss;
-          sheen.style.webkitMaskImage = maskCss;
-          sheen.style.maskImage = maskCss;
+          baseImg.src = plantImgSrc;
+          baseImg.alt = model.imageAlt || model.name;
           layers.classList.remove('is-swapping');
         }, 160);
       }
