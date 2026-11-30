@@ -904,10 +904,12 @@
       </div>
 
       <div class="service-grid">
-        <aside class="timeline glass reveal" aria-label="ขั้นตอนการดูแลตลอดอายุการใช้งาน">
+        <aside class="timeline glass reveal" id="plantCareTimeline" aria-label="มาตรฐานการดูแลตลอดอายุแพล้นท์">
           <h3 class="h3">มาตรฐานการดูแลตลอดอายุแพล้นท์</h3>
-          <ol>
-            <li>
+          <ol class="timeline__list">
+            <span class="timeline__track-base" aria-hidden="true"></span>
+            <span class="timeline__track-progress" id="timelineProgressLine" aria-hidden="true"></span>
+            <li class="timeline__item" data-step="1">
               <span class="timeline__node" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -915,13 +917,13 @@
                     d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
                 </svg>
               </span>
-              <div>
-                <span class="timeline__when">ภายใน 15 นาที</span>
-                <strong>Remote SCADA Diagnostics</strong>
-                <p>วิศวกรเชื่อมต่อชุด PLC เพื่อตรวจสอบ Log อุณหภูมิ หัวเผา และโหลดเซลล์ทันที</p>
+              <div class="timeline__body">
+                <span class="timeline__when">สิทธิพิเศษส่งมอบ</span>
+                <strong class="timeline__headline"><span class="timeline__step-num">1.</span> ดูแล Service ฟรี 5 ครั้ง</strong>
+                <p>บริการเข้าตรวจเช็ก บำรุงรักษา และปรับจูนระบบการทำงานหน้างานฟรี 5 ครั้ง โดยทีมวิศวกรผู้เชี่ยวชาญจาก PROTEX GROUP</p>
               </div>
             </li>
-            <li>
+            <li class="timeline__item" data-step="2">
               <span class="timeline__node" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -931,13 +933,13 @@
                   <circle cx="7" cy="18" r="2" />
                 </svg>
               </span>
-              <div>
-                <span class="timeline__when">ภายใน 4 – 24 ชั่วโมง</span>
-                <strong>Mobile Service &amp; Express Parts</strong>
-                <p>รถบริการเคลื่อนที่พร้อมอะไหล่หลักออกเดินทางจากคลังกลางสู่หน้างาน</p>
+              <div class="timeline__body">
+                <span class="timeline__when">บริการหลังการขาย 24/7</span>
+                <strong class="timeline__headline"><span class="timeline__step-num">2.</span> ดูแล หลังการขายตลอดการใช้งาน</strong>
+                <p>ทีมงานและวิศวกรพร้อมให้คำปรึกษา แนะนำการใช้งาน และประสานงานดูแลหน้างานอย่างรวดเร็วต่อเนื่องตลอดอายุแพล้นท์</p>
               </div>
             </li>
-            <li>
+            <li class="timeline__item" data-step="3">
               <span class="timeline__node" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -945,23 +947,23 @@
                   <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
                 </svg>
               </span>
-              <div>
-                <span class="timeline__when">ทุก 3 เดือน</span>
-                <strong>Preventive Maintenance &amp; Calibration</strong>
-                <p>ตรวจเช็กกว่า 60 รายการ สอบเทียบโหลดเซลล์และปรับจูนหัวเผาเพื่อประหยัดเชื้อเพลิง</p>
+              <div class="timeline__body">
+                <span class="timeline__when">ตามรอบระยะมาตรฐาน</span>
+                <strong class="timeline__headline"><span class="timeline__step-num">3.</span> เช๊คฟรี</strong>
+                <p>ตรวจเช็กความสมบูรณ์ของระบบ กลไกเครื่องจักร และระบบไฟฟ้าควบคุมฟรีตามรอบระยะ เพื่อป้องกันความเสียหายล่วงหน้า</p>
               </div>
             </li>
-            <li>
+            <li class="timeline__item" data-step="4">
               <span class="timeline__node" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
                   stroke-linejoin="round">
                   <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
                 </svg>
               </span>
-              <div>
-                <span class="timeline__when">รายปี</span>
-                <strong>Major Overhaul &amp; Operator Training</strong>
-                <p>ฟื้นฟูสภาพก่อนฤดูงานเร่งด่วน พร้อมอบรมทีมผู้ควบคุมเครื่องประจำไซต์</p>
+              <div class="timeline__body">
+                <span class="timeline__when">รับประกันความมั่นใจ</span>
+                <strong class="timeline__headline"><span class="timeline__step-num">4.</span> ดูแลตลอดการใช้งาน</strong>
+                <p>ดูแลเคียงข้างธุรกิจคุณตลอดอายุการใช้งาน มั่นใจในสต็อกอะไหล่แท้ครบวงจรพร้อมจัดส่งทันที และการซัพพอร์ตที่วางใจได้ตลอดเวลา</p>
               </div>
             </li>
           </ol>

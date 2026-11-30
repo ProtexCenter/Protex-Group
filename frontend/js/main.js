@@ -738,6 +738,77 @@
     nums.forEach((el) => io.observe(el));
   }
 
+  /* =========================================================================
+     5.1 SEQUENTIAL TIMELINE ANIMATION (มาตรฐานการดูแลตลอดอายุแพล้นท์)
+     ========================================================================= */
+  function initPlantCareTimeline() {
+    const timeline = document.getElementById('plantCareTimeline') || document.querySelector('.timeline');
+    if (!timeline) return;
+
+    const items = timeline.querySelectorAll('.timeline__item, .timeline li');
+    const trackFill = document.getElementById('timelineProgressLine') || timeline.querySelector('.timeline__track-progress');
+
+    let hasTriggered = false;
+    function triggerSequence() {
+      if (hasTriggered) return;
+      hasTriggered = true;
+      timeline.classList.add('is-animated');
+
+      if (trackFill) {
+        trackFill.style.transform = 'scaleY(1)';
+      }
+
+      items.forEach((item, index) => {
+        setTimeout(() => {
+          item.classList.add('is-active', 'is-visible');
+        }, index * 250);
+      });
+    }
+
+    // Touch & mobile interaction: highlight tapped step
+    items.forEach((item) => {
+      item.addEventListener('touchstart', () => {
+        items.forEach((el) => el.classList.remove('is-hovered'));
+        item.classList.add('is-hovered');
+      }, { passive: true });
+    });
+
+    document.addEventListener('touchstart', (e) => {
+      if (!timeline.contains(e.target)) {
+        items.forEach((el) => el.classList.remove('is-hovered'));
+      }
+    }, { passive: true });
+
+    if (!('IntersectionObserver' in window)) {
+      triggerSequence();
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            triggerSequence();
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.18, rootMargin: '0px 0px -40px 0px' }
+    );
+
+    observer.observe(timeline);
+
+    // Fallback if already in viewport on load
+    setTimeout(() => {
+      if (!hasTriggered) {
+        const rect = timeline.getBoundingClientRect();
+        if (rect.top < window.innerHeight && rect.bottom > 0) {
+          triggerSequence();
+        }
+      }
+    }, 1200);
+  }
+
   function initSurfacePhysics() {
     if (!window.matchMedia('(hover: hover)').matches) return;
     document.addEventListener(
@@ -2399,6 +2470,7 @@
   observeReveals();
   initStatCounters();
   initSurfacePhysics();
+  initPlantCareTimeline();
 
   if (page === 'home') initHomePage();
   if (page === 'promotions') initPromotionsPage();

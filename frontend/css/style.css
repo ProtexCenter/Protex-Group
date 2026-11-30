@@ -3507,74 +3507,275 @@ main>.section--tight:last-of-type {
 .timeline {
   border-radius: 32px;
   padding: clamp(24px, 3vw, 36px);
+  position: relative;
+  overflow: visible;
+  background: rgba(255, 255, 255, 0.7);
+  backdrop-filter: blur(28px) saturate(180%);
+  -webkit-backdrop-filter: blur(28px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.04), inset 0 1px 0 rgba(255, 255, 255, 0.9);
 }
 
 .timeline h3 {
   margin-bottom: 22px;
 }
 
-.timeline ol {
+.timeline ol,
+.timeline__list {
   position: relative;
   display: grid;
   gap: 4px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
 }
 
-.timeline ol::before {
-  content: "";
+/* Remove old pseudo element to use dedicated progressive track */
+.timeline ol::before,
+.timeline__list::before {
+  display: none !important;
+  content: none !important;
+}
+
+/* Track Base & Progressive Filling Line */
+.timeline__track-base,
+.timeline__track-progress {
   position: absolute;
   left: 19px;
-  top: 20px;
-  bottom: 20px;
-  width: 2px;
-  background: linear-gradient(180deg, var(--red), rgba(217, 4, 41, 0.08));
+  top: 32px;
+  bottom: 32px;
+  width: 2.5px;
   border-radius: 2px;
+  pointer-events: none;
 }
 
-.timeline li {
+.timeline__track-base {
+  background: rgba(217, 4, 41, 0.12);
+  z-index: 1;
+}
+
+.timeline__track-progress {
+  background: linear-gradient(180deg, #D90429 0%, #EF233C 60%, #FF2E54 100%);
+  z-index: 2;
+  transform-origin: top;
+  transform: scaleY(0);
+  box-shadow: 0 0 10px rgba(217, 4, 41, 0.55);
+  transition: transform 0.85s cubic-bezier(0.25, 1, 0.5, 1);
+  will-change: transform;
+}
+
+.timeline.is-animated .timeline__track-progress {
+  transform: scaleY(1);
+}
+
+.timeline li,
+.timeline__item {
   position: relative;
   display: grid;
   grid-template-columns: 40px 1fr;
   gap: 16px;
-  padding: 12px 0;
+  padding: 12px 10px;
+  margin: 0 -10px;
+  border-radius: 20px;
+  transition: background-color 0.25s ease;
+  cursor: default;
+}
+
+.timeline li:hover,
+.timeline li:focus-within,
+.timeline li.is-hovered {
+  background: rgba(255, 255, 255, 0.5);
 }
 
 .timeline__node {
   position: relative;
-  z-index: 1;
+  z-index: 3;
   width: 40px;
   height: 40px;
   display: grid;
   place-items: center;
   border-radius: 50%;
-  background: #fff;
+  background: #ffffff;
   color: var(--red);
-  border: 1px solid rgba(217, 4, 41, 0.25);
-  box-shadow: 0 6px 14px rgba(217, 4, 41, 0.12);
+  border: 1.5px solid rgba(217, 4, 41, 0.22);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+  opacity: 0.35;
+  transform: scale(0.88);
+  transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.45s cubic-bezier(0.34, 1.56, 0.64, 1),
+              border-color 0.35s ease,
+              box-shadow 0.35s ease,
+              background-color 0.25s ease,
+              color 0.25s ease;
+  will-change: transform, opacity, box-shadow;
 }
 
 .timeline__node svg {
   width: 18px;
   height: 18px;
+  transition: transform 0.25s ease;
+}
+
+.timeline div,
+.timeline__body {
+  opacity: 0;
+  transform: translateX(-14px);
+  transition: opacity 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+              transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: transform, opacity;
+}
+
+/* Staggered Timeline Animation Timing */
+.timeline.is-animated li:nth-child(1) .timeline__node,
+.timeline.is-animated li:nth-child(1).is-active .timeline__node {
+  opacity: 1;
+  transform: scale(1);
+  border-color: #D90429;
+  box-shadow: 0 0 16px rgba(217, 4, 41, 0.45), 0 4px 12px rgba(217, 4, 41, 0.15);
+  transition-delay: 0ms;
+}
+.timeline.is-animated li:nth-child(1) .timeline__body,
+.timeline.is-animated li:nth-child(1) div {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 0ms;
+}
+
+.timeline.is-animated li:nth-child(2) .timeline__node,
+.timeline.is-animated li:nth-child(2).is-active .timeline__node {
+  opacity: 1;
+  transform: scale(1);
+  border-color: #D90429;
+  box-shadow: 0 0 16px rgba(217, 4, 41, 0.45), 0 4px 12px rgba(217, 4, 41, 0.15);
+  transition-delay: 250ms;
+}
+.timeline.is-animated li:nth-child(2) .timeline__body,
+.timeline.is-animated li:nth-child(2) div {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 250ms;
+}
+
+.timeline.is-animated li:nth-child(3) .timeline__node,
+.timeline.is-animated li:nth-child(3).is-active .timeline__node {
+  opacity: 1;
+  transform: scale(1);
+  border-color: #D90429;
+  box-shadow: 0 0 16px rgba(217, 4, 41, 0.45), 0 4px 12px rgba(217, 4, 41, 0.15);
+  transition-delay: 500ms;
+}
+.timeline.is-animated li:nth-child(3) .timeline__body,
+.timeline.is-animated li:nth-child(3) div {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 500ms;
+}
+
+.timeline.is-animated li:nth-child(4) .timeline__node,
+.timeline.is-animated li:nth-child(4).is-active .timeline__node {
+  opacity: 1;
+  transform: scale(1);
+  border-color: #D90429;
+  box-shadow: 0 0 16px rgba(217, 4, 41, 0.45), 0 4px 12px rgba(217, 4, 41, 0.15);
+  transition-delay: 750ms;
+}
+.timeline.is-animated li:nth-child(4) .timeline__body,
+.timeline.is-animated li:nth-child(4) div {
+  opacity: 1;
+  transform: translateX(0);
+  transition-delay: 750ms;
+}
+
+/* Fallback for items explicitly marked .is-active */
+.timeline li.is-active .timeline__node {
+  opacity: 1 !important;
+  transform: scale(1) !important;
+  border-color: #D90429 !important;
+  box-shadow: 0 0 16px rgba(217, 4, 41, 0.45), 0 4px 12px rgba(217, 4, 41, 0.15) !important;
+}
+.timeline li.is-active .timeline__body,
+.timeline li.is-active div {
+  opacity: 1 !important;
+  transform: translateX(0) !important;
+}
+
+/* Interactive step highlight (hover, touch or focus) */
+.timeline li:hover .timeline__node,
+.timeline li:focus-within .timeline__node,
+.timeline li.is-hovered .timeline__node {
+  transform: scale(1.14) !important;
+  border-color: #D90429 !important;
+  background: #FFF5F6 !important;
+  box-shadow: 0 0 24px rgba(217, 4, 41, 0.65), 0 6px 16px rgba(217, 4, 41, 0.22) !important;
+  color: #D90429 !important;
+}
+
+.timeline li:hover .timeline__node svg,
+.timeline li:focus-within .timeline__node svg,
+.timeline li.is-hovered .timeline__node svg {
+  transform: scale(1.08);
+}
+
+.timeline li:hover strong,
+.timeline li:hover .timeline__headline,
+.timeline li:focus-within strong,
+.timeline li:focus-within .timeline__headline,
+.timeline li.is-hovered strong,
+.timeline li.is-hovered .timeline__headline {
+  color: #D90429;
+}
+
+.timeline li:hover .timeline__when,
+.timeline li:focus-within .timeline__when,
+.timeline li.is-hovered .timeline__when {
+  color: #B90322;
 }
 
 .timeline__when {
+  display: inline-block;
   font-size: 0.78rem;
   font-weight: 700;
   color: var(--red-ink);
+  letter-spacing: 0.02em;
+  transition: color 0.25s ease;
 }
 
-.timeline strong {
+.timeline strong,
+.timeline__headline {
   display: block;
   font-weight: 700;
-  font-size: 1.02rem;
-  margin-top: 2px;
+  font-size: 1.05rem;
+  margin-top: 3px;
+  color: var(--ink);
+  line-height: 1.35;
+  transition: color 0.25s ease;
+}
+
+.timeline__step-num {
+  color: var(--red);
+  font-weight: 800;
+  margin-right: 4px;
 }
 
 .timeline p {
-  font-size: 0.9rem;
+  font-size: 0.88rem;
   color: var(--ink-3);
   margin-top: 4px;
   line-height: 1.6;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .timeline__track-progress {
+    transform: scaleY(1) !important;
+    transition: none !important;
+  }
+  .timeline__node,
+  .timeline div,
+  .timeline__body {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
 }
 
 .cases {
