@@ -3524,7 +3524,7 @@ main>.section--tight:last-of-type {
 .timeline__list {
   position: relative;
   display: grid;
-  gap: 4px;
+  gap: 0;
   list-style: none;
   margin: 0;
   padding: 0;
@@ -3537,29 +3537,33 @@ main>.section--tight:last-of-type {
   content: none !important;
 }
 
-/* Dedicated Icon Column & Precision Centered Connector */
+/* Dedicated Train-Track Node Column (Always 100% visible, never hidden by div rules) */
 .timeline__icon-col {
   position: relative;
-  width: 40px;
+  width: 24px;
   display: flex;
   flex-direction: column;
   align-items: center;
   flex-shrink: 0;
+  opacity: 1 !important;
+  transform: none !important;
 }
 
-/* Segmented Connectors: connects Point 1->2, 2->3, 3->4 precisely; Point 4 has NO connector */
+/* Segmented Train-Track Connectors: connects Point 1->2, 2->3, 3->4 precisely; Point 4 has NO connector */
 .timeline__connector {
   position: absolute;
   left: 50%;
-  transform: translateX(-50%);
-  top: 38px;
-  bottom: -6px;
+  transform: translateX(-50%) !important;
+  top: 19px;
+  bottom: -28px;
   width: 2px;
   pointer-events: none;
   z-index: 1;
+  opacity: 1 !important;
+  overflow: hidden;
 }
 
-/* Guard: Last item NEVER has connector */
+/* Guard: Last item (Point 4) NEVER has connector */
 .timeline__item:last-child .timeline__connector,
 .timeline li:last-child .timeline__connector,
 .timeline__item[data-step="4"] .timeline__connector {
@@ -3572,7 +3576,7 @@ main>.section--tight:last-of-type {
   left: 0;
   width: 100%;
   height: 100%;
-  background: rgba(217, 4, 41, 0.14);
+  background: rgba(220, 38, 38, 0.16);
   border-radius: 1px;
   z-index: 1;
 }
@@ -3583,176 +3587,208 @@ main>.section--tight:last-of-type {
   left: 0;
   width: 100%;
   height: 100%;
-  background: #D90429;
+  background: linear-gradient(180deg, rgba(220, 38, 38, 0.28) 0%, rgba(220, 38, 38, 0.72) 55%, #DC2626 85%, #FF4D6D 100%);
+  box-shadow: 0 0 10px rgba(220, 38, 38, 0.65), 0 0 3px #FF4D6D;
   border-radius: 1px;
   z-index: 2;
   transform-origin: top;
   transform: scaleY(0);
-  transition: transform 0.38s cubic-bezier(0.25, 1, 0.5, 1);
-  will-change: transform;
+  will-change: transform, opacity;
+}
+
+/* Progressive Segment-by-Segment Running Line (1->2, then 2->3, then 3->4) */
+.timeline li:nth-child(1) .timeline__connector-fill {
+  animation: tlSegmentRun1 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.timeline li:nth-child(2) .timeline__connector-fill {
+  animation: tlSegmentRun2 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+.timeline li:nth-child(3) .timeline__connector-fill {
+  animation: tlSegmentRun3 6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+
+@keyframes tlSegmentRun1 {
+  0% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  22%, 85% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  95%, 100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+@keyframes tlSegmentRun2 {
+  0%, 22% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  44%, 85% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  95%, 100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
+}
+
+@keyframes tlSegmentRun3 {
+  0%, 44% {
+    transform: scaleY(0);
+    opacity: 1;
+  }
+  66%, 85% {
+    transform: scaleY(1);
+    opacity: 1;
+  }
+  95%, 100% {
+    transform: scaleY(1);
+    opacity: 0;
+  }
 }
 
 .timeline li,
 .timeline__item {
   position: relative;
   display: grid;
-  grid-template-columns: 40px 1fr;
-  gap: 16px;
+  grid-template-columns: 24px 1fr;
+  gap: 14px;
   padding: 12px 0;
-  border-radius: 18px;
+  border-radius: 16px;
   transition: background-color 0.25s ease;
   cursor: default;
 }
 
-.timeline li:hover,
-.timeline li:focus-within,
-.timeline li.is-hovered {
-  background: rgba(255, 255, 255, 0.35);
+.timeline li:last-child,
+.timeline__item:last-child {
+  padding-bottom: 4px;
 }
 
+/* Precision Train-Track Circle Node (15px, Red border, White core with soft ruby halo) */
 .timeline__node {
   position: relative;
-  z-index: 2;
-  width: 40px;
-  height: 40px;
-  display: grid;
-  place-items: center;
+  z-index: 3;
+  width: 15px;
+  height: 15px;
+  margin-top: 4px;
+  display: block;
   border-radius: 50%;
-  background: #ffffff;
-  color: #D90429;
-  border: 1.5px solid rgba(217, 4, 41, 0.28);
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  opacity: 0.45;
-  transform: scale(0.92);
-  transition: opacity 0.35s ease,
-              transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-              border-color 0.3s ease,
-              box-shadow 0.3s ease;
-  will-change: transform, opacity, box-shadow;
+  background: #FFFFFF;
+  border: 3px solid #DC2626;
+  box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.14), 0 2px 6px rgba(220, 38, 38, 0.22);
+  opacity: 1 !important;
+  will-change: transform, box-shadow;
+  animation: tlNodePulseSeq 6s ease-in-out infinite;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+              border-color 0.25s ease,
+              box-shadow 0.28s ease;
 }
 
+/* Hide old bulky SVG icons inside train-track dot */
 .timeline__node svg {
-  width: 18px;
-  height: 18px;
-  transition: transform 0.25s ease;
+  display: none !important;
 }
 
-.timeline div,
-.timeline__body {
+/* Radiating Ripple Wave on each train-track dot */
+.timeline__node::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  border-radius: 50%;
+  border: 1.5px solid #DC2626;
+  pointer-events: none;
   opacity: 0;
-  transform: translateX(-12px);
+  transform: scale(1);
+  will-change: transform, opacity;
+  animation: tlNodeRippleSeq 6s ease-out infinite;
+}
+
+/* Staggered Pulse & Ripple synced with progressive line arrival (1 -> 2 -> 3 -> 4) */
+.timeline li:nth-child(1) .timeline__node,
+.timeline li:nth-child(1) .timeline__node::after {
+  animation-delay: 0s;
+}
+.timeline li:nth-child(2) .timeline__node,
+.timeline li:nth-child(2) .timeline__node::after {
+  animation-delay: 1.32s;
+}
+.timeline li:nth-child(3) .timeline__node,
+.timeline li:nth-child(3) .timeline__node::after {
+  animation-delay: 2.64s;
+}
+.timeline li:nth-child(4) .timeline__node,
+.timeline li:nth-child(4) .timeline__node::after {
+  animation-delay: 3.96s;
+}
+
+@keyframes tlNodePulseSeq {
+  0% {
+    transform: scale(1);
+    border-color: #DC2626;
+    box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.14), 0 2px 6px rgba(220, 38, 38, 0.22);
+  }
+  3.5% {
+    transform: scale(1.25);
+    border-color: #B91C1C;
+    box-shadow: 0 0 0 5.5px rgba(220, 38, 38, 0.32), 0 0 14px rgba(220, 38, 38, 0.55);
+  }
+  8% {
+    transform: scale(1.08);
+    border-color: #DC2626;
+    box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.2), 0 2px 8px rgba(220, 38, 38, 0.3);
+  }
+  14%, 100% {
+    transform: scale(1);
+    border-color: #DC2626;
+    box-shadow: 0 0 0 3.5px rgba(220, 38, 38, 0.14), 0 2px 6px rgba(220, 38, 38, 0.22);
+  }
+}
+
+@keyframes tlNodeRippleSeq {
+  0% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  1.5% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  9% {
+    transform: scale(2.35);
+    opacity: 0;
+  }
+  10%, 100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+/* Text Body: visible and clean */
+.timeline__body {
+  opacity: 1;
+  transform: translateX(0);
   transition: opacity 0.45s cubic-bezier(0.16, 1, 0.3, 1),
               transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
-  will-change: transform, opacity;
-}
-
-/* Sequential Staggered Progressive Flow */
-/* Step 1 (0ms): Node 1 & Body 1 reveal + Connector 1 fills down to Node 2 */
-.timeline.is-animated li:nth-child(1) .timeline__node,
-.timeline.is-animated li:nth-child(1).is-active .timeline__node {
-  opacity: 1;
-  transform: scale(1);
-  border-color: #D90429;
-  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.16), 0 0 0 3.5px rgba(217, 4, 41, 0.08);
-  transition-delay: 0ms;
-}
-.timeline.is-animated li:nth-child(1) .timeline__body {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: 0ms;
-}
-.timeline.is-animated li:nth-child(1) .timeline__connector-fill {
-  transform: scaleY(1);
-  transition-delay: 0ms;
-}
-
-/* Step 2 (380ms): Line arrives at Node 2 -> Node 2 & Body 2 reveal + Connector 2 fills down to Node 3 */
-.timeline.is-animated li:nth-child(2) .timeline__node,
-.timeline.is-animated li:nth-child(2).is-active .timeline__node {
-  opacity: 1;
-  transform: scale(1);
-  border-color: #D90429;
-  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.16), 0 0 0 3.5px rgba(217, 4, 41, 0.08);
-  transition-delay: 380ms;
-}
-.timeline.is-animated li:nth-child(2) .timeline__body {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: 380ms;
-}
-.timeline.is-animated li:nth-child(2) .timeline__connector-fill {
-  transform: scaleY(1);
-  transition-delay: 380ms;
-}
-
-/* Step 3 (760ms): Line arrives at Node 3 -> Node 3 & Body 3 reveal + Connector 3 fills down to Node 4 */
-.timeline.is-animated li:nth-child(3) .timeline__node,
-.timeline.is-animated li:nth-child(3).is-active .timeline__node {
-  opacity: 1;
-  transform: scale(1);
-  border-color: #D90429;
-  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.16), 0 0 0 3.5px rgba(217, 4, 41, 0.08);
-  transition-delay: 760ms;
-}
-.timeline.is-animated li:nth-child(3) .timeline__body {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: 760ms;
-}
-.timeline.is-animated li:nth-child(3) .timeline__connector-fill {
-  transform: scaleY(1);
-  transition-delay: 760ms;
-}
-
-/* Step 4 (1140ms): Line arrives at Node 4 -> Node 4 & Body 4 reveal (COMPLETION - NO CONNECTOR) */
-.timeline.is-animated li:nth-child(4) .timeline__node,
-.timeline.is-animated li:nth-child(4).is-active .timeline__node {
-  opacity: 1;
-  transform: scale(1);
-  border-color: #D90429;
-  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.16), 0 0 0 3.5px rgba(217, 4, 41, 0.08);
-  transition-delay: 1140ms;
-}
-.timeline.is-animated li:nth-child(4) .timeline__body {
-  opacity: 1;
-  transform: translateX(0);
-  transition-delay: 1140ms;
-}
-
-/* Fallback for items explicitly marked .is-active via JS */
-.timeline li.is-active .timeline__node {
-  opacity: 1 !important;
-  transform: scale(1) !important;
-  border-color: #D90429 !important;
-  box-shadow: 0 4px 14px rgba(217, 4, 41, 0.16), 0 0 0 3.5px rgba(217, 4, 41, 0.08) !important;
-}
-.timeline li.is-active .timeline__body {
-  opacity: 1 !important;
-  transform: translateX(0) !important;
-}
-.timeline li.is-active .timeline__connector-fill {
-  transform: scaleY(1) !important;
 }
 
 /* Interactive step highlight (hover, touch or focus) */
 .timeline li:hover .timeline__node,
 .timeline li:focus-within .timeline__node,
 .timeline li.is-hovered .timeline__node {
-  transform: scale(1.08) !important;
-  border-color: #D90429 !important;
-  box-shadow: 0 6px 18px rgba(217, 4, 41, 0.22), 0 0 0 5px rgba(217, 4, 41, 0.12) !important;
-}
-
-.timeline li:hover .timeline__node svg,
-.timeline li:focus-within .timeline__node svg,
-.timeline li.is-hovered .timeline__node svg {
-  transform: scale(1.06);
+  transform: scale(1.26) !important;
+  border-color: #B91C1C !important;
+  box-shadow: 0 0 0 5.5px rgba(220, 38, 38, 0.3), 0 0 16px rgba(220, 38, 38, 0.5) !important;
 }
 
 .timeline li:hover .timeline__headline,
 .timeline li:focus-within .timeline__headline,
 .timeline li.is-hovered .timeline__headline {
-  color: #B90322;
+  color: #DC2626;
 }
 
 .timeline__when {
@@ -3789,16 +3825,13 @@ main>.section--tight:last-of-type {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .timeline__track-progress {
+  .timeline__connector-fill {
+    animation: none !important;
     transform: scaleY(1) !important;
-    transition: none !important;
   }
   .timeline__node,
-  .timeline div,
-  .timeline__body {
-    opacity: 1 !important;
-    transform: none !important;
-    transition: none !important;
+  .timeline__node::after {
+    animation: none !important;
   }
 }
 
