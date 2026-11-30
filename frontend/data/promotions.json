@@ -47,16 +47,17 @@
     {
       "id": "baghouse",
       "slot": "wide_bottom_left",
-      "badge": "สิ่งแวดล้อม",
-      "title": "ถุงกรอง Baghouse ชุดใหม่",
-      "subtitle": "ซื้อครบชุด แถมค่าติดตั้ง",
-      "highlight": "FREE",
-      "offer": "FREE",
-      "validUntil": "2027-02-28",
-      "image": "",
+      "badge": "โปรโมชั่นพิเศษ",
+      "title": "ติดต่อสอบถาม โปรโมชั่นพิเศษ สำหรับลูกค้าที่สนใจซื้อแพล้นท์",
+      "subtitle": "แพล้นท์ยางมะตอย • ระบบถังจัดเก็บ • งานติดตั้งครบวงจร",
+      "highlight": "SPECIAL",
+      "offer": "SPECIAL",
+      "validUntil": "2027-12-31",
+      "image": "assets/images/promotions/promo-slot4-contact-offer.jpg",
       "displayMode": "image_only",
-      "tone": "deep",
-      "link": "spare-parts.html"
+      "tone": "crimson",
+      "link": "contact.html",
+      "adminTitle": "ติดต่อสอบถาม โปรโมชั่นพิเศษ สำหรับลูกค้าที่สนใจซื้อแพล้นท์"
     },
     {
       "id": "trade-in",
