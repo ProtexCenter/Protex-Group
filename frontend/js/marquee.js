@@ -23,6 +23,69 @@
         .replace(/"/g, '&quot;'));
 
   const CART_STORAGE_KEY = 'protex_cart_v1';
+  const PENDING_ORDERS_QUEUE_KEY = 'ptx_pending_server_orders';
+
+  function getApiCandidates(endpointPath) {
+    const loc = window.location;
+    const candidates = [];
+    if (window.PTX_API_BASE) {
+      candidates.push(`${String(window.PTX_API_BASE).replace(/\/+$/, '')}${endpointPath}`);
+    }
+    if (loc.port && loc.port !== '3000' && loc.protocol === 'http:') {
+      candidates.push(`http://${loc.hostname}:3000${endpointPath}`);
+    }
+    candidates.push(endpointPath);
+    return [...new Set(candidates)];
+  }
+
+  async function postOrderToCentralServer(payload) {
+    const urls = getApiCandidates('/api/orders');
+    let lastError = null;
+    for (const url of urls) {
+      try {
+        const res = await fetch(url, {
+          method: 'POST',
+          cache: 'no-store',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+        const out = await res.json().catch(() => ({}));
+        if (res.status === 422 || res.status === 400) {
+          return { ok: false, validationError: true, data: out };
+        }
+        if (res.ok && out.ok && out.order) {
+          return { ok: true, data: out };
+        }
+      } catch (err) {
+        lastError = err;
+      }
+    }
+    return { ok: false, error: lastError };
+  }
+
+  async function flushPendingOfflineOrders() {
+    try {
+      const raw = localStorage.getItem(PENDING_ORDERS_QUEUE_KEY);
+      if (!raw) return;
+      const queue = JSON.parse(raw);
+      if (!Array.isArray(queue) || !queue.length) return;
+      const remaining = [];
+      for (const item of queue) {
+        const res = await postOrderToCentralServer(item);
+        if (!res.ok && !res.validationError) {
+          remaining.push(item);
+        }
+      }
+      if (remaining.length > 0) {
+        localStorage.setItem(PENDING_ORDERS_QUEUE_KEY, JSON.stringify(remaining));
+      } else {
+        localStorage.removeItem(PENDING_ORDERS_QUEUE_KEY);
+      }
+    } catch (e) {}
+  }
+
+  flushPendingOfflineOrders();
+  window.addEventListener('online', flushPendingOfflineOrders);
 
   function isOrderablePart(item) {
     return (
@@ -548,19 +611,30 @@
       if (spinner) spinner.hidden = false;
 
       let orderRecord = null;
-      try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ customer, items: lines }),
+      const serverRes = await postOrderToCentralServer({ customer, items: lines });
+      if (serverRes.validationError) {
+        if (submitBtn) submitBtn.disabled = false;
+        if (spinner) spinner.hidden = true;
+        const errors = serverRes.data?.errors || {};
+        Object.entries(errors).forEach(([k, msg]) => {
+          const errEl = orderForm.querySelector(`[data-sp-err="${k}"]`);
+          if (errEl) errEl.textContent = msg;
         });
-        const out = await res.json();
-        if (res.ok && out.ok && out.order) {
-          orderRecord = out.order;
-        }
-      } catch (err) {}
+        return;
+      }
+      if (serverRes.ok && serverRes.data?.order) {
+        orderRecord = serverRes.data.order;
+      }
 
       if (!orderRecord) {
+        // Offline queue: will automatically sync to central server when connection resumes
+        try {
+          const qRaw = localStorage.getItem(PENDING_ORDERS_QUEUE_KEY);
+          const queue = qRaw ? JSON.parse(qRaw) : [];
+          queue.push({ customer, items: lines });
+          localStorage.setItem(PENDING_ORDERS_QUEUE_KEY, JSON.stringify(queue));
+        } catch (e) {}
+
         const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         const fallbackRef = `ORD-${ymd}-${String(Math.floor(100 + Math.random() * 900))}`;
         orderRecord = {

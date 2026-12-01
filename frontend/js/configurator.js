@@ -891,84 +891,68 @@
         })),
       };
 
+      const getApiCandidates = (endpointPath) => {
+        const loc = window.location;
+        const candidates = [];
+        if (window.PTX_API_BASE) {
+          candidates.push(`${String(window.PTX_API_BASE).replace(/\/+$/, '')}${endpointPath}`);
+        }
+        if (loc.port && loc.port !== '3000' && loc.protocol === 'http:') {
+          candidates.push(`http://${loc.hostname}:3000${endpointPath}`);
+        }
+        candidates.push(endpointPath);
+        return [...new Set(candidates)];
+      };
+
       const triggerAdminSyncPing = () => {
         try {
           localStorage.setItem('ptx_cms_ping', String(Date.now()));
-          // Also persist order to client storage cache if backend is offline
-          const storedOrders = JSON.parse(localStorage.getItem('ptx_cms_collection_orders') || '{"items":[]}');
-          const list = Array.isArray(storedOrders.items) ? storedOrders.items : [];
-          const nowIso = new Date().toISOString();
-          const fallbackOrder = {
-            id: `ord-${Date.now().toString(36)}`,
-            ref: currentOrderDraftRef,
-            createdAt: nowIso,
-            updatedAt: nowIso,
-            source: 'plant-configurator',
-            status: 'pending',
-            paymentStatus: 'unpaid',
-            carrier: '',
-            trackingNo: '',
-            taxInvoiceNo: '',
-            salesOwner: '',
-            internalNote: 'สั่งซื้อสเปกแพล้นท์และของแต่งจากหน้าปรับแต่งแพล้นท์',
-            customer,
-            plantInfo: orderPayload.plant,
-            lines: [
-              {
-                id: model?.id || 'plant-1',
-                sku: 'PLANT',
-                name: `แพล้นท์: ${model?.name || ''} (${model?.capacity} ${model?.capacityUnit || 'T/H'})`,
-                unit: 'หลัง',
-                qty: 1,
-                unitPrice: 0,
-                color: `สี${color?.nameTh || ''} (${color?.code || ''})`,
-                total: 0,
-              },
-              ...chosen.map(({ item, qty }) => ({
-                id: item.id,
-                sku: item.category || 'ACC',
-                name: item.name,
-                unit: item.unit || 'ชุด',
-                qty,
-                unitPrice: 0,
-                total: 0,
-              })),
-            ],
-            subtotal: 0,
-            vatRate: 7,
-            vatAmount: 0,
-            grandTotal: 0,
-            currency: 'THB',
-          };
-          list.unshift(fallbackOrder);
-          localStorage.setItem('ptx_cms_collection_orders', JSON.stringify({ items: list }));
-          localStorage.setItem('ptx_cms_override_orders', String(Date.now()));
         } catch (e) {}
       };
 
       try {
-        const res = await fetch('/api/orders', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify(orderPayload),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          if (data.errors) Object.entries(data.errors).forEach(([k, v]) => flag(k, v));
-          else notifyToast(data.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+        let savedData = null;
+        let validationData = null;
+        for (const url of getApiCandidates('/api/orders')) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              cache: 'no-store',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(orderPayload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 422 || res.status === 400) {
+              validationData = data;
+              break;
+            }
+            if (res.ok && data.ok) {
+              savedData = data;
+              break;
+            }
+          } catch (netErr) {}
+        }
+
+        if (validationData) {
+          if (validationData.errors) Object.entries(validationData.errors).forEach(([k, v]) => flag(k, v));
+          else notifyToast(validationData.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
           return;
         }
 
-        currentOrderDraftRef = data.ref || currentOrderDraftRef;
+        if (!savedData) {
+          // Offline queue: will automatically sync to central server when connection resumes
+          try {
+            const qRaw = localStorage.getItem('ptx_pending_server_orders');
+            const queue = qRaw ? JSON.parse(qRaw) : [];
+            queue.push(orderPayload);
+            localStorage.setItem('ptx_pending_server_orders', JSON.stringify(queue));
+          } catch (e) {}
+        } else {
+          currentOrderDraftRef = savedData.ref || currentOrderDraftRef;
+        }
+
         triggerAdminSyncPing();
 
-        const refEl = document.getElementById('purchaseSuccessRef');
-        if (refEl) refEl.textContent = currentOrderDraftRef;
-        purchaseFormWrap.hidden = true;
-        purchaseSuccessBox.hidden = false;
-      } catch (err) {
-        // Network/Offline fallback: successfully save locally & sync
-        triggerAdminSyncPing();
         const refEl = document.getElementById('purchaseSuccessRef');
         if (refEl) refEl.textContent = currentOrderDraftRef;
         purchaseFormWrap.hidden = true;
@@ -1185,29 +1169,76 @@
       submitBtn.disabled = true;
       submitBtn.innerHTML = '<span class="spinner" aria-hidden="true"></span><span>กำลังส่งคำขอให้บริษัทตรวจสอบใบเสนอราคา…</span>';
 
+      const getApiCandidates = (endpointPath) => {
+        const loc = window.location;
+        const candidates = [];
+        if (window.PTX_API_BASE) {
+          candidates.push(`${String(window.PTX_API_BASE).replace(/\/+$/, '')}${endpointPath}`);
+        }
+        if (loc.port && loc.port !== '3000' && loc.protocol === 'http:') {
+          candidates.push(`http://${loc.hostname}:3000${endpointPath}`);
+        }
+        candidates.push(endpointPath);
+        return [...new Set(candidates)];
+      };
+
       const triggerAdminSyncPing = () => {
         try {
           localStorage.setItem('ptx_cms_ping', String(Date.now()));
         } catch (err) {}
       };
 
+      const quotePayload = {
+        customRef: currentDraftRef,
+        config: { modelId: state.modelId, colorId: state.colorId, items: state.selected },
+        contact,
+      };
+
       try {
-        const res = await fetch('/api/quotations', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            customRef: currentDraftRef,
-            config: { modelId: state.modelId, colorId: state.colorId, items: state.selected },
-            contact,
-          }),
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) {
-          if (data.errors) Object.entries(data.errors).forEach(([k, v]) => flag(k, v));
-          else notifyToast(data.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
+        let savedQuote = null;
+        let validationData = null;
+
+        for (const url of getApiCandidates('/api/quotations')) {
+          try {
+            const res = await fetch(url, {
+              method: 'POST',
+              cache: 'no-store',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(quotePayload),
+            });
+            const data = await res.json().catch(() => ({}));
+            if (res.status === 422 || res.status === 400) {
+              validationData = data;
+              break;
+            }
+            if (res.ok && data.ok) {
+              savedQuote = data;
+              break;
+            }
+          } catch (netErr) {}
+        }
+
+        if (validationData) {
+          if (validationData.errors) Object.entries(validationData.errors).forEach(([k, v]) => flag(k, v));
+          else notifyToast(validationData.message || 'กรุณาตรวจสอบข้อมูลอีกครั้ง');
           return;
         }
-        currentDraftRef = data.ref || currentDraftRef;
+
+        const { total } = computeTotals();
+        const fallbackGrandTotal = Math.round(total * 1.07);
+
+        if (savedQuote) {
+          currentDraftRef = savedQuote.ref || currentDraftRef;
+        } else {
+          // Offline queue: will automatically sync to central server when connection resumes
+          try {
+            const qRaw = localStorage.getItem('ptx_pending_server_quotations');
+            const queue = qRaw ? JSON.parse(qRaw) : [];
+            queue.push(quotePayload);
+            localStorage.setItem('ptx_pending_server_quotations', JSON.stringify(queue));
+          } catch (e) {}
+        }
+
         const badge = document.getElementById('qtDraftRefBadge');
         if (badge) badge.textContent = currentDraftRef;
         renderLiveA4QuotationPreview();
@@ -1219,55 +1250,8 @@
         if (mailMsgEl) {
           mailMsgEl.textContent = `ส่งคำขอเรียบร้อยแล้ว อยู่ระหว่างรอทีมงานตรวจสอบและจะส่งใบเสนอราคาฉบับทางการกลับไปยังอีเมล (${contact.email}) ที่ท่านแจ้งไว้ หากต้องการติดต่อด่วน โทร. 085-392-4448 หรือ LINE: protex000`;
         }
-        document.getElementById('quoteConfirmTotal').textContent = `ยอดประเมินเบื้องต้นสุทธิ (รวม VAT 7%): ${fmt(data.grandTotal || Math.round(data.total * 1.07))} (THB)`;
-        quoteFormWrap.hidden = true;
-        quoteSuccessBox.hidden = false;
-      } catch (err) {
-        const { model, color, base, colorExtra, chosen, total } = computeTotals();
-        const subtotal = total;
-        const vatAmount = Math.round(subtotal * 0.07);
-        const grandTotal = subtotal + vatAmount;
-        const fallbackRecord = {
-          id: `qt-${Date.now().toString(36)}`,
-          ref: currentDraftRef,
-          docType: 'preliminary',
-          status: 'pending_review',
-          proposerName: '',
-          proposerTitle: '',
-          proposerTel: '',
-          approverName: '',
-          approverTitle: '',
-          createdAt: new Date().toISOString(),
-          validUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
-          salesNote: '',
-          contact,
-          model: { id: model.id, name: model.name, capacity: model.capacity, capacityUnit: model.capacityUnit || 'T/H', basePrice: base },
-          color: { id: color.id, name: color.name, nameTh: color.nameTh, code: color.code, hex: color.hex, surcharge: colorExtra },
-          lines: chosen.map(({ item, qty, unitPrice, line }) => ({
-            id: item.id,
-            name: item.name,
-            qty,
-            unit: item.unit || 'ชุด',
-            unitPrice,
-            total: line,
-          })),
-          subtotal,
-          vatRate: 7,
-          vatAmount,
-          grandTotal,
-          currency: 'THB',
-          emailStatus: 'pending_review',
-          emailSender: 'protexgroupa@gmail.com',
-          emailRecipients: [contact.email],
-          emailStatusNote: 'รอแอดมินตรวจสอบและกดส่งใบเสนอราคาฉบับทางการกลับไปยังอีเมลลูกค้า',
-        };
-        triggerAdminSyncPing();
-        document.getElementById('quoteRefCode').textContent = currentDraftRef;
-        const mailMsgEl = document.getElementById('quoteEmailStatusMsg');
-        if (mailMsgEl) {
-          mailMsgEl.textContent = `ส่งคำขอเรียบร้อยแล้ว อยู่ระหว่างรอทีมงานตรวจสอบและจะส่งใบเสนอราคาฉบับทางการกลับไปยังอีเมล (${contact.email}) ที่ท่านแจ้งไว้ หากต้องการติดต่อด่วน โทร. 085-392-4448 หรือ LINE: protex000`;
-        }
-        document.getElementById('quoteConfirmTotal').textContent = `ยอดประเมินเบื้องต้นสุทธิ (รวม VAT 7%): ${fmt(grandTotal)} (THB)`;
+        const finalGrand = savedQuote ? (savedQuote.grandTotal || Math.round((savedQuote.total || total) * 1.07)) : fallbackGrandTotal;
+        document.getElementById('quoteConfirmTotal').textContent = `ยอดประเมินเบื้องต้นสุทธิ (รวม VAT 7%): ${fmt(finalGrand)} (THB)`;
         quoteFormWrap.hidden = true;
         quoteSuccessBox.hidden = false;
       } finally {

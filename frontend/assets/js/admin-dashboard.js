@@ -186,8 +186,11 @@
 
   /* -------------------- API Helpers & Hybrid Storage Resolver -------------------- */
   function getApiBase() {
+    if (window.PTX_API_BASE) {
+      return String(window.PTX_API_BASE).replace(/\/+$/, '');
+    }
     const loc = window.location;
-    if (loc.port && loc.port !== '3000' && (loc.hostname === '127.0.0.1' || loc.hostname === 'localhost')) {
+    if (loc.port && loc.port !== '3000' && loc.protocol === 'http:') {
       return `http://${loc.hostname}:3000`;
     }
     return '';
@@ -195,8 +198,65 @@
 
   function authHeaders() {
     const h = { 'Content-Type': 'application/json' };
-    if (state.token) h.Authorization = `Bearer ${state.token}`;
+    const tok =
+      state.token ||
+      sessionStorage.getItem('ptx_admin_token') ||
+      (sessionStorage.getItem('ptx_admin_auth') === '1' ? 'local-admin-token' : '');
+    if (tok) h.Authorization = `Bearer ${tok}`;
     return h;
+  }
+
+  async function flushPendingQueuesToServer() {
+    const apiBase = getApiBase();
+    try {
+      const ordRaw = localStorage.getItem('ptx_pending_server_orders');
+      if (ordRaw) {
+        const ordQueue = JSON.parse(ordRaw);
+        if (Array.isArray(ordQueue) && ordQueue.length) {
+          const rem = [];
+          for (const payload of ordQueue) {
+            try {
+              const r = await fetch(`${apiBase}/api/orders`, {
+                method: 'POST',
+                cache: 'no-store',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
+              if (!r.ok && r.status !== 400 && r.status !== 422) rem.push(payload);
+            } catch (e) {
+              rem.push(payload);
+            }
+          }
+          if (rem.length) localStorage.setItem('ptx_pending_server_orders', JSON.stringify(rem));
+          else localStorage.removeItem('ptx_pending_server_orders');
+        }
+      }
+    } catch (e) {}
+
+    try {
+      const qtRaw = localStorage.getItem('ptx_pending_server_quotations');
+      if (qtRaw) {
+        const qtQueue = JSON.parse(qtRaw);
+        if (Array.isArray(qtQueue) && qtQueue.length) {
+          const rem = [];
+          for (const payload of qtQueue) {
+            try {
+              const r = await fetch(`${apiBase}/api/quotations`, {
+                method: 'POST',
+                cache: 'no-store',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+              });
+              if (!r.ok && r.status !== 400 && r.status !== 422) rem.push(payload);
+            } catch (e) {
+              rem.push(payload);
+            }
+          }
+          if (rem.length) localStorage.setItem('ptx_pending_server_quotations', JSON.stringify(rem));
+          else localStorage.removeItem('ptx_pending_server_quotations');
+        }
+      }
+    } catch (e) {}
   }
 
   async function fetchCollection(name, fallbackKey) {
@@ -209,17 +269,47 @@
       return d;
     };
 
-    // 1. Network-First: Always fetch latest authoritative data from backend API if available
     const apiBase = getApiBase();
+    const isTransactional = name === 'orders' || name === 'quotations';
+
+    if (isTransactional) {
+      await flushPendingQueuesToServer();
+      const endpoints = [
+        `${apiBase}/api/admin/${name}?t=${Date.now()}`,
+        `${apiBase}/api/${name}?t=${Date.now()}`,
+      ];
+      for (const ep of endpoints) {
+        try {
+          const res = await fetch(ep, {
+            cache: 'no-store',
+            headers: authHeaders(),
+          });
+          if (res.ok) {
+            const data = await res.json();
+            if (data && typeof data === 'object' && Array.isArray(data.items)) {
+              // Remove any stale local-only cache so Single Source of Truth is always the Central Server
+              try {
+                localStorage.removeItem(STORAGE_KEY_PREFIX + name);
+              } catch (e) {}
+              return wrapData({ items: data.items });
+            }
+          }
+        } catch (e) {}
+      }
+    }
+
+    // 1. Network-First: Always fetch latest authoritative data from backend API if available
     try {
-      const res = await fetch(`${apiBase}/api/${name}?_t=${Date.now()}`, {
+      const res = await fetch(`${apiBase}/api/${name}?t=${Date.now()}`, {
         cache: 'no-store',
         headers: authHeaders(),
       });
       if (res.ok) {
         const data = await res.json();
         if (data && typeof data === 'object') {
-          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+          if (!isTransactional) {
+            try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+          }
           return wrapData(data);
         }
       }
@@ -227,34 +317,34 @@
 
     // 2. Fallback to static JSON file in backend/data/ or frontend data/
     try {
-      const localRes = await fetch(`../backend/data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
+      const localRes = await fetch(`../backend/data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
       if (localRes.ok) {
         const data = await localRes.json();
         if (data && typeof data === 'object') {
-          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
           return wrapData(data);
         }
       }
     } catch (e2) {}
     try {
-      const staticRes = await fetch(`data/${name}.json?_t=${Date.now()}`, { cache: 'no-store' });
+      const staticRes = await fetch(`data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
       if (staticRes.ok) {
         const data = await staticRes.json();
         if (data && typeof data === 'object') {
-          try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
           return wrapData(data);
         }
       }
     } catch (e3) {}
 
-    // 3. Fallback to client localStorage only if network/server is unavailable (Offline mode)
-    try {
-      const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + name);
-      if (storedRaw) {
-        const parsed = JSON.parse(storedRaw);
-        if (parsed && typeof parsed === 'object') return wrapData(parsed);
-      }
-    } catch (e) {}
+    // 3. Fallback to client localStorage only if network/server is completely unavailable (Offline mode)
+    if (!isTransactional) {
+      try {
+        const storedRaw = localStorage.getItem(STORAGE_KEY_PREFIX + name);
+        if (storedRaw) {
+          const parsed = JSON.parse(storedRaw);
+          if (parsed && typeof parsed === 'object') return wrapData(parsed);
+        }
+      } catch (e) {}
+    }
 
     return wrapData(state.data[fallbackKey] || {});
   }
@@ -617,6 +707,74 @@
     showToast('ทำเครื่องหมายว่าอ่านแล้วทั้งหมดเรียบร้อยแล้ว');
   }
 
+  async function syncLiveOrdersAndQuotes(forceRender = false) {
+    if (!state.token && sessionStorage.getItem('ptx_admin_auth') !== '1') return;
+    const exp = Number(state.expiresAt || sessionStorage.getItem('ptx_admin_expires_at') || 0);
+    if (exp > 0 && Date.now() >= exp) {
+      triggerSessionExpired('ครบกำหนดเวลาใช้งาน 5 ชั่วโมงแล้ว ระบบได้ทำการออกจากระบบอัตโนมัติเพื่อความปลอดภัย กรุณาพิมพ์ adminprotex ที่ช่องค้นหาเพื่อเข้าสู่ระบบใหม่อีกครั้ง');
+      return;
+    }
+
+    try {
+      await flushPendingQueuesToServer();
+      const apiBase = getApiBase();
+      let nextQuotes = null;
+      let nextOrders = null;
+
+      // Primary unified endpoint: GET /api/admin/notifications?t=...
+      try {
+        const notifRes = await fetch(`${apiBase}/api/admin/notifications?t=${Date.now()}`, {
+          cache: 'no-store',
+          headers: authHeaders(),
+        });
+        if (notifRes.ok) {
+          const notifData = await notifRes.json();
+          if (notifData && notifData.ok) {
+            if (Array.isArray(notifData.quotations)) nextQuotes = notifData.quotations;
+            if (Array.isArray(notifData.orders)) nextOrders = notifData.orders;
+          }
+        }
+      } catch (e) {}
+
+      // Fallback individual endpoints if needed
+      if (!nextQuotes || !nextOrders) {
+        const [qRes, ordRes] = await Promise.all([
+          fetchCollection('quotations', 'quotations'),
+          fetchCollection('orders', 'orders'),
+        ]);
+        if (!nextQuotes && qRes && Array.isArray(qRes.items)) nextQuotes = qRes.items;
+        if (!nextOrders && ordRes && Array.isArray(ordRes.items)) nextOrders = ordRes.items;
+      }
+
+      let hasChange = false;
+      if (Array.isArray(nextQuotes)) {
+        const prevSnap = JSON.stringify(state.data.quotations?.items || []);
+        const nextSnap = JSON.stringify(nextQuotes);
+        if (prevSnap !== nextSnap) {
+          state.data.quotations = { items: nextQuotes };
+          hasChange = true;
+        }
+      }
+      if (Array.isArray(nextOrders)) {
+        const prevSnap = JSON.stringify(state.data.orders?.items || []);
+        const nextSnap = JSON.stringify(nextOrders);
+        if (prevSnap !== nextSnap) {
+          state.data.orders = { items: nextOrders };
+          hasChange = true;
+        }
+      }
+
+      if (hasChange || forceRender) {
+        updateSidebarBadges();
+        updateNotificationsUI();
+        const modalOpen = document.getElementById('admEditorModal')?.hidden === false;
+        if (!modalOpen && ['quotations', 'orders', 'spare-parts', 'overview'].includes(state.activeTab)) {
+          renderActiveTab();
+        }
+      }
+    } catch (err) {}
+  }
+
   function toggleNotificationPopover(forceState) {
     const popover = document.getElementById('admNotificationPopover');
     if (!popover) return;
@@ -629,6 +787,7 @@
 
     if (nextState) {
       updateNotificationsUI();
+      syncLiveOrdersAndQuotes();
     }
   }
 
@@ -638,42 +797,6 @@
       state.notifications.pollIntervalId = null;
     }
 
-    const syncLiveOrdersAndQuotes = async () => {
-      if (!state.token && sessionStorage.getItem('ptx_admin_auth') !== '1') return;
-      const exp = Number(state.expiresAt || sessionStorage.getItem('ptx_admin_expires_at') || 0);
-      if (exp > 0 && Date.now() >= exp) {
-        triggerSessionExpired('ครบกำหนดเวลาใช้งาน 5 ชั่วโมงแล้ว ระบบได้ทำการออกจากระบบอัตโนมัติเพื่อความปลอดภัย กรุณาพิมพ์ adminprotex ที่ช่องค้นหาเพื่อเข้าสู่ระบบใหม่อีกครั้ง');
-        return;
-      }
-
-      try {
-        const [qRes, ordRes] = await Promise.all([
-          fetchCollection('quotations', 'quotations'),
-          fetchCollection('orders', 'orders'),
-        ]);
-
-        let hasChange = false;
-        if (qRes && Array.isArray(qRes.items)) {
-          const prevLen = (state.data.quotations?.items || []).length;
-          state.data.quotations = { items: qRes.items };
-          if (qRes.items.length !== prevLen) hasChange = true;
-        }
-        if (ordRes && Array.isArray(ordRes.items)) {
-          const prevLen = (state.data.orders?.items || []).length;
-          state.data.orders = { items: ordRes.items };
-          if (ordRes.items.length !== prevLen) hasChange = true;
-        }
-
-        if (hasChange) {
-          updateSidebarBadges();
-          updateNotificationsUI();
-          if (['quotations', 'orders', 'overview'].includes(state.activeTab)) {
-            renderActiveTab();
-          }
-        }
-      } catch (err) {}
-    };
-
     // Cross-tab immediate sync via storage events
     window.addEventListener('storage', (e) => {
       if (e.key === 'ptx_cms_ping' || e.key === 'ptx_cms_override_quotations' || e.key === 'ptx_cms_override_orders') {
@@ -681,7 +804,14 @@
       }
     });
 
-    state.notifications.pollIntervalId = setInterval(syncLiveOrdersAndQuotes, 10000); // 10 seconds live polling
+    // Immediate sync when switching back to browser tab / window
+    window.addEventListener('focus', () => {
+      syncLiveOrdersAndQuotes();
+    });
+
+    state.notifications.pollIntervalId = setInterval(() => {
+      syncLiveOrdersAndQuotes();
+    }, 10000); // 10 seconds live polling
   }
 
   function updateSidebarBadges() {
@@ -5850,6 +5980,7 @@
     document.getElementById('admCurrentSectionSub').textContent = sub;
     document.getElementById('admSidebar')?.classList.remove('is-open');
     renderActiveTab();
+    syncLiveOrdersAndQuotes();
     const viewContainer = document.getElementById('admViewContainer');
     if (viewContainer) {
       viewContainer.scrollTop = 0;

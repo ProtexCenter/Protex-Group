@@ -145,7 +145,7 @@ function createFallbackExpress() {
   app.patch = (pattern, ...fns) => routes.push({ type: 'route', method: 'PATCH', pattern, fn: composeHandlers(fns) });
   app.options = (pattern, ...fns) => routes.push({ type: 'route', method: 'OPTIONS', pattern, fn: composeHandlers(fns) });
   app.delete = (pattern, ...fns) => routes.push({ type: 'route', method: 'DELETE', pattern, fn: composeHandlers(fns) });
-  app.listen = (port, cb) => http.createServer(app).listen(port, cb);
+  app.listen = (port, ...args) => http.createServer(app).listen(port, ...args);
   return app;
 }
 
@@ -202,6 +202,7 @@ try {
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
+const FRONTEND_DATA_DIR = path.join(FRONTEND_DIR, 'data');
 const UPLOADS_DIR = path.join(FRONTEND_DIR, 'assets', 'images', 'uploads');
 const DATA_DIR = path.join(__dirname, 'data');
 const COLLECTIONS = [
@@ -256,44 +257,128 @@ app.use('/api', (req, res, next) => {
   next();
 });
 
-async function readJSON(name) {
-  const filePath = path.join(DATA_DIR, `${name}.json`);
-  const tmpPath = path.join(TMP_DATA_DIR, `${name}.json`);
+const MEMORY_DATA_CACHE = new Map();
+
+async function readFileWithMtime(p) {
   try {
-    const raw = await fs.readFile(filePath, 'utf8');
-    return JSON.parse(raw);
-  } catch (e1) {
-    try {
-      const tmpRaw = await fs.readFile(tmpPath, 'utf8');
-      return JSON.parse(tmpRaw);
-    } catch (e2) {
-      throw e1;
-    }
+    const [st, raw] = await Promise.all([fs.stat(p), fs.readFile(p, 'utf8')]);
+    return { data: JSON.parse(raw), mtimeMs: st.mtimeMs || 0 };
+  } catch (e) {
+    return null;
   }
 }
 
-async function writeJSON(name, data) {
-  const content = `${JSON.stringify(data, null, 2)}\n`;
+async function readJSON(name) {
   const filePath = path.join(DATA_DIR, `${name}.json`);
   const tmpPath = path.join(TMP_DATA_DIR, `${name}.json`);
-  
-  // 1. Always attempt atomic write directly to DATA_DIR on local disk
+
+  const [diskRes, tmpRes] = await Promise.all([
+    readFileWithMtime(filePath),
+    readFileWithMtime(tmpPath),
+  ]);
+
+  if (!diskRes && !tmpRes) {
+    if (MEMORY_DATA_CACHE.has(name)) {
+      return JSON.parse(JSON.stringify(MEMORY_DATA_CACHE.get(name)));
+    }
+    throw new Error(`Collection ${name}.json not found`);
+  }
+
+  // For orders and quotations: always prefer runtime tmpRes (if present) and merge any non-deleted disk items
+  if (name === 'orders' || name === 'quotations') {
+    if (tmpRes && diskRes) {
+      const tmpData = tmpRes.data || {};
+      const diskData = diskRes.data || {};
+      const tmpStamp = Number(tmpData._serverUpdatedAt || tmpRes.mtimeMs || 0);
+      const diskStamp = Number(diskData._serverUpdatedAt || diskRes.mtimeMs || 0);
+      const primary = tmpStamp >= diskStamp ? tmpData : diskData;
+      const secondary = tmpStamp >= diskStamp ? diskData : tmpData;
+
+      const deletedSet = new Set([
+        ...(Array.isArray(primary._deletedIds) ? primary._deletedIds : []),
+        ...(Array.isArray(secondary._deletedIds) ? secondary._deletedIds : []),
+      ]);
+
+      const primaryItems = Array.isArray(primary.items) ? primary.items : [];
+      const secondaryItems = Array.isArray(secondary.items) ? secondary.items : [];
+
+      const seenKeys = new Set();
+      const mergedItems = [];
+
+      for (const item of [...primaryItems, ...secondaryItems]) {
+        if (!item || typeof item !== 'object') continue;
+        const idKey = String(item.id || '');
+        const refKey = String(item.ref || '');
+        if ((idKey && deletedSet.has(idKey)) || (refKey && deletedSet.has(refKey))) continue;
+        const uniqueKey = idKey || refKey;
+        if (!uniqueKey || seenKeys.has(uniqueKey)) continue;
+        seenKeys.add(uniqueKey);
+        mergedItems.push(item);
+      }
+
+      const result = { ...primary, items: mergedItems };
+      if (deletedSet.size > 0) result._deletedIds = [...deletedSet];
+      MEMORY_DATA_CACHE.set(name, result);
+      return result;
+    }
+
+    const chosen = (tmpRes || diskRes).data;
+    MEMORY_DATA_CACHE.set(name, chosen);
+    return chosen;
+  }
+
+  // For all other collections: pick whichever file has the newer _serverUpdatedAt or mtimeMs
+  if (tmpRes && diskRes) {
+    const tmpStamp = Number(tmpRes.data?._serverUpdatedAt || tmpRes.mtimeMs || 0);
+    const diskStamp = Number(diskRes.data?._serverUpdatedAt || diskRes.mtimeMs || 0);
+    const chosen = tmpStamp >= diskStamp ? tmpRes.data : diskRes.data;
+    MEMORY_DATA_CACHE.set(name, chosen);
+    return chosen;
+  }
+
+  const chosen = (tmpRes || diskRes).data;
+  MEMORY_DATA_CACHE.set(name, chosen);
+  return chosen;
+}
+
+async function writeJSON(name, data) {
+  if (data && typeof data === 'object' && !Array.isArray(data)) {
+    data._serverUpdatedAt = Date.now();
+  }
+  MEMORY_DATA_CACHE.set(name, JSON.parse(JSON.stringify(data)));
+
+  const content = `${JSON.stringify(data, null, 2)}\n`;
+  const filePath = path.join(DATA_DIR, `${name}.json`);
+  const frontFilePath = path.join(FRONTEND_DATA_DIR, `${name}.json`);
+  const tmpPath = path.join(TMP_DATA_DIR, `${name}.json`);
+
+  // 1. Always write to TMP_DATA_DIR first (works in both local and read-only serverless environments)
+  try {
+    await fs.mkdir(TMP_DATA_DIR, { recursive: true });
+    const tmpTemp = `${tmpPath}.tmp.${Date.now()}`;
+    await fs.writeFile(tmpTemp, content, 'utf8');
+    await fs.rename(tmpTemp, tmpPath);
+  } catch (e) {
+    try {
+      await fs.writeFile(tmpPath, content, 'utf8');
+    } catch (e2) {}
+  }
+
+  // 2. Always attempt atomic write directly to backend/data/ on disk
   try {
     await fs.mkdir(DATA_DIR, { recursive: true });
     const tempFile = `${filePath}.tmp.${Date.now()}`;
     await fs.writeFile(tempFile, content, 'utf8');
     await fs.rename(tempFile, filePath);
-  } catch (diskErr) {
-    // If running in a read-only serverless environment (e.g. Vercel), fall back to /tmp
-    await fs.mkdir(TMP_DATA_DIR, { recursive: true });
-    await fs.writeFile(tmpPath, content, 'utf8');
-  }
+  } catch (diskErr) {}
 
-  // 2. Also keep /tmp synced if it was created
+  // 3. Also keep frontend/data/ mirror synced on disk when writable
   try {
-    await fs.mkdir(TMP_DATA_DIR, { recursive: true });
-    await fs.writeFile(tmpPath, content, 'utf8');
-  } catch (e) {}
+    await fs.mkdir(FRONTEND_DATA_DIR, { recursive: true });
+    const frontTemp = `${frontFilePath}.tmp.${Date.now()}`;
+    await fs.writeFile(frontTemp, content, 'utf8');
+    await fs.rename(frontTemp, frontFilePath);
+  } catch (frontErr) {}
 }
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -1320,8 +1405,13 @@ app.delete('/api/admin/quotations/:id', requireAdmin, asyncRoute(async (req, res
   const { id } = req.params;
   const data = await readJSON('quotations').catch(() => ({ items: [] }));
   const items = Array.isArray(data.items) ? data.items : [];
+  const target = items.find((x) => x.id === id || x.ref === id);
   const nextItems = items.filter((x) => x.id !== id && x.ref !== id);
-  await writeJSON('quotations', { items: nextItems });
+  const deletedSet = new Set(Array.isArray(data._deletedIds) ? data._deletedIds : []);
+  deletedSet.add(id);
+  if (target?.id) deletedSet.add(target.id);
+  if (target?.ref) deletedSet.add(target.ref);
+  await writeJSON('quotations', { items: nextItems, _deletedIds: [...deletedSet] });
   res.json({ ok: true, message: 'ลบรายการใบเสนอราคาเรียบร้อยแล้ว' });
 }));
 
@@ -1761,9 +1851,38 @@ app.delete('/api/admin/orders/:id', requireAdmin, asyncRoute(async (req, res) =>
   const { id } = req.params;
   const data = await readJSON('orders').catch(() => ({ items: [] }));
   const items = Array.isArray(data.items) ? data.items : [];
+  const target = items.find((x) => x.id === id || x.ref === id);
   const nextItems = items.filter((x) => x.id !== id && x.ref !== id);
-  await writeJSON('orders', { items: nextItems });
+  const deletedSet = new Set(Array.isArray(data._deletedIds) ? data._deletedIds : []);
+  deletedSet.add(id);
+  if (target?.id) deletedSet.add(target.id);
+  if (target?.ref) deletedSet.add(target.ref);
+  await writeJSON('orders', { items: nextItems, _deletedIds: [...deletedSet] });
   res.json({ ok: true, message: 'ลบรายการคำสั่งซื้ออะไหล่เรียบร้อยแล้ว' });
+}));
+
+/* ---------------------------- Unified Admin Notifications API ---------------------------- */
+app.get('/api/admin/notifications', requireAdmin, asyncRoute(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const [ordData, quoteData] = await Promise.all([
+    readJSON('orders').catch(() => ({ items: [] })),
+    readJSON('quotations').catch(() => ({ items: [] })),
+  ]);
+  const orders = Array.isArray(ordData?.items) ? ordData.items : [];
+  const quotations = Array.isArray(quoteData?.items) ? quoteData.items : [];
+  const pendingOrdersCount = orders.filter((o) => (o.status || 'pending') === 'pending').length;
+  const pendingQuotationsCount = quotations.filter(
+    (q) => ['pending_review', 'new'].includes(q.status || 'pending_review') || q.docType === 'preliminary'
+  ).length;
+  res.json({
+    ok: true,
+    orders,
+    quotations,
+    pendingOrdersCount,
+    pendingQuotationsCount,
+    totalNotifications: orders.length + quotations.length,
+    updatedAt: new Date().toISOString(),
+  });
 }));
 
 app.post('/api/admin/test-smtp', requireAdmin, asyncRoute(async (req, res) => {
@@ -1862,8 +1981,8 @@ app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
 });
 
 if (require.main === module) {
-  app.listen(PORT, () => {
-    console.log(`\n  Protex Group CMS is running →  http://localhost:${PORT}\n`);
+  app.listen(PORT, '0.0.0.0', () => {
+    console.log(`\n  Protex Group CMS is running →  http://localhost:${PORT} (0.0.0.0:${PORT})\n`);
   });
 }
 

@@ -634,7 +634,14 @@
           return;
         }
         try {
-          const res = await fetch('/api/admin/login', {
+          const loc = window.location;
+          const loginBase =
+            window.PTX_API_BASE
+              ? String(window.PTX_API_BASE).replace(/\/+$/, '')
+              : loc.port && loc.port !== '3000' && loc.protocol === 'http:'
+              ? `http://${loc.hostname}:3000`
+              : '';
+          const res = await fetch(`${loginBase}/api/admin/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ password: pwd }),
@@ -1032,8 +1039,11 @@
   }
 
   function getApiBase() {
+    if (window.PTX_API_BASE) {
+      return String(window.PTX_API_BASE).replace(/\/+$/, '');
+    }
     const loc = window.location;
-    if (loc.port && loc.port !== '3000' && (loc.hostname === '127.0.0.1' || loc.hostname === 'localhost')) {
+    if (loc.port && loc.port !== '3000' && loc.protocol === 'http:') {
       return `http://${loc.hostname}:3000`;
     }
     return '';
