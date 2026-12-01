@@ -6171,9 +6171,19 @@
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-adm-tab')));
     });
 
-    // Mobile Menu Toggle
+    // Mobile Menu Toggle & Backdrop
+    const sidebarEl = document.getElementById('admSidebar');
+    const sidebarBackdropEl = document.getElementById('admSidebarBackdrop');
     document.getElementById('admMobileMenuBtn')?.addEventListener('click', () => {
-      document.getElementById('admSidebar')?.classList.toggle('is-open');
+      sidebarEl?.classList.toggle('is-open');
+    });
+    sidebarBackdropEl?.addEventListener('click', () => {
+      sidebarEl?.classList.remove('is-open');
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && sidebarEl?.classList.contains('is-open')) {
+        sidebarEl.classList.remove('is-open');
+      }
     });
 
     // Reload Data

@@ -1259,12 +1259,17 @@ body {
   cursor: pointer;
 }
 
+.adm-topbar__title-wrap {
+  min-width: 0;
+}
+
 .adm-topbar__title-wrap h1 {
   margin: 0;
-  font-size: 1.22rem;
+  font-size: clamp(1rem, 2.2vw, 1.22rem);
   font-weight: 800;
   color: var(--adm-ink);
   line-height: 1.25;
+  overflow-wrap: break-word;
 }
 
 .adm-topbar__title-wrap p {
@@ -1276,7 +1281,8 @@ body {
 .adm-topbar__actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   flex-shrink: 0;
 }
 
@@ -1668,7 +1674,7 @@ body {
 /* ------------------------------ Overview Stats & Quick Cards ------------------------------ */
 .adm-stats-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
   gap: 16px;
 }
 
@@ -1807,7 +1813,7 @@ body {
 /* Item Cards Grid */
 .adm-cards-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 
@@ -2618,11 +2624,15 @@ body {
   }
 }
 
-/* ------------------------------ Responsive (< 1024px & < 640px) ------------------------------ */
+/* ------------------------------ Mobile Sidebar Backdrop & Responsive (< 1024px & <= 639px & <= 380px) ------------------------------ */
+.adm-sidebar-backdrop {
+  display: none;
+}
+
 @media (max-width: 1023px) {
   .adm-shell {
     grid-template-columns: 1fr;
-    padding: 12px 14px 28px;
+    padding: clamp(10px, 2.5vw, 14px) clamp(10px, 2.5vw, 14px) 28px;
     height: auto;
     max-height: none;
     min-height: 100dvh;
@@ -2642,17 +2652,39 @@ body {
 
   .adm-mobile-toggle {
     display: inline-flex;
+    flex-shrink: 0;
+  }
+
+  .adm-sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 8900;
+    background: rgba(15, 23, 42, 0.36);
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.28s var(--adm-ease), visibility 0.28s var(--adm-ease);
+  }
+
+  .adm-shell:has(.adm-sidebar.is-open) .adm-sidebar-backdrop,
+  .adm-sidebar-backdrop.is-open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
   }
 
   .adm-sidebar {
     position: fixed;
-    top: 12px;
-    left: 12px;
-    bottom: 12px;
-    width: min(290px, calc(100vw - 24px));
+    top: 10px;
+    left: 10px;
+    bottom: 10px;
+    width: min(290px, calc(100vw - 20px));
     height: auto;
-    max-height: calc(100dvh - 24px);
-    z-index: 80;
+    max-height: calc(100dvh - 20px);
+    z-index: 8950;
     transform: translate3d(-110%, 0, 0);
     transition: transform 0.34s var(--adm-ease);
   }
@@ -2663,21 +2695,133 @@ body {
 }
 
 @media (max-width: 639px) {
+  .adm-auth-gate {
+    padding: 12px;
+  }
+
+  .adm-auth-card {
+    width: calc(100vw - 24px);
+    padding: 24px 18px 20px;
+    border-radius: 24px;
+  }
+
   .adm-topbar {
     padding: 12px 14px;
     flex-wrap: wrap;
+    border-radius: 20px;
+  }
+
+  .adm-topbar__left {
+    width: 100%;
+  }
+
+  .adm-topbar__actions {
+    width: 100%;
+    justify-content: flex-start;
   }
 
   .adm-panel {
-    padding: 16px;
+    padding: 14px;
+    border-radius: 20px;
   }
 
-  .adm-form-grid {
+  .adm-form-grid,
+  .bento-clean-fields-grid {
     grid-template-columns: 1fr;
   }
 
   .adm-cards-grid {
     grid-template-columns: 1fr;
+  }
+
+  .adm-step-row,
+  .adm-step-row--proc {
+    grid-template-columns: 32px minmax(0, 1fr);
+  }
+
+  .adm-step-row > :nth-child(3),
+  .adm-step-row--proc > :nth-child(3) {
+    grid-column: 2 / -1;
+  }
+
+  .glass-section-header {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .adm-modal {
+    padding: 10px;
+  }
+
+  .adm-modal__dialog,
+  .adm-modal__dialog.adm-modal__dialog--wide {
+    width: calc(100vw - 16px);
+    padding: 0 14px 16px;
+    border-radius: 22px;
+  }
+
+  .adm-modal__head {
+    margin: 0 -14px;
+    padding: 12px 14px;
+  }
+
+  .adm-modal__foot,
+  .adm-modal__dialog:has(.bento-clean-modal-layout) .adm-modal__foot {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .adm-modal__dialog:has(.bento-clean-modal-layout) .adm-modal__foot {
+    margin: 14px -14px -16px;
+    padding: 12px 14px;
+    border-radius: 0 0 22px 22px;
+  }
+
+  .adm-modal__foot-actions {
+    width: 100%;
+    justify-content: flex-end;
+  }
+
+  .bento-clean-card,
+  .bento-preview-card {
+    padding: 14px !important;
+  }
+}
+
+@media (max-width: 420px) {
+  .adm-session-timer {
+    padding: 5px 10px;
+    gap: 6px;
+  }
+
+  .adm-session-timer__label {
+    display: none;
+  }
+
+  .adm-topbar__actions .adm-btn--sm {
+    padding: 6px 10px;
+    font-size: 0.76rem;
+  }
+
+  .adm-ord-status-ctrl {
+    width: 100%;
+    justify-content: space-between;
+  }
+
+  select.adm-ord-status-select {
+    flex: 1;
+    width: auto !important;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .adm-ord-actions {
+    width: 100%;
+  }
+
+  .adm-ord-actions .adm-ord-btn {
+    flex: 1 1 auto;
+    justify-content: center;
   }
 }
 
@@ -2715,8 +2859,8 @@ body {
   display: flex;
   flex-direction: column;
   gap: 4px;
-  min-width: 240px;
-  flex: 1 1 320px;
+  min-width: 0;
+  flex: 1 1 240px;
 }
 
 .adm-ord-head__title {
@@ -3598,6 +3742,7 @@ select.adm-ord-status-select:focus {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 14px;
 }
 
@@ -3618,7 +3763,7 @@ select.adm-ord-status-select:focus {
 }
 
 .adm-bento-cards-grid {
-  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: 18px;
 }
 

@@ -80,9 +80,9 @@
     style.textContent = `
       .ptx-audio-pill {
         position: fixed;
-        left: 20px;
-        bottom: 20px;
-        z-index: 9985;
+        left: clamp(12px, 2vw, 20px);
+        bottom: max(clamp(14px, 2vw, 20px), env(safe-area-inset-bottom, 14px));
+        z-index: 940;
         display: inline-flex;
         align-items: center;
         height: 46px;
@@ -275,8 +275,20 @@
 
       @media (max-width: 640px) {
         .ptx-audio-pill {
-          left: 14px;
-          bottom: 16px;
+          left: 12px;
+          bottom: max(14px, env(safe-area-inset-bottom, 14px));
+          height: 44px;
+          max-width: 44px;
+        }
+        .ptx-audio-pill__logo {
+          width: 42px;
+          height: 42px;
+        }
+        .ptx-audio-pill:hover,
+        .ptx-audio-pill:focus-within,
+        .ptx-audio-pill.is-expanded {
+          max-width: min(204px, calc(100vw - 96px));
+          padding-right: 8px;
         }
       }
     `;

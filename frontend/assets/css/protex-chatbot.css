@@ -20,11 +20,15 @@
 /* ------------------------------ Root Dock ------------------------------ */
 .ptx-chatbot {
   position: fixed;
-  bottom: 20px;
-  right: 24px;
-  z-index: 9999;
+  bottom: max(clamp(14px, 2vw, 20px), env(safe-area-inset-bottom, 14px));
+  right: clamp(12px, 2.2vw, 24px);
+  z-index: 950;
   font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   pointer-events: none;
+}
+
+.ptx-chatbot.is-open {
+  z-index: 990;
 }
 
 .ptx-chatbot * {
@@ -983,8 +987,8 @@
 /* ------------------------------ Responsive (< 640px & Ultra-Small 280px) ------------------------------ */
 @media (max-width: 639px) {
   .ptx-chatbot {
-    bottom: 16px;
-    right: 14px;
+    bottom: max(14px, env(safe-area-inset-bottom, 14px));
+    right: 12px;
   }
 
   /* Compact Mobile 3D Stage Size: 72px × 72px */
@@ -1003,10 +1007,37 @@
     position: fixed;
     width: calc(100vw - 24px);
     right: 12px;
-    bottom: 94px;
+    bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 86px));
     height: min(510px, calc(100dvh - 110px));
     max-height: calc(100dvh - 110px);
     border-radius: 22px;
+  }
+}
+
+@media (max-width: 380px) {
+  .ptx-chatbot {
+    bottom: max(12px, env(safe-area-inset-bottom, 12px));
+    right: 10px;
+  }
+
+  .ptx-chatbot__launcher,
+  .ptx-robot-stage {
+    width: 64px;
+    height: 64px;
+  }
+
+  .ptx-aero-fallback {
+    width: 54px;
+    height: 58px;
+  }
+
+  .ptx-chatbot__window {
+    width: calc(100vw - 16px);
+    right: 8px;
+    bottom: max(82px, calc(env(safe-area-inset-bottom, 0px) + 78px));
+    height: min(470px, calc(100dvh - 96px));
+    max-height: calc(100dvh - 96px);
+    border-radius: 20px;
   }
 }
 

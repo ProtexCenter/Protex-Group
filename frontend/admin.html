@@ -3,7 +3,7 @@
 
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>PROTEX Admin Dashboard (Full CMS) — iOS 27 Liquid Glass</title>
   <meta name="robots" content="noindex, nofollow">
   <meta name="theme-color" content="#F4F6FA">
@@ -14,7 +14,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin-glass.css?v=20261126d">
+  <link rel="stylesheet" href="assets/css/admin-glass.css?v=20261201r">
 </head>
 
 <body>
@@ -85,6 +85,8 @@
        MAIN ADMIN DASHBOARD SHELL (8 CMS MODULES)
        ========================================================================= -->
   <div class="adm-shell" id="admAppShell" hidden>
+    <!-- Mobile Sidebar Frosted Backdrop (< 1024px) -->
+    <div class="adm-sidebar-backdrop" id="admSidebarBackdrop" aria-hidden="true"></div>
     <!-- Left Floating Glass Sidebar -->
     <aside class="adm-sidebar adm-glass adm-glass--strong" id="admSidebar" aria-label="เมนูจัดการเว็บไซต์">
       <div class="adm-sidebar__brand">
@@ -300,8 +302,8 @@
     </div>
   </div>
 
-  <script src="assets/js/quotation-template.js?v=20261126d" defer></script>
-  <script src="assets/js/admin-dashboard.js?v=20261126d" defer></script>
+  <script src="assets/js/quotation-template.js?v=20261201r" defer></script>
+  <script src="assets/js/admin-dashboard.js?v=20261201r" defer></script>
 </body>
 
 </html>

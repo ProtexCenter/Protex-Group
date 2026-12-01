@@ -385,35 +385,35 @@
 
         @media (max-width: 639px) {
           .ptx-ad-modal {
-            padding: 14px;
+            padding: 10px;
           }
           .ptx-ad-modal__frame {
-            width: calc(100vw - 28px);
-            padding: 8px;
-            border-radius: 26px;
+            width: calc(100vw - 20px);
+            padding: 6px;
+            border-radius: 22px;
           }
           .ptx-ad-modal__viewport {
-            border-radius: 19px;
+            border-radius: 17px;
           }
           .ptx-ad-modal__close {
-            top: 14px;
-            right: 14px;
-            width: 36px;
-            height: 36px;
+            top: 12px;
+            right: 12px;
+            width: 34px;
+            height: 34px;
           }
           .ptx-ad-modal__nav {
-            width: 36px;
-            height: 36px;
+            width: 34px;
+            height: 34px;
           }
           .ptx-ad-modal__nav--prev {
-            left: 14px;
+            left: 10px;
           }
           .ptx-ad-modal__nav--next {
-            right: 14px;
+            right: 10px;
           }
           .ptx-ad-modal__dots {
-            bottom: 14px;
-            padding: 5px 10px;
+            bottom: 10px;
+            padding: 4px 9px;
           }
         }
       `;
