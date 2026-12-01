@@ -216,6 +216,7 @@
     modelId: 'ptx-160',
     colorId: 'crimson',
     selected: {}, // { [itemId]: qty }
+    expandedSpecs: {}, // { [itemId]: boolean }
     category: 'ทั้งหมด',
     lastTotal: 0,
     popoverOpen: false,
@@ -383,10 +384,11 @@
       colorCode.textContent = `${color.code} · สีโครงสร้างหลัก`;
     }
 
-    // 1. Render Specs Grid directly matching Homepage
+    // 1. Render 5 Core Engineering Specs cleanly in a locked 5-column dock (no sideways scrolling/cutoff)
     const specsContainer = document.getElementById('studioPlantSpecs');
     if (specsContainer && Array.isArray(model.specs) && model.specs.length) {
-      specsContainer.innerHTML = model.specs
+      const displaySpecs = model.specs.slice(0, 5);
+      specsContainer.innerHTML = displaySpecs
         .map((s, idx) => `
           <div class="studio-spec-pill">
             <span class="studio-spec-pill__icon" aria-hidden="true">${getSpecIcon(s.icon, idx)}</span>
@@ -398,7 +400,7 @@
         .join('');
     }
 
-    // 2. Load Plant Real Image from Homepage (or fallback)
+    // 2. Load Plant Real Image from Homepage (locked dead-center, smooth opacity crossfade only)
     const plantImgSrc = model.image || 'assets/images/image_plant1.jpg';
     if (plantImgSrc !== currentBaseSrc) {
       currentBaseSrc = plantImgSrc;
@@ -410,7 +412,7 @@
           baseImg.src = plantImgSrc;
           baseImg.alt = model.imageAlt || model.name;
           layers.classList.remove('is-swapping');
-        }, 160);
+        }, 140);
       }
     }
   }
@@ -548,7 +550,73 @@
       .join('');
   }
 
-  /* ------------------------------ Part 2 (Right): Render Sleek Compact Checklist Rows ------------------------------ */
+  /* ------------------------------ Part 2 (Right): Render Clear, Readable Accessory Cards ------------------------------ */
+  function openAccessoryPreviewModal(item) {
+    if (!item) return;
+    let modal = document.getElementById('accPreviewModal');
+    if (!modal) {
+      modal = document.createElement('div');
+      modal.className = 'modal';
+      modal.id = 'accPreviewModal';
+      modal.setAttribute('role', 'dialog');
+      modal.setAttribute('aria-modal', 'true');
+      modal.hidden = true;
+      modal.innerHTML = `
+        <div class="modal__backdrop" data-acc-modal-close></div>
+        <div class="modal__dialog glass glass--strong acc-preview-dialog">
+          <button type="button" class="icon-btn modal__close" data-acc-modal-close aria-label="ปิดหน้าต่าง">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+          <div class="acc-preview-body" id="accPreviewBody"></div>
+        </div>
+      `;
+      document.body.appendChild(modal);
+      modal.addEventListener('click', (e) => {
+        if (e.target.closest('[data-acc-modal-close]')) {
+          modal.hidden = true;
+        }
+        const toggleBtn = e.target.closest('[data-acc-modal-toggle]');
+        if (toggleBtn) {
+          const id = toggleBtn.getAttribute('data-acc-modal-toggle');
+          const cur = parseCleanInt(state.selected[id] || 0);
+          setItemQty(id, cur > 0 ? 0 : 1);
+          modal.hidden = true;
+        }
+      });
+    }
+
+    const qty = parseCleanInt(state.selected[item.id] || 0);
+    const isSel = qty > 0;
+    const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
+    const bodyEl = modal.querySelector('#accPreviewBody');
+    if (bodyEl) {
+      bodyEl.innerHTML = `
+        <div class="acc-preview-media">
+          ${
+            item.image
+              ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
+              : `<div class="acc-preview-fallback">${getIconSvg(item.icon)}</div>`
+          }
+        </div>
+        <div class="acc-preview-info">
+          <div class="acc-preview-badges">
+            <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
+            <span class="studio-acc-row__unit-pill">หน่วย: ${esc(item.unit || 'ชุด')}${maxQty > 1 ? ` · เลือกได้สูงสุด ${maxQty} ${esc(item.unit || 'ชุด')}` : ''}</span>
+          </div>
+          <h3 class="acc-preview-title">${esc(item.name)}</h3>
+          ${item.nameEn ? `<p class="acc-preview-en">${esc(item.nameEn)}</p>` : ''}
+          <p class="acc-preview-desc">${esc(item.description || '')}</p>
+          <div class="acc-preview-actions">
+            <button type="button" class="btn ${isSel ? 'btn--glass' : 'btn--red'}" data-acc-modal-toggle="${esc(item.id)}">
+              <span>${isSel ? 'นำออกจากรายการที่เลือก' : '+ เลือกอุปกรณ์เสริมชิ้นนี้'}</span>
+            </button>
+          </div>
+        </div>
+      `;
+    }
+    modal.hidden = false;
+  }
+
   function renderAccessories() {
     const grid = document.getElementById('accGrid');
     if (!grid) return;
@@ -567,10 +635,19 @@
         const selected = qty > 0;
         const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
         const hasStepper = maxQty > 1;
+        const isExpanded = Boolean(state.expandedSpecs[item.id]);
+        const descText = String(item.description || item.nameEn || '').trim();
+        const isLongDesc = descText.length > 90;
         const iconSvg = getIconSvg(item.icon);
         const mediaHtml = item.image
           ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="lazy">`
           : iconSvg;
+
+        const unitBadgeText = selected
+          ? `เลือกแล้ว ${qty} ${esc(item.unit || 'ชุด')}`
+          : hasStepper
+          ? `${esc(item.unit || 'ชุด')} · เลือกได้ถึง ${maxQty}`
+          : `1 ${esc(item.unit || 'ชุด')}`;
 
         return `
         <article
@@ -581,35 +658,47 @@
           aria-checked="${selected}"
           tabindex="0"
         >
-          <!-- Left: iOS Spring Checkbox + 44x44 Media/Icon Frame -->
-          <div class="studio-acc-row__left">
-            <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M20 6 9 17l-5-5"/>
-              </svg>
+          <!-- Left: Crisp 72x72 Photo Frame (Click zoom icon to view large photo & full spec) -->
+          <div class="studio-acc-row__media-wrap">
+            <span class="studio-acc-row__icon ${item.image ? 'has-image' : ''}">
+              ${mediaHtml}
             </span>
-            <span class="studio-acc-row__icon ${item.image ? 'has-image' : ''}" aria-hidden="true">${mediaHtml}</span>
+            <button type="button" class="studio-acc-row__zoom" data-preview-acc="${esc(item.id)}" title="ดูภาพขยายและสเปกเต็ม" aria-label="ดูภาพขยาย ${esc(item.name)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+            </button>
           </div>
 
-          <!-- Center: Name + 1-Line Ellipsis Description -->
+          <!-- Center & Right: Clear Title, Tidy Meta Pills, Multi-line Spec & Selection Control -->
           <div class="studio-acc-row__mid">
-            <div class="studio-acc-row__title-line">
-              <h3 class="studio-acc-row__name">${esc(item.name)}</h3>
-              <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
+            <div class="studio-acc-row__top-bar">
+              <div class="studio-acc-row__badges">
+                <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
+                <span class="studio-acc-row__unit-pill ${selected ? 'is-active' : ''}">${unitBadgeText}</span>
+              </div>
+              <div class="studio-acc-row__controls">
+                ${
+                  hasStepper && selected
+                    ? `<div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
+                        <button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button>
+                        <output class="tnum">${qty}</output>
+                        <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
+                      </div>`
+                    : ''
+                }
+                <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M20 6 9 17l-5-5"/>
+                  </svg>
+                </span>
+              </div>
             </div>
-            <p class="studio-acc-row__desc" title="${esc(item.description || '')}">${esc(item.description || item.nameEn || '')}</p>
-          </div>
 
-          <!-- Right: Compact Stepper / Quantity Unit (No Pricing) -->
-          <div class="studio-acc-row__right">
+            <h3 class="studio-acc-row__name">${esc(item.name)}</h3>
+            <p class="studio-acc-row__desc ${isExpanded ? 'is-expanded' : ''}">${esc(descText)}</p>
             ${
-              hasStepper && selected
-                ? `<div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
-                    <button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button>
-                    <output class="tnum">${qty}</output>
-                    <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
-                  </div>`
-                : `<span class="studio-acc-row__unit">${selected ? `${qty} ` : ''}${esc(item.unit || 'ชุด')}${hasStepper && !selected ? ` (เลือกได้ถึง ${maxQty})` : ''}</span>`
+              isLongDesc
+                ? `<button type="button" class="studio-acc-row__more" data-toggle-spec="${esc(item.id)}">${isExpanded ? 'ย่อรายละเอียด ▴' : 'อ่านสเปกเต็ม ▾'}</button>`
+                : ''
             }
           </div>
         </article>`;
@@ -659,6 +748,26 @@
   const accGridEl = document.getElementById('accGrid');
   if (accGridEl) {
     accGridEl.addEventListener('click', (e) => {
+      const toggleSpecBtn = e.target.closest('[data-toggle-spec]');
+      if (toggleSpecBtn) {
+        e.stopPropagation();
+        const id = toggleSpecBtn.getAttribute('data-toggle-spec');
+        if (id) {
+          state.expandedSpecs[id] = !state.expandedSpecs[id];
+          renderAccessories();
+        }
+        return;
+      }
+
+      const previewBtn = e.target.closest('[data-preview-acc]');
+      if (previewBtn) {
+        e.stopPropagation();
+        const id = previewBtn.getAttribute('data-preview-acc');
+        const item = state.items.find((x) => x.id === id);
+        if (item) openAccessoryPreviewModal(item);
+        return;
+      }
+
       const stepBtn = e.target.closest('[data-step]');
       if (stepBtn) {
         e.stopPropagation();
@@ -681,13 +790,29 @@
 
     accGridEl.addEventListener('keydown', (e) => {
       if (e.key !== ' ' && e.key !== 'Enter') return;
+      if (
+        e.target.closest('.studio-stepper') ||
+        e.target.closest('[data-toggle-spec]') ||
+        e.target.closest('[data-preview-acc]')
+      ) {
+        return;
+      }
       const row = e.target.closest('[data-acc]');
-      if (!row || e.target.closest('.studio-stepper')) return;
+      if (!row) return;
       e.preventDefault();
       const id = row.dataset.acc;
       setItemQty(id, state.selected[id] ? 0 : 1);
     });
   }
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      const accModal = document.getElementById('accPreviewModal');
+      if (accModal && !accModal.hidden) {
+        accModal.hidden = true;
+      }
+    }
+  });
 
   // Popover Drawer Toggle for Selected Items
   const popoverEl = document.getElementById('studioReceiptPopover');
