@@ -1661,12 +1661,13 @@ app.post('/api/orders', asyncRoute(async (req, res) => {
     for (const entry of items) {
       const found = catalog.find((c) => c.id === entry.id);
       const qty = Math.max(1, Math.min(999, Math.floor(Number(entry.qty) || 1)));
-      const unitPrice = Math.round(Number(found ? found.price : entry.unitPrice) || 0);
-      if (unitPrice <= 0) continue;
+      const unitPrice = Math.max(0, Math.round(Number(found ? found.price : entry.unitPrice) || 0));
+      const itemName = found ? found.name : String(entry.name || 'อะไหล่แท้ PROTEX').trim();
+      if (!itemName) continue;
       rawLines.push({
         id: found ? found.id : String(entry.id || `sp-${rawLines.length + 1}`),
         sku: found ? found.sku || '' : String(entry.sku || ''),
-        name: found ? found.name : String(entry.name || 'อะไหล่แท้ PROTEX'),
+        name: itemName,
         unit: found ? found.unit || 'ชิ้น' : String(entry.unit || 'ชิ้น'),
         qty,
         unitPrice,

@@ -92,7 +92,7 @@
       Boolean(item) &&
       item.orderable !== false &&
       item.inStock !== false &&
-      Number(item.price) > 0 &&
+      Number(item.price || 0) >= 0 &&
       String(item.name || '').trim().length > 0
     );
   }
@@ -238,7 +238,9 @@
     const updateCartPillUI = () => {
       const { totalQty, subtotal } = getCartMetrics();
       if (cartCountBadge) cartCountBadge.textContent = String(totalQty);
-      if (cartTotalText) cartTotalText.textContent = fmt(subtotal);
+      if (cartTotalText) {
+        cartTotalText.textContent = subtotal > 0 ? fmt(subtotal) : totalQty > 0 ? 'ประเมินราคา' : 'เลือกสินค้า';
+      }
       if (drawerHeaderCount) drawerHeaderCount.textContent = `${totalQty} ชิ้น`;
       if (cartOpenBtn) {
         cartOpenBtn.classList.toggle('has-items', totalQty > 0);
@@ -263,7 +265,7 @@
       const s2Qty = document.getElementById('spStep2Qty');
       const s2Total = document.getElementById('spStep2GrandTotal');
       if (s2Qty) s2Qty.textContent = `${totalQty} ชิ้น`;
-      if (s2Total) s2Total.textContent = `${fmt(grandTotal)} (รวม VAT 7%)`;
+      if (s2Total) s2Total.textContent = grandTotal > 0 ? `${fmt(grandTotal)} (รวม VAT 7%)` : 'ประเมินราคาตามจำนวนสั่งซื้อ';
     };
 
     const renderDrawerCartList = () => {
@@ -273,11 +275,11 @@
         const el = document.getElementById(id);
         if (el) el.textContent = v;
       };
-      setTxt('spSumSubtotal', fmt(subtotal));
-      setTxt('spSumVat', fmt(vatAmount));
-      setTxt('spSumGrandTotal', fmt(grandTotal));
+      setTxt('spSumSubtotal', subtotal > 0 ? fmt(subtotal) : 'รอประเมินราคา');
+      setTxt('spSumVat', subtotal > 0 ? fmt(vatAmount) : '-');
+      setTxt('spSumGrandTotal', grandTotal > 0 ? fmt(grandTotal) : 'ประเมินราคาตามจำนวน');
       setTxt('spStep2Qty', `${totalQty} ชิ้น`);
-      setTxt('spStep2GrandTotal', `${fmt(grandTotal)} (รวม VAT 7%)`);
+      setTxt('spStep2GrandTotal', grandTotal > 0 ? `${fmt(grandTotal)} (รวม VAT 7%)` : 'ประเมินราคาตามจำนวนสั่งซื้อ');
 
       if (viewStep1Foot) {
         viewStep1Foot.hidden = lines.length === 0;
@@ -318,14 +320,14 @@
                 ${l.sku ? `<span class="sp-cart-item__sku">${esc(l.sku)}</span>` : ''}
               </div>
               <h4 class="sp-cart-item__name">${esc(l.name)}</h4>
-              <div class="sp-cart-item__unit-price">${fmt(l.unitPrice)} / 1 ${esc(l.unit)}</div>
+              <div class="sp-cart-item__unit-price">${l.unitPrice > 0 ? `${fmt(l.unitPrice)} / 1 ${esc(l.unit)}` : `หน่วย: ${esc(l.unit)} · ประเมินราคาตามจำนวน`}</div>
               <div class="sp-cart-item__bottom">
                 <div class="sp-qty-stepper sp-qty-stepper--sm">
                   <button type="button" data-cart-dec="${esc(l.id)}" aria-label="ลดจำนวน">−</button>
                   <output>${l.qty}</output>
                   <button type="button" data-cart-inc="${esc(l.id)}" aria-label="เพิ่มจำนวน">+</button>
                 </div>
-                <strong class="sp-cart-item__line-total">${fmt(l.total)}</strong>
+                <strong class="sp-cart-item__line-total">${l.total > 0 ? fmt(l.total) : `${l.qty} ${esc(l.unit)}`}</strong>
               </div>
             </div>
             <button type="button" class="sp-cart-item__trash" data-cart-rm="${esc(l.id)}" title="ลบรายการนี้ออกจากตะกร้า" aria-label="ลบรายการ">
@@ -388,11 +390,12 @@
           const safeSvg = rawSvg.replace('<svg ', '<svg width="52" height="52" ');
           const draftQ = cardDraftQty[item.id] || 1;
           const inCartQ = cart[item.id] || 0;
-          const hasOrig = Number(item.originalPrice) > Number(item.price);
+          const hasPrice = Number(item.price) > 0;
+          const hasOrig = hasPrice && Number(item.originalPrice) > Number(item.price);
 
           return `
           <article class="sp-order-card glass glass-interactive" data-sp-card="${esc(item.id)}">
-            <div class="part-card-media">
+            <div class="part-card-media" data-sp-preview="${esc(item.id)}" title="คลิกเพื่อดูภาพขยายและรายละเอียด">
               ${
                 item.discount
                   ? `<span class="sp-badge sp-badge--discount">${esc(item.discount)}</span>`
@@ -424,10 +427,13 @@
             <div class="sp-order-card__foot">
               <div class="sp-order-card__price-row">
                 <div class="sp-order-card__price-main">
-                  <strong class="sp-order-card__price">${fmt(item.price)}</strong>
-                  ${hasOrig ? `<del class="sp-order-card__orig">${fmt(item.originalPrice)}</del>` : ''}
+                  ${
+                    hasPrice
+                      ? `<strong class="sp-order-card__price">${fmt(item.price)}</strong>${hasOrig ? `<del class="sp-order-card__orig">${fmt(item.originalPrice)}</del>` : ''}`
+                      : `<strong class="sp-order-card__price sp-order-card__price--quote">ประเมินราคาตามสเปก</strong>`
+                  }
                 </div>
-                <span class="sp-order-card__unit">/ 1 ${esc(item.unit || 'ชิ้น')}</span>
+                <span class="sp-order-card__unit">หน่วย: ${esc(item.unit || 'ชุด')}</span>
               </div>
 
               <div class="sp-order-card__actions">
@@ -465,7 +471,89 @@
       renderGrid();
     });
 
+    const openPartPreviewModal = (item) => {
+      if (!item) return;
+      let modal = document.getElementById('spPreviewModal');
+      if (!modal) {
+        modal = document.createElement('div');
+        modal.className = 'modal';
+        modal.id = 'spPreviewModal';
+        modal.setAttribute('role', 'dialog');
+        modal.setAttribute('aria-modal', 'true');
+        modal.hidden = true;
+        modal.innerHTML = `
+          <div class="modal__backdrop" data-sp-modal-close></div>
+          <div class="modal__dialog glass glass--strong acc-preview-dialog">
+            <button type="button" class="icon-btn modal__close" data-sp-modal-close aria-label="ปิดหน้าต่าง">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+            <div class="acc-preview-body" id="spPreviewBody"></div>
+          </div>
+        `;
+        document.body.appendChild(modal);
+        modal.addEventListener('click', (ev) => {
+          if (ev.target.closest('[data-sp-modal-close]')) {
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+            return;
+          }
+          const addBtn = ev.target.closest('[data-sp-modal-buy]');
+          if (addBtn) {
+            const id = addBtn.getAttribute('data-sp-modal-buy');
+            cart[id] = Math.min(999, (cart[id] || 0) + 1);
+            persistCart();
+            updateCartPillUI();
+            renderGrid();
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+            openCartDrawer(1);
+          }
+        });
+        document.addEventListener('keydown', (ev) => {
+          if (ev.key === 'Escape' && modal && !modal.hidden) {
+            modal.classList.remove('is-open');
+            modal.hidden = true;
+          }
+        });
+      }
+      const bodyEl = modal.querySelector('#spPreviewBody');
+      if (bodyEl) {
+        bodyEl.innerHTML = `
+          <div class="acc-preview-media">
+            ${
+              item.image
+                ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
+                : ''
+            }
+          </div>
+          <div class="acc-preview-info">
+            <div class="acc-preview-badges">
+              <span class="sp-order-card__cat">${esc(item.category || 'อะไหล่แท้')}</span>
+              ${item.sku ? `<span class="sp-order-card__sku">${esc(item.sku)}</span>` : ''}
+            </div>
+            <h3 class="acc-preview-title">${esc(item.name)}</h3>
+            <p class="acc-preview-desc" style="white-space:pre-line;">${esc(item.spec || '')}</p>
+            <div class="acc-preview-actions">
+              <button type="button" class="btn btn--red" data-sp-modal-buy="${esc(item.id)}">
+                <span>+ เพิ่มลงตะกร้าสั่งซื้อ (1 ${esc(item.unit || 'ชุด')})</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }
+      modal.hidden = false;
+      modal.classList.add('is-open');
+    };
+
     grid.addEventListener('click', (e) => {
+      const previewEl = e.target.closest('[data-sp-preview]');
+      if (previewEl) {
+        const id = previewEl.getAttribute('data-sp-preview');
+        const target = catalog.find((c) => c.id === id);
+        if (target) openPartPreviewModal(target);
+        return;
+      }
+
       const decBtn = e.target.closest('[data-sp-qdec]');
       if (decBtn) {
         const id = decBtn.getAttribute('data-sp-qdec');
@@ -684,7 +772,8 @@
       const totalEl = document.getElementById('spOrderSuccessTotal');
       const noteEl = document.getElementById('spOrderSuccessMailNote');
       if (refEl) refEl.textContent = orderRecord.ref;
-      if (totalEl) totalEl.textContent = fmt(orderRecord.grandTotal || grandTotal);
+      const finalAmt = Number(orderRecord.grandTotal || grandTotal || 0);
+      if (totalEl) totalEl.textContent = finalAmt > 0 ? fmt(finalAmt) : `${totalQty} ชิ้น (รอแจ้งยอดเสนอราคา)`;
       if (noteEl) {
         noteEl.textContent =
           orderRecord.emailStatus === 'sent'

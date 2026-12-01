@@ -1474,19 +1474,20 @@
     const marquee = state.data.spareParts.partsMarquee || [];
     const reviews = state.data.reviews || [];
 
-    const orderableCount = catalog.filter((i) => i.orderable !== false && i.inStock !== false && Number(i.price) > 0).length;
+    const orderableCount = catalog.filter((i) => i.orderable !== false && i.inStock !== false && Number(i.price || 0) >= 0).length;
     const pendingOrdersCount = orders.filter((o) => (o.status || 'pending') === 'pending').length;
 
     let listHTML = '';
     if (sub === 'catalog') {
       listHTML = catalog
         .map((item) => {
-          const isReady = item.orderable !== false && item.inStock !== false && Number(item.price) > 0;
+          const isReady = item.orderable !== false && item.inStock !== false && Number(item.price || 0) >= 0;
+          const hasPrice = Number(item.price || 0) > 0;
           return `
           <article class="adm-item-card">
             ${
               item.image
-                ? `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:180px;"><img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:100%;height:100%;object-fit:cover;"></div>`
+                ? `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:auto;"><img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:100%;height:100%;object-fit:cover;"></div>`
                 : `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,0.6),rgba(241,245,249,0.5));border-radius:14px;">
                     <span style="font-size:0.78rem;font-weight:800;color:#DC2626;padding:6px 12px;border-radius:999px;background:rgba(254,226,226,0.65);border:1px solid rgba(220,38,38,0.25);">PROTEX OEM · ${esc(item.sku || item.category)}</span>
                   </div>`
@@ -1501,10 +1502,12 @@
                 }">${isReady ? '🟢 พร้อมสั่งซื้อบนเว็บ' : '⚪ ปิดการสั่งซื้อชั่วคราว'}</span>
               </div>
               <h3 class="adm-item-card__title">${esc(item.name)}</h3>
-              <p class="adm-item-card__desc">${esc(item.spec)}</p>
+              <p class="adm-item-card__desc" style="white-space:pre-line;">${esc(item.spec)}</p>
               <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;">
-                <strong style="font-size:1.05rem;color:#DC2626;font-variant-numeric:tabular-nums;">${fmtTHB(item.price)} / ${esc(item.unit || 'ชิ้น')}</strong>
-                ${Number(item.originalPrice) > Number(item.price) ? `<del style="font-size:0.78rem;color:#94A3B8;">${fmtTHB(item.originalPrice)}</del>` : ''}
+                <strong style="font-size:0.95rem;color:#DC2626;font-variant-numeric:tabular-nums;">${
+                  hasPrice ? `${fmtTHB(item.price)} / ${esc(item.unit || 'ชุด')}` : `ประเมินราคาตามสเปก (${esc(item.unit || 'ชุด')})`
+                }</strong>
+                ${hasPrice && Number(item.originalPrice) > Number(item.price) ? `<del style="font-size:0.78rem;color:#94A3B8;">${fmtTHB(item.originalPrice)}</del>` : ''}
                 ${item.discount ? `<span style="font-size:0.72rem;font-weight:800;color:#B91C1C;background:rgba(220,38,38,0.1);padding:1px 7px;border-radius:999px;">${esc(item.discount)}</span>` : ''}
               </div>
             </div>
@@ -1884,11 +1887,7 @@
     `;
 
     openEditorModal(isNew ? 'เพิ่มสินค้าอะไหล่พร้อมสั่งซื้อ' : `แก้ไขสินค้าอะไหล่: ${item.name}`, html, async (bodyEl) => {
-      const priceVal = Math.round(Number(bodyEl.querySelector('#fSpPrice').value) || 0);
-      if (priceVal <= 0) {
-        showToast('กรุณาระบุราคาจำหน่ายจริงมากกว่า 0 บาท เพื่อให้ลูกค้ากดสั่งซื้อได้', true);
-        return;
-      }
+      const priceVal = Math.max(0, Math.round(Number(bodyEl.querySelector('#fSpPrice').value) || 0));
 
       const orderableVal = bodyEl.querySelector('#fSpOrderable').value === 'true';
       item.name = bodyEl.querySelector('#fSpName').value.trim() || 'อะไหล่แท้ PROTEX';
