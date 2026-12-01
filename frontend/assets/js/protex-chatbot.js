@@ -1140,6 +1140,9 @@
               id="ptxChatInput"
               placeholder="พิมพ์สอบถามรุ่นแพล้นท์, RAP, หรือบริการ…"
               aria-label="พิมพ์ข้อความสอบถาม PROTEX AI"
+              enterkeyhint="send"
+              autocorrect="off"
+              autocapitalize="sentences"
               maxlength="300"
             >
             <button type="submit" class="ptx-chatbot__send" aria-label="ส่งข้อความ">
@@ -1256,6 +1259,148 @@
 
     renderInitialFeed();
 
+    /* -------------------- Mobile Zoom Lock & Virtual Keyboard Sync -------------------- */
+    const viewportMeta = document.querySelector('meta[name="viewport"]');
+    const originalViewportContent = viewportMeta
+      ? viewportMeta.getAttribute('content') || 'width=device-width, initial-scale=1.0'
+      : '';
+
+    function isMobileOrTouchDevice() {
+      return Boolean(
+        window.matchMedia &&
+          window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches
+      );
+    }
+
+    function setMobileViewportZoomLock(locked) {
+      if (!viewportMeta) return;
+      if (locked && isMobileOrTouchDevice()) {
+        viewportMeta.setAttribute(
+          'content',
+          'width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, interactive-widget=resizes-content'
+        );
+      } else if (originalViewportContent) {
+        viewportMeta.setAttribute('content', originalViewportContent);
+      }
+    }
+
+    let baselineHeight = window.innerHeight || document.documentElement.clientHeight || 0;
+
+    function syncVisualViewportMetrics() {
+      const vv = window.visualViewport;
+      const layoutH = window.innerHeight || document.documentElement.clientHeight || 0;
+      if (!vv) {
+        root.style.setProperty('--ptx-vv-height', `${layoutH}px`);
+        root.style.setProperty('--ptx-vv-offset-top', '0px');
+        root.classList.remove('is-kb-open');
+        return;
+      }
+
+      if (document.activeElement !== inputEl && vv.height > baselineHeight) {
+        baselineHeight = vv.height;
+      } else if (document.activeElement !== inputEl && layoutH >= vv.height) {
+        baselineHeight = Math.max(layoutH, vv.height);
+      }
+
+      const visibleH = Math.round(vv.height);
+      const offsetTop = Math.max(0, Math.round(vv.offsetTop));
+      root.style.setProperty('--ptx-vv-height', `${visibleH}px`);
+      root.style.setProperty('--ptx-vv-offset-top', `${offsetTop}px`);
+
+      const heightDrop = Math.max(layoutH - visibleH, baselineHeight - visibleH);
+      const isMobileNarrow = window.innerWidth <= 639;
+      const kbOpen = Boolean(
+        isMobileNarrow &&
+          root.classList.contains('is-open') &&
+          (heightDrop > 100 || (document.activeElement === inputEl && heightDrop > 60))
+      );
+
+      const wasKbOpen = root.classList.contains('is-kb-open');
+      root.classList.toggle('is-kb-open', kbOpen);
+      if (kbOpen && !wasKbOpen) {
+        scrollToBottom();
+      }
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', syncVisualViewportMetrics, { passive: true });
+      window.visualViewport.addEventListener('scroll', syncVisualViewportMetrics, { passive: true });
+    }
+    window.addEventListener('resize', syncVisualViewportMetrics, { passive: true });
+    window.addEventListener(
+      'orientationchange',
+      () => {
+        baselineHeight = 0;
+        setTimeout(syncVisualViewportMetrics, 120);
+      },
+      { passive: true }
+    );
+
+    inputEl.addEventListener('focus', () => {
+      setMobileViewportZoomLock(true);
+      syncVisualViewportMetrics();
+      setTimeout(() => {
+        syncVisualViewportMetrics();
+        scrollToBottom();
+      }, 180);
+    });
+
+    inputEl.addEventListener('blur', () => {
+      setTimeout(() => {
+        syncVisualViewportMetrics();
+        if (!root.classList.contains('is-open')) {
+          setMobileViewportZoomLock(false);
+        }
+      }, 120);
+    });
+
+    // Block pinch-to-zoom & rapid double-tap zoom strictly inside the Chatbot widget
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((evtName) => {
+      root.addEventListener(
+        evtName,
+        (e) => {
+          e.preventDefault();
+        },
+        { passive: false }
+      );
+    });
+
+    root.addEventListener(
+      'touchmove',
+      (e) => {
+        if (e.touches && e.touches.length > 1) {
+          e.preventDefault();
+        }
+      },
+      { passive: false }
+    );
+
+    let lastTouchEndAt = 0;
+    root.addEventListener(
+      'touchend',
+      (e) => {
+        const now = Date.now();
+        if (now - lastTouchEndAt <= 300 && e.cancelable) {
+          // Prevent double-tap zoom on non-button surfaces while keeping rapid button/chip taps 100% responsive
+          if (!e.target.closest('button, a, input, textarea, [data-chip-query]')) {
+            e.preventDefault();
+          }
+        }
+        lastTouchEndAt = now;
+      },
+      { passive: false }
+    );
+
+    const sendBtn = formEl.querySelector('.ptx-chatbot__send');
+    if (sendBtn) {
+      // Keep focus steady when tapping Send so mobile viewport never jumps/zooms
+      sendBtn.addEventListener('mousedown', (e) => {
+        if (document.activeElement === inputEl) {
+          e.preventDefault();
+        }
+      });
+    }
+
     function toggleChat(forceState) {
       const currentlyOpen = root.classList.contains('is-open');
       const nextOpen = typeof forceState === 'boolean' ? forceState : !currentlyOpen;
@@ -1266,10 +1411,20 @@
       windowEl.setAttribute('aria-hidden', String(!nextOpen));
 
       if (nextOpen) {
+        setMobileViewportZoomLock(true);
+        syncVisualViewportMetrics();
         setRobotMood(isBusy ? 'thinking' : 'happy', true);
         scrollToBottom();
-        setTimeout(() => inputEl?.focus(), 200);
+        // Auto-focus only on desktop pointer devices; on mobile let user tap input deliberately without surprise zoom/keyboard jump
+        if (!isMobileOrTouchDevice()) {
+          setTimeout(() => inputEl?.focus({ preventScroll: true }), 200);
+        }
       } else {
+        root.classList.remove('is-kb-open');
+        if (document.activeElement === inputEl) {
+          inputEl.blur();
+        }
+        setMobileViewportZoomLock(false);
         setRobotMood('greeting', false);
       }
     }

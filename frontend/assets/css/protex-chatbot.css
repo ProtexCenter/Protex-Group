@@ -25,6 +25,9 @@
   z-index: 950;
   font-family: 'IBM Plex Sans Thai', 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
   pointer-events: none;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .ptx-chatbot.is-open {
@@ -33,6 +36,7 @@
 
 .ptx-chatbot * {
   box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
 }
 
 /* ------------------------------ Frameless 3D Robot Launcher (No Hover Text) ------------------------------ */
@@ -62,6 +66,7 @@
   outline: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
+  touch-action: manipulation;
 }
 
 .ptx-chatbot__launcher::before,
@@ -370,7 +375,7 @@
   right: 0;
   width: 380px;
   height: 560px;
-  max-height: 78dvh;
+  max-height: min(78dvh, calc(var(--ptx-vv-height, 100dvh) - 120px));
   display: flex;
   flex-direction: column;
   border-radius: 24px;
@@ -386,6 +391,8 @@
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
+  touch-action: manipulation;
+  overscroll-behavior: contain;
   transform: translate3d(0, 20px, 0) scale(0.92);
   transform-origin: bottom right;
   transition:
@@ -537,13 +544,17 @@
 /* ------------------------------ Chat Feed & AI Welcome Card ------------------------------ */
 .ptx-chatbot__feed {
   flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  overflow-x: hidden;
   padding: 14px 15px 12px;
   display: flex;
   flex-direction: column;
   gap: 12px;
   scroll-behavior: smooth;
   overscroll-behavior: contain;
+  touch-action: pan-y;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ptx-chatbot__feed::-webkit-scrollbar {
@@ -867,10 +878,14 @@
   gap: 7px;
   padding: 8px 14px;
   overflow-x: auto;
+  overflow-y: hidden;
   border-top: 1px solid rgba(15, 23, 42, 0.05);
   background: rgba(255, 255, 255, 0.58);
   scrollbar-width: none;
   flex-shrink: 0;
+  touch-action: pan-x;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
 }
 
 .ptx-chatbot__chips::-webkit-scrollbar {
@@ -889,6 +904,7 @@
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
+  touch-action: manipulation;
   box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
   transition:
     background 0.22s var(--ptx-bot-ease),
@@ -906,10 +922,11 @@
 
 /* ------------------------------ Floating Pill Input Bar ------------------------------ */
 .ptx-chatbot__composer {
-  padding: 10px 14px 14px;
-  background: rgba(255, 255, 255, 0.76);
+  padding: 10px 14px max(12px, env(safe-area-inset-bottom, 12px));
+  background: rgba(255, 255, 255, 0.86);
   border-top: 1px solid rgba(15, 23, 42, 0.06);
   flex-shrink: 0;
+  touch-action: manipulation;
 }
 
 .ptx-chatbot__form {
@@ -924,6 +941,7 @@
     0 4px 14px -4px rgba(15, 23, 42, 0.08),
     inset 0 1px 2px rgba(15, 23, 42, 0.02);
   transition: border-color 0.22s var(--ptx-bot-ease), box-shadow 0.22s var(--ptx-bot-ease);
+  touch-action: manipulation;
 }
 
 .ptx-chatbot__form:focus-within {
@@ -940,19 +958,25 @@
   background: transparent;
   color: var(--ptx-bot-ink);
   font-family: inherit;
-  font-size: 0.88rem;
+  /* >= 16px strictly prevents iOS Safari & mobile browser auto-zoom on focus */
+  font-size: max(16px, 1rem) !important;
+  line-height: 1.35;
   font-weight: 500;
   outline: none;
   padding: 6px 0;
+  touch-action: manipulation;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 .ptx-chatbot__input::placeholder {
   color: #94A3B8;
+  font-size: 0.9rem;
 }
 
 .ptx-chatbot__send {
-  width: 36px;
-  height: 36px;
+  width: 38px;
+  height: 38px;
   border-radius: 50%;
   border: none;
   background: linear-gradient(135deg, #DC2626, #B91C1C);
@@ -963,6 +987,7 @@
   cursor: pointer;
   flex-shrink: 0;
   padding: 0;
+  touch-action: manipulation;
   box-shadow: 0 4px 12px -2px rgba(220, 38, 38, 0.45);
   transition:
     transform 0.22s var(--ptx-bot-ease),
@@ -984,7 +1009,37 @@
   height: 16px;
 }
 
-/* ------------------------------ Responsive (< 640px & Ultra-Small 280px) ------------------------------ */
+/* ------------------------------ Mobile & Touch Zoom-Lock + Keyboard Docking ------------------------------ */
+.ptx-chatbot__icon-btn,
+.ptx-welcome-chip,
+.ptx-chat-action-btn {
+  touch-action: manipulation;
+}
+
+@media (max-width: 767px), (hover: none) and (pointer: coarse) {
+  /* Strictly lock 1:1 scale on touch/mobile so WebKit never sees <16px effective font-size */
+  .ptx-chatbot__window,
+  .ptx-chatbot.is-open .ptx-chatbot__window {
+    transform: none !important;
+    scale: none !important;
+    will-change: opacity;
+    transition: opacity 0.22s ease, visibility 0.22s ease;
+  }
+
+  .ptx-chatbot__input {
+    font-size: 16px !important;
+  }
+
+  .ptx-chatbot__send:hover,
+  .ptx-chatbot__send:active,
+  .ptx-chatbot__chip:hover,
+  .ptx-welcome-chip:hover,
+  .ptx-chatbot__icon-btn:hover,
+  .ptx-chat-action-btn:hover {
+    transform: none !important;
+  }
+}
+
 @media (max-width: 639px) {
   .ptx-chatbot {
     bottom: max(14px, env(safe-area-inset-bottom, 14px));
@@ -1005,12 +1060,32 @@
 
   .ptx-chatbot__window {
     position: fixed;
-    width: calc(100vw - 24px);
+    left: 12px;
     right: 12px;
-    bottom: max(92px, calc(env(safe-area-inset-bottom, 0px) + 86px));
-    height: min(510px, calc(100dvh - 110px));
-    max-height: calc(100dvh - 110px);
+    width: auto;
+    max-width: calc(100vw - 24px);
+    bottom: max(90px, calc(env(safe-area-inset-bottom, 0px) + 84px));
+    height: min(510px, calc(var(--ptx-vv-height, 100dvh) - env(safe-area-inset-bottom, 0px) - 102px));
+    max-height: calc(var(--ptx-vv-height, 100dvh) - env(safe-area-inset-bottom, 0px) - 102px);
     border-radius: 22px;
+  }
+
+  /* When Mobile Virtual Keyboard is Open: Dock cleanly above keyboard so input & send stay 100% visible */
+  .ptx-chatbot.is-open.is-kb-open .ptx-chatbot__launcher-wrap {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+
+  .ptx-chatbot.is-open.is-kb-open .ptx-chatbot__window {
+    top: calc(var(--ptx-vv-offset-top, 0px) + 8px) !important;
+    bottom: auto !important;
+    height: calc(var(--ptx-vv-height, 100dvh) - 16px) !important;
+    max-height: calc(var(--ptx-vv-height, 100dvh) - 16px) !important;
+  }
+
+  .ptx-chatbot.is-open.is-kb-open .ptx-chatbot__composer {
+    padding-bottom: 10px;
   }
 }
 
@@ -1032,32 +1107,74 @@
   }
 
   .ptx-chatbot__window {
-    width: calc(100vw - 16px);
+    left: 8px;
     right: 8px;
-    bottom: max(82px, calc(env(safe-area-inset-bottom, 0px) + 78px));
-    height: min(470px, calc(100dvh - 96px));
-    max-height: calc(100dvh - 96px);
+    width: auto;
+    max-width: calc(100vw - 16px);
+    bottom: max(80px, calc(env(safe-area-inset-bottom, 0px) + 76px));
+    height: min(470px, calc(var(--ptx-vv-height, 100dvh) - env(safe-area-inset-bottom, 0px) - 92px));
+    max-height: calc(var(--ptx-vv-height, 100dvh) - env(safe-area-inset-bottom, 0px) - 92px);
     border-radius: 20px;
+  }
+
+  .ptx-chatbot.is-open.is-kb-open .ptx-chatbot__window {
+    top: calc(var(--ptx-vv-offset-top, 0px) + 6px) !important;
+    bottom: auto !important;
+    height: calc(var(--ptx-vv-height, 100dvh) - 12px) !important;
+    max-height: calc(var(--ptx-vv-height, 100dvh) - 12px) !important;
   }
 }
 
 @media (max-width: 359px) {
   .ptx-chatbot__header {
-    padding: 12px 14px;
+    padding: 10px 12px;
+    gap: 8px;
+  }
+
+  .ptx-chatbot__avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 12px;
+  }
+
+  .ptx-avatar-head-svg {
+    width: 28px;
+    height: 28px;
   }
 
   .ptx-chatbot__title {
     font-size: 0.88rem;
   }
 
+  .ptx-chatbot__status {
+    font-size: 0.69rem;
+  }
+
   .ptx-chatbot__feed {
-    padding: 12px;
+    padding: 10px 12px;
   }
 
   .ptx-chat-msg__bubble {
     max-width: 90%;
     font-size: 0.82rem;
     padding: 9px 12px;
+  }
+
+  .ptx-chatbot__chips {
+    padding: 6px 10px;
+  }
+
+  .ptx-chatbot__composer {
+    padding: 8px 10px max(10px, env(safe-area-inset-bottom, 10px));
+  }
+
+  .ptx-chatbot__form {
+    padding: 4px 5px 4px 12px;
+    gap: 6px;
+  }
+
+  .ptx-chatbot__input::placeholder {
+    font-size: 0.82rem;
   }
 }
 
