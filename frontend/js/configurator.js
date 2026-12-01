@@ -552,9 +552,61 @@
 
   const getEffectiveMaxQty = (item) => Math.max(4, parseCleanInt(item?.maxQty || 4));
 
-  /* ------------------------------ Part 2 (Right): Render Uniform 3-Column Accessory Cards ------------------------------ */
+  /* ------------------------------ Part 2 (Right): Sleek Liquid Glass Equipment Cards + Quick-View Modal ------------------------------ */
+  let previewingAccId = null;
+
+  function renderQuickViewBody(modal, item) {
+    if (!modal || !item) return;
+    const qty = parseCleanInt(state.selected[item.id] || 0);
+    const isSel = qty > 0;
+    const maxQty = getEffectiveMaxQty(item);
+    const unitLabel = esc(item.unit || 'ชุด');
+    const bodyEl = modal.querySelector('#accPreviewBody');
+    if (!bodyEl) return;
+
+    bodyEl.innerHTML = `
+      <div class="acc-preview-media">
+        ${
+          item.image
+            ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
+            : `<div class="acc-preview-fallback">${getIconSvg(item.icon)}</div>`
+        }
+      </div>
+      <div class="acc-preview-info">
+        <div class="acc-preview-badges">
+          <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
+          <span class="studio-acc-row__unit-pill ${isSel ? 'is-active' : ''}">${
+            isSel ? `เลือกแล้ว ${qty} ${unitLabel}` : `หน่วย: ${unitLabel} · เลือกได้สูงสุด ${maxQty} ${unitLabel}`
+          }</span>
+        </div>
+        <h3 class="acc-preview-title">${esc(item.name)}</h3>
+        ${item.nameEn ? `<p class="acc-preview-en">${esc(item.nameEn)}</p>` : ''}
+        <p class="acc-preview-desc">${esc(item.description || '')}</p>
+        <div class="acc-preview-actions">
+          ${
+            isSel
+              ? `<div class="acc-preview-selected-bar">
+                  <div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
+                    <button type="button" data-acc-modal-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button>
+                    <output class="tnum">${qty}</output>
+                    <button type="button" data-acc-modal-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
+                  </div>
+                  <button type="button" class="btn btn--glass acc-preview-done-btn" data-acc-modal-close>
+                    <span>เสร็จสิ้น</span>
+                  </button>
+                </div>`
+              : `<button type="button" class="btn btn--red" data-acc-modal-toggle="${esc(item.id)}">
+                  <span>+ เลือกอุปกรณ์เสริมชิ้นนี้</span>
+                </button>`
+          }
+        </div>
+      </div>
+    `;
+  }
+
   function openAccessoryPreviewModal(item) {
     if (!item) return;
+    previewingAccId = item.id;
     let modal = document.getElementById('accPreviewModal');
     if (!modal) {
       modal = document.createElement('div');
@@ -576,46 +628,31 @@
       modal.addEventListener('click', (e) => {
         if (e.target.closest('[data-acc-modal-close]')) {
           modal.hidden = true;
+          previewingAccId = null;
+          return;
+        }
+        const stepBtn = e.target.closest('[data-acc-modal-step]');
+        if (stepBtn) {
+          const id = stepBtn.getAttribute('data-id');
+          const delta = Number(stepBtn.getAttribute('data-acc-modal-step'));
+          const cur = parseCleanInt(state.selected[id] || 0);
+          setItemQty(id, cur + delta);
+          const targetItem = state.items.find((x) => x.id === id);
+          if (targetItem) renderQuickViewBody(modal, targetItem);
+          return;
         }
         const toggleBtn = e.target.closest('[data-acc-modal-toggle]');
         if (toggleBtn) {
           const id = toggleBtn.getAttribute('data-acc-modal-toggle');
           const cur = parseCleanInt(state.selected[id] || 0);
           setItemQty(id, cur > 0 ? 0 : 1);
-          modal.hidden = true;
+          const targetItem = state.items.find((x) => x.id === id);
+          if (targetItem) renderQuickViewBody(modal, targetItem);
         }
       });
     }
 
-    const qty = parseCleanInt(state.selected[item.id] || 0);
-    const isSel = qty > 0;
-    const maxQty = getEffectiveMaxQty(item);
-    const bodyEl = modal.querySelector('#accPreviewBody');
-    if (bodyEl) {
-      bodyEl.innerHTML = `
-        <div class="acc-preview-media">
-          ${
-            item.image
-              ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
-              : `<div class="acc-preview-fallback">${getIconSvg(item.icon)}</div>`
-          }
-        </div>
-        <div class="acc-preview-info">
-          <div class="acc-preview-badges">
-            <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
-            <span class="studio-acc-row__unit-pill">หน่วย: ${esc(item.unit || 'ชุด')} · เลือกได้สูงสุด ${maxQty} ${esc(item.unit || 'ชุด')}</span>
-          </div>
-          <h3 class="acc-preview-title">${esc(item.name)}</h3>
-          ${item.nameEn ? `<p class="acc-preview-en">${esc(item.nameEn)}</p>` : ''}
-          <p class="acc-preview-desc">${esc(item.description || '')}</p>
-          <div class="acc-preview-actions">
-            <button type="button" class="btn ${isSel ? 'btn--glass' : 'btn--red'}" data-acc-modal-toggle="${esc(item.id)}">
-              <span>${isSel ? 'นำออกจากรายการที่เลือก' : '+ เลือกอุปกรณ์เสริมชิ้นนี้'}</span>
-            </button>
-          </div>
-        </div>
-      `;
-    }
+    renderQuickViewBody(modal, item);
     modal.hidden = false;
   }
 
@@ -636,58 +673,56 @@
         const qty = parseCleanInt(state.selected[item.id] || 0);
         const selected = qty > 0;
         const maxQty = getEffectiveMaxQty(item);
-        const isExpanded = Boolean(state.expandedSpecs[item.id]);
         const descText = String(item.description || item.nameEn || '').trim();
-        const isLongDesc = descText.length > 75;
         const iconSvg = getIconSvg(item.icon);
         const mediaHtml = item.image
           ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="lazy">`
           : iconSvg;
-
         const unitLabel = esc(item.unit || 'ชุด');
-        const unitBadgeText = selected
-          ? `เลือกแล้ว ${qty} ${unitLabel}`
-          : `หน่วย: ${unitLabel}`;
 
         return `
         <article
-          class="studio-acc-row ${selected ? 'is-selected' : ''} ${isExpanded ? 'is-spec-expanded' : ''}"
+          class="studio-acc-row ${selected ? 'is-selected' : ''}"
           id="acc-${esc(item.id)}"
           data-acc="${esc(item.id)}"
           role="checkbox"
           aria-checked="${selected}"
           tabindex="0"
         >
-          <!-- Column 1 (Left): Locked 72x72 Photo Frame + Magnifier Button -->
+          <!-- Part 1 (Left): Crisp 66x66 Equipment Thumbnail + Bottom-Right Quick-View Trigger -->
           <div class="studio-acc-row__media-wrap">
             <span class="studio-acc-row__icon ${item.image ? 'has-image' : ''}">
               ${mediaHtml}
             </span>
-            <button type="button" class="studio-acc-row__zoom" data-preview-acc="${esc(item.id)}" title="ดูภาพขยายและสเปกเต็ม" aria-label="ดูภาพขยาย ${esc(item.name)}">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+            <button type="button" class="studio-acc-row__zoom" data-preview-acc="${esc(item.id)}" title="ดูสเปกและภาพขยาย" aria-label="ดูสเปกและภาพขยาย ${esc(item.name)}">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
             </button>
           </div>
 
-          <!-- Column 2 (Center): Uniform Badges, Title, Fixed 2-Line Spec Slot, and Consistent Action Row -->
+          <!-- Part 2 (Center): Sleek 3-Line Balanced Info (Never Overflows Card) -->
           <div class="studio-acc-row__mid">
-            <div class="studio-acc-row__badges">
+            <div class="studio-acc-row__head">
+              <h3 class="studio-acc-row__name" title="${esc(item.name)}">${esc(item.name)}</h3>
               <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
-              <span class="studio-acc-row__unit-pill ${selected ? 'is-active' : ''}">${unitBadgeText}</span>
+              ${
+                selected
+                  ? `<span class="studio-acc-row__sel-pill">เลือก ${qty} ${unitLabel}</span>`
+                  : ''
+              }
             </div>
 
-            <h3 class="studio-acc-row__name ${isExpanded ? 'is-expanded' : ''}" title="${esc(item.name)}">${esc(item.name)}</h3>
-            <p class="studio-acc-row__desc ${isExpanded ? 'is-expanded' : ''}">${esc(descText)}</p>
+            <p class="studio-acc-row__desc">${esc(descText)}</p>
 
             <div class="studio-acc-row__foot">
-              ${
-                isLongDesc
-                  ? `<button type="button" class="studio-acc-row__more" data-toggle-spec="${esc(item.id)}">${isExpanded ? 'ย่อรายละเอียด ▴' : 'อ่านสเปกเต็ม ▾'}</button>`
-                  : `<button type="button" class="studio-acc-row__more" data-preview-acc="${esc(item.id)}">ดูภาพและสเปกเต็ม ↗</button>`
-              }
+              <button type="button" class="studio-acc-row__more" data-preview-acc="${esc(item.id)}">
+                <span>ดูสเปกและภาพขยาย</span>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+              ${!selected ? `<span class="studio-acc-row__unit-hint">หน่วย: ${unitLabel}</span>` : ''}
             </div>
           </div>
 
-          <!-- Column 3 (Right): Fixed-Position Vertically-Centered Stepper (- 1 +) & Check (✓) -->
+          <!-- Part 3 (Right): Symmetrical Selection & Quantity Controls (- 1 + & ✓) -->
           <div class="studio-acc-row__controls">
             ${
               selected
@@ -699,7 +734,7 @@
                 : ''
             }
             <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M20 6 9 17l-5-5"/>
               </svg>
             </span>
@@ -751,17 +786,6 @@
   const accGridEl = document.getElementById('accGrid');
   if (accGridEl) {
     accGridEl.addEventListener('click', (e) => {
-      const toggleSpecBtn = e.target.closest('[data-toggle-spec]');
-      if (toggleSpecBtn) {
-        e.stopPropagation();
-        const id = toggleSpecBtn.getAttribute('data-toggle-spec');
-        if (id) {
-          state.expandedSpecs[id] = !state.expandedSpecs[id];
-          renderAccessories();
-        }
-        return;
-      }
-
       const previewBtn = e.target.closest('[data-preview-acc]');
       if (previewBtn) {
         e.stopPropagation();
