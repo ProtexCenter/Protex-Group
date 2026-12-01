@@ -604,6 +604,14 @@
     `;
   }
 
+  function closeAccessoryPreviewModal() {
+    const modal = document.getElementById('accPreviewModal');
+    if (!modal) return;
+    modal.classList.remove('is-open');
+    modal.hidden = true;
+    previewingAccId = null;
+  }
+
   function openAccessoryPreviewModal(item) {
     if (!item) return;
     previewingAccId = item.id;
@@ -627,8 +635,7 @@
       document.body.appendChild(modal);
       modal.addEventListener('click', (e) => {
         if (e.target.closest('[data-acc-modal-close]')) {
-          modal.hidden = true;
-          previewingAccId = null;
+          closeAccessoryPreviewModal();
           return;
         }
         const stepBtn = e.target.closest('[data-acc-modal-step]');
@@ -654,6 +661,7 @@
 
     renderQuickViewBody(modal, item);
     modal.hidden = false;
+    modal.classList.add('is-open');
   }
 
   function renderAccessories() {
@@ -836,7 +844,7 @@
     if (e.key === 'Escape') {
       const accModal = document.getElementById('accPreviewModal');
       if (accModal && !accModal.hidden) {
-        accModal.hidden = true;
+        closeAccessoryPreviewModal();
       }
     }
   });
