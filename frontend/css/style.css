@@ -4608,10 +4608,10 @@ main>.section--tight:last-of-type {
   overflow-y: auto;
   overflow-x: hidden;
   overscroll-behavior: contain;
-  padding: 12px 14px;
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   scrollbar-width: thin;
   scrollbar-color: rgba(220, 38, 38, 0.3) transparent;
 }
@@ -4625,17 +4625,17 @@ main>.section--tight:last-of-type {
   border-radius: 999px;
 }
 
-/* Consistent 3-Column Accessory Card Grid (Equal Height & Vertically Centered) */
+/* Consistent 3-Column Accessory Card Grid (Generous Padding, Equal Height & True Vertical Center) */
 .studio-acc-row {
   display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 124px;
+  grid-template-columns: 72px minmax(0, 1fr) 132px;
   align-items: center;
-  gap: 14px;
-  min-height: 132px;
-  padding: 14px 16px;
-  border-radius: 20px;
+  gap: 18px;
+  min-height: 146px;
+  padding: 18px 22px;
+  border-radius: 22px;
   cursor: pointer;
-  background: linear-gradient(145deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.54) 100%);
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.86) 0%, rgba(255, 255, 255, 0.56) 100%);
   border: 1px solid rgba(255, 255, 255, 0.92);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.98),
@@ -4777,8 +4777,8 @@ main>.section--tight:last-of-type {
 
 .studio-acc-row__zoom {
   position: absolute;
-  right: -4px;
-  bottom: -4px;
+  right: -2px;
+  bottom: -2px;
   width: 26px;
   height: 26px;
   border-radius: 50%;
@@ -4806,10 +4806,11 @@ main>.section--tight:last-of-type {
 
 .studio-acc-row__mid {
   min-width: 0;
+  align-self: center;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
 }
 
 .studio-acc-row__badges {
@@ -4826,7 +4827,7 @@ main>.section--tight:last-of-type {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 700;
@@ -4840,7 +4841,7 @@ main>.section--tight:last-of-type {
   display: inline-flex;
   align-items: center;
   height: 22px;
-  padding: 0 9px;
+  padding: 0 10px;
   border-radius: 999px;
   font-size: 0.74rem;
   font-weight: 600;
@@ -4860,11 +4861,12 @@ main>.section--tight:last-of-type {
 }
 
 .studio-acc-row__controls {
-  width: 124px;
+  width: 132px;
+  padding-right: 2px;
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 8px;
+  gap: 10px;
   flex-shrink: 0;
   align-self: center;
 }
@@ -4875,8 +4877,7 @@ main>.section--tight:last-of-type {
   font-weight: 700;
   color: #0F172A;
   line-height: 1.34;
-  min-height: calc(0.94rem * 1.34);
-  margin: 1px 0 0;
+  margin: 0;
   display: -webkit-box;
   -webkit-line-clamp: 1;
   line-clamp: 1;
@@ -4896,9 +4897,8 @@ main>.section--tight:last-of-type {
   margin: 0;
   font-size: 0.8125rem;
   color: #475569;
-  line-height: 1.5;
-  min-height: calc(0.8125rem * 1.5 * 2);
-  max-height: calc(0.8125rem * 1.5 * 2);
+  line-height: 1.48;
+  max-height: calc(0.8125rem * 1.48 * 2);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   line-clamp: 2;
@@ -4917,7 +4917,7 @@ main>.section--tight:last-of-type {
 .studio-acc-row__foot {
   display: flex;
   align-items: center;
-  min-height: 20px;
+  min-height: 18px;
   margin-top: 1px;
 }
 
@@ -5057,29 +5057,29 @@ main>.section--tight:last-of-type {
 }
 
 .studio-stepper {
-  width: 86px;
-  height: 30px;
+  width: 90px;
+  height: 32px;
   display: inline-grid;
   grid-template-columns: 26px 1fr 26px;
   align-items: center;
-  padding: 2px;
+  padding: 3px;
   border-radius: 999px;
-  background: rgba(255, 255, 255, 0.95);
+  background: rgba(255, 255, 255, 0.96);
   border: 1px solid rgba(220, 38, 38, 0.28);
   box-shadow: 0 2px 8px -2px rgba(15, 23, 42, 0.08);
   flex-shrink: 0;
 }
 
 .studio-stepper button {
-  width: 24px;
-  height: 24px;
+  width: 25px;
+  height: 25px;
   place-self: center;
   border-radius: 50%;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   font-weight: 800;
-  font-size: 0.92rem;
+  font-size: 0.94rem;
   line-height: 1;
   background: #FFFFFF;
   color: #0F172A;
@@ -11187,31 +11187,30 @@ main>.section--tight:last-of-type {
   }
 
   .studio-acc-row {
-    grid-template-columns: 66px minmax(0, 1fr) 120px;
+    grid-template-columns: 68px minmax(0, 1fr) 128px;
     align-items: center;
-    gap: 12px;
-    min-height: 126px;
-    padding: 12px 14px;
+    gap: 16px;
+    min-height: 138px;
+    padding: 16px 18px;
   }
 
   .studio-acc-row__media-wrap {
-    width: 66px;
-    height: 66px;
+    width: 68px;
+    height: 68px;
   }
 
   .studio-acc-row__controls {
-    width: 120px;
+    width: 128px;
+    padding-right: 2px;
   }
 
   .studio-acc-row__name {
     font-size: 0.9rem;
-    min-height: calc(0.9rem * 1.34);
   }
 
   .studio-acc-row__desc {
     font-size: 0.79rem;
-    min-height: calc(0.79rem * 1.5 * 2);
-    max-height: calc(0.79rem * 1.5 * 2);
+    max-height: calc(0.79rem * 1.48 * 2);
   }
 
   .studio-acc-row__desc.is-expanded {
@@ -11384,25 +11383,26 @@ main>.section--tight:last-of-type {
 
   /* Equal-Height Accessory Cards on Narrow Mobile (< 480px) */
   .studio-acc-row {
-    grid-template-columns: 60px minmax(0, 1fr);
+    grid-template-columns: 62px minmax(0, 1fr);
     align-items: center;
-    gap: 10px 12px;
-    min-height: 0;
-    padding: 12px;
+    gap: 12px 14px;
+    min-height: 164px;
+    padding: 15px 16px;
   }
 
   .studio-acc-row__media-wrap {
-    width: 60px;
-    height: 60px;
+    width: 62px;
+    height: 62px;
   }
 
   .studio-acc-row__controls {
     grid-column: 1 / -1;
     width: 100%;
-    min-height: 36px;
-    padding-top: 8px;
+    min-height: 38px;
+    padding: 9px 2px 0;
     border-top: 1px solid rgba(15, 23, 42, 0.07);
     justify-content: flex-end;
+    gap: 10px;
   }
 }
 
@@ -11596,22 +11596,23 @@ main>.section--tight:last-of-type {
   }
 
   .studio-acc-row {
-    grid-template-columns: 54px minmax(0, 1fr);
+    grid-template-columns: 56px minmax(0, 1fr);
     align-items: center;
-    gap: 8px 10px;
-    padding: 10px 11px;
+    gap: 10px 12px;
+    min-height: 154px;
+    padding: 13px 14px;
   }
 
   .studio-acc-row__media-wrap {
-    width: 54px;
-    height: 54px;
+    width: 56px;
+    height: 56px;
   }
 
   .studio-acc-row__controls {
     grid-column: 1 / -1;
     width: 100%;
-    min-height: 34px;
-    padding-top: 7px;
+    min-height: 36px;
+    padding: 8px 2px 0;
   }
 
   .studio-deck__head {
