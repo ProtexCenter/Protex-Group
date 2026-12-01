@@ -362,6 +362,23 @@
     let searchQuery = '';
     const categories = ['ทั้งหมด', ...new Set(catalog.map((i) => i.category).filter(Boolean))];
 
+    const formatSpecLinesHTML = (specRaw) => {
+      const lines = String(specRaw || '')
+        .split(/\r?\n/)
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (!lines.length) return '<div class="sp-spec-line">มาตรฐานอะไหล่แท้โรงงาน PROTEX GROUP</div>';
+      return lines
+        .map((line) => {
+          const isBullet = /^[-•]\s*/.test(line);
+          const clean = line.replace(/^[-•]\s*/, '');
+          return isBullet
+            ? `<div class="sp-spec-line is-bullet"><span class="sp-spec-bullet" aria-hidden="true"></span><span>${esc(clean)}</span></div>`
+            : `<div class="sp-spec-line">${esc(clean)}</div>`;
+        })
+        .join('');
+    };
+
     const renderGrid = () => {
       const q = searchQuery.trim().toLowerCase();
       const visible = catalog.filter((item) => {
@@ -396,6 +413,9 @@
           return `
           <article class="sp-order-card glass glass-interactive" data-sp-card="${esc(item.id)}">
             <div class="part-card-media" data-sp-preview="${esc(item.id)}" title="คลิกเพื่อดูภาพขยายและรายละเอียด">
+              <span class="sp-logo-badge" aria-hidden="true">
+                <img src="assets/logo/protex-logo.png" alt="" class="sp-logo-badge__img" width="76" height="27" loading="lazy" decoding="async">
+              </span>
               ${
                 item.discount
                   ? `<span class="sp-badge sp-badge--discount">${esc(item.discount)}</span>`
@@ -404,9 +424,12 @@
               <span class="sp-badge sp-badge--ready">
                 <span class="sp-badge__dot"></span>พร้อมสั่งซื้อ
               </span>
+              <span class="sp-media-zoom-hint" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
+              </span>
               ${
                 item.image
-                  ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" loading="lazy" decoding="async">`
+                  ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="part-card-media__photo" loading="lazy" decoding="async">`
                   : `<div class="part-card-media__fallback" aria-hidden="true">
                       <div class="part-card-media__orb">${safeSvg}</div>
                       <span class="part-card-media__watermark">PROTEX OEM · ${esc(item.sku || item.category)}</span>
@@ -421,7 +444,13 @@
                 ${inCartQ > 0 ? `<span class="sp-order-card__in-cart">ในตะกร้า ${inCartQ}</span>` : ''}
               </div>
               <h3 class="sp-order-card__title">${esc(item.name)}</h3>
-              <p class="sp-order-card__desc">${esc(item.spec || '')}</p>
+              <div class="sp-spec-box">
+                <div class="sp-spec-box__head">
+                  <span class="sp-spec-box__dot" aria-hidden="true"></span>
+                  <span>ข้อมูลสเปกมาตรฐาน OEM</span>
+                </div>
+                <div class="sp-order-card__desc">${formatSpecLinesHTML(item.spec)}</div>
+              </div>
             </div>
 
             <div class="sp-order-card__foot">
@@ -430,7 +459,7 @@
                   ${
                     hasPrice
                       ? `<strong class="sp-order-card__price">${fmt(item.price)}</strong>${hasOrig ? `<del class="sp-order-card__orig">${fmt(item.originalPrice)}</del>` : ''}`
-                      : `<strong class="sp-order-card__price sp-order-card__price--quote">ประเมินราคาตามสเปก</strong>`
+                      : `<span class="sp-quote-pill"><span class="sp-quote-pill__dot" aria-hidden="true"></span>ประเมินราคาตามสเปก</span>`
                   }
                 </div>
                 <span class="sp-order-card__unit">หน่วย: ${esc(item.unit || 'ชุด')}</span>
@@ -519,7 +548,10 @@
       const bodyEl = modal.querySelector('#spPreviewBody');
       if (bodyEl) {
         bodyEl.innerHTML = `
-          <div class="acc-preview-media">
+          <div class="acc-preview-media" style="position:relative;">
+            <span class="sp-logo-badge" aria-hidden="true">
+              <img src="assets/logo/protex-logo.png" alt="" class="sp-logo-badge__img" width="76" height="27" decoding="async">
+            </span>
             ${
               item.image
                 ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
@@ -532,7 +564,13 @@
               ${item.sku ? `<span class="sp-order-card__sku">${esc(item.sku)}</span>` : ''}
             </div>
             <h3 class="acc-preview-title">${esc(item.name)}</h3>
-            <p class="acc-preview-desc" style="white-space:pre-line;">${esc(item.spec || '')}</p>
+            <div class="sp-spec-box">
+              <div class="sp-spec-box__head">
+                <span class="sp-spec-box__dot" aria-hidden="true"></span>
+                <span>ข้อมูลสเปกมาตรฐาน OEM</span>
+              </div>
+              <div class="sp-order-card__desc">${formatSpecLinesHTML(item.spec)}</div>
+            </div>
             <div class="acc-preview-actions">
               <button type="button" class="btn btn--red" data-sp-modal-buy="${esc(item.id)}">
                 <span>+ เพิ่มลงตะกร้าสั่งซื้อ (1 ${esc(item.unit || 'ชุด')})</span>
