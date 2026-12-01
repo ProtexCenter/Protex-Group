@@ -196,13 +196,13 @@
     ],
     items: [
       { id: 'fuel-tank', name: 'ถังน้ำมันเตา ทรงตั้ง ทรงนอน', nameEn: 'Fuel Oil Tank Vertical & Horizontal', category: 'จัดเก็บ', icon: 'tank', price: 0, unit: 'ถัง', maxQty: 4, image: 'assets/images/accessories/acc-01-fuel-tank.jpg', description: 'ขนาด 15,000 ถึง 60,000 ลิตร' },
-      { id: 'baghouse-filter', name: 'ถังกรองฝุ่นสำหรับแพล้นท์', nameEn: 'Pulse-Jet Baghouse Filter', category: 'สิ่งแวดล้อม', icon: 'filter', price: 0, unit: 'ชุด', maxQty: 1, image: 'assets/images/accessories/acc-02-baghouse-filter.jpg', description: 'แกร่ง ทนความร้อน สะอาดหมดจด ระบบกรองอากาศอุตสาหกรรมโครงสร้างเหล็กกล้ามาพร้อมถุงกรองทนอุณหภูมิสูง และเทคโนโลยี "Pulse Jet ใหม่ล่าสุด" ที่ทำความสะอาดฝุ่นสะสมด้วยแรงดันลมทรงพลัง ช่วยให้ระบบทำงานได้ต่อเนื่องโดยไม่อุดตัน ประสิทธิภาพสูงสุดในทุกสภาวะงานหนัก' },
+      { id: 'baghouse-filter', name: 'ถังกรองฝุ่นสำหรับแพล้นท์', nameEn: 'Pulse-Jet Baghouse Filter', category: 'สิ่งแวดล้อม', icon: 'filter', price: 0, unit: 'ชุด', maxQty: 4, image: 'assets/images/accessories/acc-02-baghouse-filter.jpg', description: 'แกร่ง ทนความร้อน สะอาดหมดจด ระบบกรองอากาศอุตสาหกรรมโครงสร้างเหล็กกล้ามาพร้อมถุงกรองทนอุณหภูมิสูง และเทคโนโลยี "Pulse Jet ใหม่ล่าสุด" ที่ทำความสะอาดฝุ่นสะสมด้วยแรงดันลมทรงพลัง ช่วยให้ระบบทำงานได้ต่อเนื่องโดยไม่อุดตัน ประสิทธิภาพสูงสุดในทุกสภาวะงานหนัก' },
       { id: 'bitumen-tank', name: 'BITUMENTANK VERTICAL & HORIZONTAL', nameEn: 'Bitumen Tank Vertical & Horizontal', category: 'จัดเก็บ', icon: 'tank', price: 0, unit: 'ถัง', maxQty: 4, image: 'assets/images/accessories/acc-03-bitumen-tank.jpg', description: 'โครงสร้างรีดลอนเสริมความแข็งแกร่ง ผสานระบบ ฮีตเตอร์กำลังสูงที่ให้ความร้อนรวดเร็ว แม่นยำ และเสริมประสิทธิภาพด้วยฉนวนหุ้มช่วยควบคุมอุณหภูมิให้คงที่และประหยัดพลังงานสูงสุด ทรงตั้ง 35 , 40 , 50 ตัน ทรงนอน 60 , 70 ตัน' },
-      { id: 'burner-oil-gas', name: 'BURNER OIL&GAS', nameEn: 'Burner Oil & Gas System', category: 'พลังงาน', icon: 'flame', price: 0, unit: 'ชุด', maxQty: 1, image: 'assets/images/accessories/acc-04-burner.jpg', description: 'เทคโนโลยีล้ำสมัย แม่นยำ และประหยัดพลังงานสูงสุด ออกแบบมาทนทานในดีไซน์ที่กะทัดรัด ช่วยลดการใช้เชื้อเพลิงและค่าบำรุงรักษา หัวเผาอัจฉริยะที่ปรับแต่งได้ตามความต้องการของหน้างาน ใช้งานง่าย ตอบโจทย์การผลิตอย่างมืออาชีพ' },
-      { id: 'control-system', name: 'Control System : 5000x2750x2500mm.', nameEn: 'Control System Room', category: 'ควบคุม', icon: 'cabin', price: 0, unit: 'ห้อง', maxQty: 1, image: 'assets/images/accessories/acc-05-control-system.jpg', description: 'การทำงานระหว่างระบบ Automatic ที่แม่นยำสูงสุด และระบบ Manual ที่ยืดหยุ่นต่อการใช้งานจริง ออกแบบมาเพื่อความเสถียร (High Stability) รองรับการทำงานหนักตลอด พร้อมระบบแจ้งเตือนที่ช่วยระวังทุกความผิดปกติก่อนบานปลาย' },
-      { id: 'dryer-drum', name: 'DRYER DRUM เครื่องอบวัตถุดิบ', nameEn: 'Dryer Drum Raw Material Heating', category: 'พลังงาน', icon: 'gear', price: 0, unit: 'ชุด', maxQty: 1, image: 'assets/images/accessories/acc-06-dryer-drum.jpg', description: 'วัสดุเกรดพิเศษทนความร้อนสูง เข้ากับการออกแบบที่แข็งแรงทนทานช่วยให้การไหลของวัสดุเยี่ยมสม่ำเสมอ พร้อมระบบฉนวนหุ้มอัจฉริยะที่ควบคุมอุณหภูมิให้คงที่ตลอดการทำงาน เพื่อประสิทธิภาพสูงสุดในทุกวินาที' },
-      { id: 'smoke-treatment', name: 'SMOKE TREATMENT SYSTEM', nameEn: 'Smoke Treatment System', category: 'สิ่งแวดล้อม', icon: 'filter', price: 0, unit: 'ชุด', maxQty: 1, image: 'assets/images/accessories/acc-07-smoke-treatment.jpg', description: 'ระบบกำจัดควันและกลิ่นครบวงจร ผสานเทคโนโลยี Wet Cyclone Spray, UV Plasma และ Activated Carbon เพื่อดักฝุ่น ลดกลิ่น และดูดซับก๊าซพิษอย่างมีประสิทธิภาพ' },
-      { id: 'vibration-screen', name: 'Vibration Screen ชั้นเขย่า', nameEn: 'Vibration Screen Classifier', category: 'ป้อนวัตถุดิบ', icon: 'grid', price: 0, unit: 'ชุด', maxQty: 1, image: 'assets/images/accessories/acc-08-vibration-screen.jpg', description: 'ยกระดับการคัดแยกที่แม่นยำ ไร้ฝุ่น และคุ้มค่าสูงสุดตะแกรงคัดแยกประสิทธิภาพสูง ออกแบบเพื่อการใช้พื้นที่หน้าตะแกรงอย่างเต็มพิกัด มาพร้อมระบบจัดการฝุ่นละอองใช้งานง่าย การบำรุงรักษาต่ำ และมีตัวเลือกที่ตอบโจทย์ทุกความต้องการของโรงงานคุณ' },
+      { id: 'burner-oil-gas', name: 'BURNER OIL&GAS', nameEn: 'Burner Oil & Gas System', category: 'พลังงาน', icon: 'flame', price: 0, unit: 'ชุด', maxQty: 4, image: 'assets/images/accessories/acc-04-burner.jpg', description: 'เทคโนโลยีล้ำสมัย แม่นยำ และประหยัดพลังงานสูงสุด ออกแบบมาทนทานในดีไซน์ที่กะทัดรัด ช่วยลดการใช้เชื้อเพลิงและค่าบำรุงรักษา หัวเผาอัจฉริยะที่ปรับแต่งได้ตามความต้องการของหน้างาน ใช้งานง่าย ตอบโจทย์การผลิตอย่างมืออาชีพ' },
+      { id: 'control-system', name: 'Control System : 5000x2750x2500mm.', nameEn: 'Control System Room', category: 'ควบคุม', icon: 'cabin', price: 0, unit: 'ห้อง', maxQty: 4, image: 'assets/images/accessories/acc-05-control-system.jpg', description: 'การทำงานระหว่างระบบ Automatic ที่แม่นยำสูงสุด และระบบ Manual ที่ยืดหยุ่นต่อการใช้งานจริง ออกแบบมาเพื่อความเสถียร (High Stability) รองรับการทำงานหนักตลอด พร้อมระบบแจ้งเตือนที่ช่วยระวังทุกความผิดปกติก่อนบานปลาย' },
+      { id: 'dryer-drum', name: 'DRYER DRUM เครื่องอบวัตถุดิบ', nameEn: 'Dryer Drum Raw Material Heating', category: 'พลังงาน', icon: 'gear', price: 0, unit: 'ชุด', maxQty: 4, image: 'assets/images/accessories/acc-06-dryer-drum.jpg', description: 'วัสดุเกรดพิเศษทนความร้อนสูง เข้ากับการออกแบบที่แข็งแรงทนทานช่วยให้การไหลของวัสดุเยี่ยมสม่ำเสมอ พร้อมระบบฉนวนหุ้มอัจฉริยะที่ควบคุมอุณหภูมิให้คงที่ตลอดการทำงาน เพื่อประสิทธิภาพสูงสุดในทุกวินาที' },
+      { id: 'smoke-treatment', name: 'SMOKE TREATMENT SYSTEM', nameEn: 'Smoke Treatment System', category: 'สิ่งแวดล้อม', icon: 'filter', price: 0, unit: 'ชุด', maxQty: 4, image: 'assets/images/accessories/acc-07-smoke-treatment.jpg', description: 'ระบบกำจัดควันและกลิ่นครบวงจร ผสานเทคโนโลยี Wet Cyclone Spray, UV Plasma และ Activated Carbon เพื่อดักฝุ่น ลดกลิ่น และดูดซับก๊าซพิษอย่างมีประสิทธิภาพ' },
+      { id: 'vibration-screen', name: 'Vibration Screen ชั้นเขย่า', nameEn: 'Vibration Screen Classifier', category: 'ป้อนวัตถุดิบ', icon: 'grid', price: 0, unit: 'ชุด', maxQty: 4, image: 'assets/images/accessories/acc-08-vibration-screen.jpg', description: 'ยกระดับการคัดแยกที่แม่นยำ ไร้ฝุ่น และคุ้มค่าสูงสุดตะแกรงคัดแยกประสิทธิภาพสูง ออกแบบเพื่อการใช้พื้นที่หน้าตะแกรงอย่างเต็มพิกัด มาพร้อมระบบจัดการฝุ่นละอองใช้งานง่าย การบำรุงรักษาต่ำ และมีตัวเลือกที่ตอบโจทย์ทุกความต้องการของโรงงานคุณ' },
     ],
   };
 
@@ -550,7 +550,9 @@
       .join('');
   }
 
-  /* ------------------------------ Part 2 (Right): Render Clear, Readable Accessory Cards ------------------------------ */
+  const getEffectiveMaxQty = (item) => Math.max(4, parseCleanInt(item?.maxQty || 4));
+
+  /* ------------------------------ Part 2 (Right): Render Uniform 3-Column Accessory Cards ------------------------------ */
   function openAccessoryPreviewModal(item) {
     if (!item) return;
     let modal = document.getElementById('accPreviewModal');
@@ -587,7 +589,7 @@
 
     const qty = parseCleanInt(state.selected[item.id] || 0);
     const isSel = qty > 0;
-    const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
+    const maxQty = getEffectiveMaxQty(item);
     const bodyEl = modal.querySelector('#accPreviewBody');
     if (bodyEl) {
       bodyEl.innerHTML = `
@@ -601,7 +603,7 @@
         <div class="acc-preview-info">
           <div class="acc-preview-badges">
             <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
-            <span class="studio-acc-row__unit-pill">หน่วย: ${esc(item.unit || 'ชุด')}${maxQty > 1 ? ` · เลือกได้สูงสุด ${maxQty} ${esc(item.unit || 'ชุด')}` : ''}</span>
+            <span class="studio-acc-row__unit-pill">หน่วย: ${esc(item.unit || 'ชุด')} · เลือกได้สูงสุด ${maxQty} ${esc(item.unit || 'ชุด')}</span>
           </div>
           <h3 class="acc-preview-title">${esc(item.name)}</h3>
           ${item.nameEn ? `<p class="acc-preview-en">${esc(item.nameEn)}</p>` : ''}
@@ -633,32 +635,30 @@
       .map((item) => {
         const qty = parseCleanInt(state.selected[item.id] || 0);
         const selected = qty > 0;
-        const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
-        const hasStepper = maxQty > 1;
+        const maxQty = getEffectiveMaxQty(item);
         const isExpanded = Boolean(state.expandedSpecs[item.id]);
         const descText = String(item.description || item.nameEn || '').trim();
-        const isLongDesc = descText.length > 90;
+        const isLongDesc = descText.length > 75;
         const iconSvg = getIconSvg(item.icon);
         const mediaHtml = item.image
           ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="lazy">`
           : iconSvg;
 
+        const unitLabel = esc(item.unit || 'ชุด');
         const unitBadgeText = selected
-          ? `เลือกแล้ว ${qty} ${esc(item.unit || 'ชุด')}`
-          : hasStepper
-          ? `${esc(item.unit || 'ชุด')} · เลือกได้ถึง ${maxQty}`
-          : `1 ${esc(item.unit || 'ชุด')}`;
+          ? `เลือกแล้ว ${qty} ${unitLabel}`
+          : `หน่วย: ${unitLabel}`;
 
         return `
         <article
-          class="studio-acc-row ${selected ? 'is-selected' : ''}"
+          class="studio-acc-row ${selected ? 'is-selected' : ''} ${isExpanded ? 'is-spec-expanded' : ''}"
           id="acc-${esc(item.id)}"
           data-acc="${esc(item.id)}"
           role="checkbox"
           aria-checked="${selected}"
           tabindex="0"
         >
-          <!-- Left: Crisp 72x72 Photo Frame (Click zoom icon to view large photo & full spec) -->
+          <!-- Column 1 (Left): Locked 72x72 Photo Frame + Magnifier Button -->
           <div class="studio-acc-row__media-wrap">
             <span class="studio-acc-row__icon ${item.image ? 'has-image' : ''}">
               ${mediaHtml}
@@ -668,38 +668,41 @@
             </button>
           </div>
 
-          <!-- Center & Right: Clear Title, Tidy Meta Pills, Multi-line Spec & Selection Control -->
+          <!-- Column 2 (Center): Uniform Badges, Title, Fixed 2-Line Spec Slot, and Consistent Action Row -->
           <div class="studio-acc-row__mid">
-            <div class="studio-acc-row__top-bar">
-              <div class="studio-acc-row__badges">
-                <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
-                <span class="studio-acc-row__unit-pill ${selected ? 'is-active' : ''}">${unitBadgeText}</span>
-              </div>
-              <div class="studio-acc-row__controls">
-                ${
-                  hasStepper && selected
-                    ? `<div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
-                        <button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button>
-                        <output class="tnum">${qty}</output>
-                        <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
-                      </div>`
-                    : ''
-                }
-                <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
-                    <path d="M20 6 9 17l-5-5"/>
-                  </svg>
-                </span>
-              </div>
+            <div class="studio-acc-row__badges">
+              <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
+              <span class="studio-acc-row__unit-pill ${selected ? 'is-active' : ''}">${unitBadgeText}</span>
             </div>
 
-            <h3 class="studio-acc-row__name">${esc(item.name)}</h3>
+            <h3 class="studio-acc-row__name ${isExpanded ? 'is-expanded' : ''}" title="${esc(item.name)}">${esc(item.name)}</h3>
             <p class="studio-acc-row__desc ${isExpanded ? 'is-expanded' : ''}">${esc(descText)}</p>
+
+            <div class="studio-acc-row__foot">
+              ${
+                isLongDesc
+                  ? `<button type="button" class="studio-acc-row__more" data-toggle-spec="${esc(item.id)}">${isExpanded ? 'ย่อรายละเอียด ▴' : 'อ่านสเปกเต็ม ▾'}</button>`
+                  : `<button type="button" class="studio-acc-row__more" data-preview-acc="${esc(item.id)}">ดูภาพและสเปกเต็ม ↗</button>`
+              }
+            </div>
+          </div>
+
+          <!-- Column 3 (Right): Fixed-Position Vertically-Centered Stepper (- 1 +) & Check (✓) -->
+          <div class="studio-acc-row__controls">
             ${
-              isLongDesc
-                ? `<button type="button" class="studio-acc-row__more" data-toggle-spec="${esc(item.id)}">${isExpanded ? 'ย่อรายละเอียด ▴' : 'อ่านสเปกเต็ม ▾'}</button>`
+              selected
+                ? `<div class="studio-stepper" role="group" aria-label="ปรับจำนวน ${esc(item.name)}">
+                    <button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button>
+                    <output class="tnum">${qty}</output>
+                    <button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน" ${qty >= maxQty ? 'disabled' : ''}>+</button>
+                  </div>`
                 : ''
             }
+            <span class="acc-check studio-acc-row__check ${selected ? 'is-checked' : ''}" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M20 6 9 17l-5-5"/>
+              </svg>
+            </span>
           </div>
         </article>`;
       })
@@ -709,7 +712,7 @@
   function setItemQty(id, nextQty) {
     const item = state.items.find((x) => x.id === id);
     if (!item) return;
-    const maxQty = Math.max(1, parseCleanInt(item.maxQty || 1));
+    const maxQty = getEffectiveMaxQty(item);
     const clamped = Math.max(0, Math.min(maxQty, parseCleanInt(nextQty)));
     if (clamped === 0) delete state.selected[id];
     else state.selected[id] = clamped;

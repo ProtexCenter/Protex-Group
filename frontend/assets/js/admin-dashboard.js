@@ -4320,7 +4320,7 @@
     const isNew = !existing;
     const item = existing
       ? { ...existing }
-      : { id: `acc-${Date.now().toString(36)}`, name: '', nameEn: '', category: 'ควบคุม', icon: 'gear', image: '', price: 950000, unit: 'ชุด', maxQty: 1, description: '' };
+      : { id: `acc-${Date.now().toString(36)}`, name: '', nameEn: '', category: 'ควบคุม', icon: 'gear', image: '', price: 950000, unit: 'ชุด', maxQty: 4, description: '' };
 
     const html = `
       <div class="adm-form-grid">
