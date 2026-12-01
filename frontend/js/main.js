@@ -964,7 +964,7 @@
       highlight: 'CONTACT',
       offer: 'CONTACT',
       validUntil: '2027-12-31',
-      image: 'assets/images/promotions/promo-contact-inquiry.jpg',
+      image: 'assets/images/promotions/promo-contact-inquiry.jpg?v=2',
       displayMode: 'image_only',
       tone: 'silver',
       link: 'contact.html',

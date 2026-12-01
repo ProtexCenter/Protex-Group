@@ -64,16 +64,16 @@
       "id": "trade-in",
       "slot": "wide_bottom_right",
       "badge": "ติดต่อสอบถาม",
-      "title": "ติดต่อสอบถาม",
-      "subtitle": "ติดต่อสอบถามข้อมูลแพล้นท์และบริการ PROTEX GROUP",
+      "title": "ติดต่อสอบถาม อุปกรณ์เสริมแพล้นท์",
+      "subtitle": "ติดต่อสอบถามอุปกรณ์เสริมแพล้นท์และบริการ PROTEX GROUP",
       "highlight": "CONTACT",
       "offer": "CONTACT",
       "validUntil": "2027-12-31",
-      "image": "assets/images/promotions/promo-contact-inquiry.jpg",
+      "image": "assets/images/promotions/promo-contact-inquiry.jpg?v=2",
       "displayMode": "image_only",
       "tone": "silver",
       "link": "contact.html",
-      "adminTitle": "ติดต่อสอบถาม"
+      "adminTitle": "ติดต่อสอบถาม อุปกรณ์เสริมแพล้นท์"
     }
   ],
   "campaigns": [
