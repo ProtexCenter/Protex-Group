@@ -2290,223 +2290,44 @@
   }
 
   async function initServicePlantsPage() {
+    const installGrid = document.getElementById('installationsGrid');
+    if (!installGrid) return;
+
     const data = await loadLocationsData();
     const installations = data.installations || [];
-    const listEl = document.getElementById('servicePlantsList');
-    const filterEl = document.getElementById('plantRegionFilters');
-    const searchEl = document.getElementById('plantLocationSearch');
-    const countBadge = document.getElementById('plantCountBadge');
-    const installGrid = document.getElementById('installationsGrid');
 
-    // 1. Render Verified Client Installation Cards (Top Showcase Grid)
-    if (installGrid && installations.length) {
-      installGrid.innerHTML = installations.map((inst) => `
-        <article class="install-card" data-inst-id="${esc(inst.id)}">
-          <div class="install-card__media">
-            <span class="install-card__badge">
-              <span class="install-card__badge-dot" aria-hidden="true"></span>
-              <span>${esc(inst.model)}</span>
-            </span>
-            <div class="install-card__scrim" aria-hidden="true"></div>
-            <img src="${esc(inst.image)}" alt="${esc(inst.company)} ${esc(inst.model)}" class="install-card__img" loading="lazy" width="800" height="500">
+    if (!installations.length) {
+      installGrid.innerHTML = `<div class="empty-state glass" style="grid-column: 1 / -1;"><p>ยังไม่มีข้อมูลผลงานติดตั้งในขณะนี้</p></div>`;
+      return;
+    }
+
+    installGrid.innerHTML = installations.map((inst) => `
+      <article class="install-card" data-inst-id="${esc(inst.id)}">
+        <div class="install-card__media">
+          <span class="install-card__badge">
+            <span class="install-card__badge-dot" aria-hidden="true"></span>
+            <span>${esc(inst.model)}</span>
+          </span>
+          <div class="install-card__scrim" aria-hidden="true"></div>
+          <img src="${esc(inst.image)}" alt="${esc(inst.company)} ${esc(inst.model)}" class="install-card__img" loading="lazy" width="800" height="500">
+        </div>
+        <div class="install-card__body">
+          <h3 class="install-card__title" title="${esc(inst.company)}">${esc(inst.company)}</h3>
+          <div class="install-card__location">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+              <circle cx="12" cy="10" r="3"/>
+            </svg>
+            <span>${esc(inst.province)} · ติดตั้งแล้วเสร็จ</span>
           </div>
-          <div class="install-card__body">
-            <h3 class="install-card__title" title="${esc(inst.company)}">${esc(inst.company)}</h3>
-            <div class="install-card__location">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                <circle cx="12" cy="10" r="3"/>
-              </svg>
-              <span>${esc(inst.province)} · ติดตั้งแล้วเสร็จ</span>
-            </div>
-            <div class="install-card__actions">
-              <a href="${esc(inst.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="install-card__btn-maps">
-                <span>Google Maps ↗</span>
-              </a>
-              <button type="button" class="install-card__btn-map" data-focus-inst="${esc(inst.id)}" aria-label="ดูพิกัด ${esc(inst.company)} บนแผนที่">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" width="14" height="14" aria-hidden="true">
-                  <polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/>
-                  <line x1="8" y1="2" x2="8" y2="18"/>
-                  <line x1="16" y1="6" x2="16" y2="22"/>
-                </svg>
-                <span>ดูพิกัด</span>
-              </button>
-            </div>
+          <div class="install-card__actions">
+            <a href="${esc(inst.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="install-card__btn-maps">
+              <span>เปิดใน Google Maps ↗</span>
+            </a>
           </div>
-        </article>
-      `).join('');
-    }
-
-    if (!listEl || !installations.length) return;
-
-    let currentRegion = 'all';
-    let currentQuery = '';
-    let activeId = installations[0].id;
-
-    // Map items for Leaflet: driven directly by client installations
-    const mapItems = installations.map((inst) => ({
-      ...inst,
-      name: inst.company,
-      code: inst.model,
-      capacity: 'ผลงานติดตั้งจริง',
-      isInstallation: true,
-    }));
-
-    const mapCtrl = createInteractiveMap('servicePlantsMapCanvas', mapItems, {
-      center: [13.7367, 100.5231],
-      initialZoom: 6,
-      focusZoom: 12,
-      onSelect: (item) => {
-        activeId = item.id;
-        listEl.querySelectorAll('.sp-card').forEach((card) => {
-          const isMatch = card.dataset.spId === activeId;
-          card.classList.toggle('is-active', isMatch);
-          card.setAttribute('aria-selected', String(isMatch));
-          if (isMatch) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-      },
-    });
-
-    // Synchronize top showcase card button -> directory card + map marker
-    if (installGrid) {
-      installGrid.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-focus-inst]');
-        if (!btn) return;
-        const instId = btn.dataset.focusInst;
-        const mapSection = document.getElementById('plantMapSection') || document.getElementById('servicePlantsMapCanvas');
-        if (mapSection) {
-          mapSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }
-        activeId = instId;
-        listEl.querySelectorAll('.sp-card').forEach((card) => {
-          const isMatch = card.dataset.spId === activeId;
-          card.classList.toggle('is-active', isMatch);
-          card.setAttribute('aria-selected', String(isMatch));
-          if (isMatch) card.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-        });
-        setTimeout(() => {
-          mapCtrl?.focusItem(instId, true);
-        }, 400);
-      });
-    }
-
-    // Dynamic region filter chips for installations
-    if (filterEl) {
-      const regionNamesMap = {
-        central: 'ภาคกลาง',
-        north: 'ภาคเหนือ',
-        northeast: 'ภาคตะวันออกเฉียงเหนือ',
-        south: 'ภาคใต้',
-        east: 'ภาคตะวันออก',
-      };
-      const uniqueRegions = Array.from(new Set(installations.map((i) => i.region).filter(Boolean)));
-      const regionsList = [
-        { id: 'all', label: `ทั้งหมด (${installations.length} แห่ง)` },
-        ...uniqueRegions.map((rid) => {
-          const matched = installations.find((i) => i.region === rid);
-          return { id: rid, label: matched?.regionLabel || regionNamesMap[rid] || rid };
-        }),
-      ];
-
-      filterEl.innerHTML = regionsList
-        .map(
-          (r) => `
-          <button type="button" class="chip" data-region="${esc(r.id)}" aria-pressed="${r.id === currentRegion}">
-            ${esc(r.label)}
-          </button>`
-        )
-        .join('');
-
-      filterEl.addEventListener('click', (e) => {
-        const btn = e.target.closest('[data-region]');
-        if (!btn) return;
-        currentRegion = btn.dataset.region;
-        filterEl.querySelectorAll('[data-region]').forEach((b) => {
-          b.setAttribute('aria-pressed', String(b === btn));
-        });
-        renderDirectory();
-      });
-    }
-
-    const renderDirectory = () => {
-      const q = currentQuery.trim().toLowerCase();
-      const filtered = installations.filter((inst) => {
-        const regionMatch = currentRegion === 'all' || inst.region === currentRegion;
-        if (!regionMatch) return false;
-        if (!q) return true;
-        const hay = `${inst.company} ${inst.province} ${inst.model} ${inst.address} ${inst.regionLabel || ''}`.toLowerCase();
-        return hay.includes(q);
-      });
-
-      if (countBadge) countBadge.textContent = `${filtered.length} แห่ง`;
-
-      if (!filtered.length) {
-        listEl.innerHTML = `<div class="empty-state glass"><p>ไม่พบผลงานติดตั้งจริงที่ตรงกับคำค้นหา</p></div>`;
-        return;
-      }
-
-      if (!filtered.some((x) => x.id === activeId)) {
-        activeId = filtered[0].id;
-      }
-
-      listEl.innerHTML = filtered
-        .map((inst) => {
-          const isSel = inst.id === activeId;
-          return `
-          <article class="sp-card ${isSel ? 'is-active' : ''}" role="tab" tabindex="0" data-sp-id="${esc(inst.id)}" aria-selected="${isSel}">
-            <div class="sp-card__top">
-              <span class="chip chip--red">${esc(inst.model)} · ${esc(inst.province)}</span>
-              <span class="chip chip--soft">ติดตั้งแล้วเสร็จ · ส่งมอบเรียบร้อย</span>
-            </div>
-            <h3>${esc(inst.company)}</h3>
-            <div class="sp-card__specs">
-              <div><span>รุ่นแพล้นท์</span><strong>${esc(inst.model)}</strong></div>
-              <div><span>ที่ตั้ง</span><strong>${esc(inst.province)}</strong></div>
-              <div><span>ภูมิภาค</span><strong>${esc(inst.regionLabel || 'ทั่วประเทศ')}</strong></div>
-            </div>
-            <p class="sp-card__addr">${esc(inst.address)}</p>
-            <div class="sp-card__foot">
-              <span class="muted" style="display:inline-flex; align-items:center; gap:6px; font-size:0.82rem;">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" width="13" height="13" aria-hidden="true" style="color:var(--brand-red);">
-                  <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
-                  <circle cx="12" cy="10" r="3"/>
-                </svg>
-                พิกัดจริงบนแผนที่
-              </span>
-              <div class="sp-card__actions">
-                <a href="${esc(inst.googleMapsUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn--sm btn--red" data-stop-prop>เปิดใน Google Maps ↗</a>
-              </div>
-            </div>
-          </article>`;
-        })
-        .join('');
-    };
-
-    renderDirectory();
-
-    listEl.addEventListener('click', (e) => {
-      if (e.target.closest('[data-stop-prop]')) return;
-      const card = e.target.closest('.sp-card');
-      if (!card) return;
-      activeId = card.dataset.spId;
-      listEl.querySelectorAll('.sp-card').forEach((c) => {
-        const isMatch = c.dataset.spId === activeId;
-        c.classList.toggle('is-active', isMatch);
-        c.setAttribute('aria-selected', String(isMatch));
-      });
-      mapCtrl?.focusItem(activeId, true);
-    });
-
-    if (searchEl) {
-      searchEl.addEventListener('input', () => {
-        currentQuery = searchEl.value || '';
-        renderDirectory();
-      });
-    }
-
-    document.getElementById('fitAllPlantsBtn')?.addEventListener('click', () => {
-      mapCtrl?.fitAll();
-    });
+        </div>
+      </article>
+    `).join('');
   }
 
   /* ------------------------------ Boot ------------------------------ */
