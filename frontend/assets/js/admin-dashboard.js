@@ -3112,7 +3112,7 @@
       highlight: 'PARTS',
       offer: 'PARTS',
       validUntil: '2027-12-31',
-      image: 'assets/images/promotions/promo-cover-contact-parts.jpg',
+      image: 'assets/images/promotions/promo-cover-contact-parts.jpg?v=2',
       displayMode: 'image_only',
       tone: 'silver',
       link: 'contact.html',

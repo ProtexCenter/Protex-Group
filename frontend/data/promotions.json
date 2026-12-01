@@ -34,16 +34,16 @@
       "id": "pm-package",
       "slot": "compact_mid_right",
       "badge": "ติดต่อสอบถาม",
-      "title": "ติดต่อสอบถาม",
-      "subtitle": "ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX GROUP",
+      "title": "ติดต่อสอบถาม อะไหล่เพิ่มเติม",
+      "subtitle": "ติดต่อสอบถามอะไหล่แท้เพิ่มเติมและบริการแพล้นท์ PROTEX GROUP",
       "highlight": "PARTS",
       "offer": "PARTS",
       "validUntil": "2027-12-31",
-      "image": "assets/images/promotions/promo-cover-contact-parts.jpg",
+      "image": "assets/images/promotions/promo-cover-contact-parts.jpg?v=2",
       "displayMode": "image_only",
       "tone": "silver",
       "link": "contact.html",
-      "adminTitle": "ติดต่อสอบถาม (ภาพปกอะไหล่และแพล้นท์)"
+      "adminTitle": "ติดต่อสอบถาม อะไหล่เพิ่มเติม (ภาพปกอะไหล่และแพล้นท์)"
     },
     {
       "id": "baghouse",
