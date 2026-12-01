@@ -3846,11 +3846,18 @@ select.adm-ord-status-select:focus {
 /* ------------------------------ Live Mock Card Representation ------------------------------ */
 .adm-bento-preview-stage {
   width: 100%;
+  aspect-ratio: var(--adm-promo-ratio, 16 / 10);
   border-radius: 16px;
   overflow: hidden;
   position: relative;
   background: #F8FAFC;
   border: 1px solid rgba(15, 23, 42, 0.1);
+}
+
+@media (max-width: 899px) {
+  .adm-bento-preview-stage {
+    aspect-ratio: var(--adm-promo-natural-ratio, var(--adm-promo-ratio, 16 / 10)) !important;
+  }
 }
 
 .adm-bento-mock {
@@ -3907,9 +3914,10 @@ select.adm-ord-status-select:focus {
   max-width: 100% !important;
   max-height: 100% !important;
   object-fit: cover !important;
-  object-position: center !important;
+  object-position: center center !important;
   z-index: 0;
   transform: none !important;
+  scale: none !important;
   transition: none !important;
   display: block;
 }
@@ -4184,8 +4192,11 @@ select.adm-ord-status-select:focus {
   height: 100% !important;
   max-width: 100% !important;
   max-height: 100% !important;
-  object-fit: cover !important;
-  object-position: center !important;
+  object-fit: contain !important;
+  object-position: center center !important;
+  background: #0F172A;
+  transform: none !important;
+  scale: none !important;
   display: block !important;
   border-radius: 12px;
 }

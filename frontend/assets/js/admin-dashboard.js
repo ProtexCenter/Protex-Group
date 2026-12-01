@@ -3175,6 +3175,24 @@
     return clean;
   }
 
+  function syncAdminPromoStageRatios(rootEl) {
+    if (!rootEl) return;
+    rootEl.querySelectorAll('.adm-bento-preview-stage').forEach((stageEl) => {
+      const imgEl = stageEl.querySelector('.adm-bento-mock__img');
+      if (!imgEl) return;
+      const applyNatural = () => {
+        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          stageEl.style.setProperty('--adm-promo-natural-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
+        }
+      };
+      if (imgEl.complete && imgEl.naturalWidth > 0) {
+        applyNatural();
+      } else {
+        imgEl.addEventListener('load', applyNatural, { once: true });
+      }
+    });
+  }
+
   function buildPromoCardVisualPreviewHTML(item, slotMeta) {
     const tone = item.tone || 'crimson';
     const imgSrc = resolveAdminPreviewImgUrl(item.image);
@@ -3182,7 +3200,7 @@
     const isFeatured = slotMeta.key === 'featured_top_left';
 
     return `
-      <div class="adm-bento-preview-stage ${esc(slotMeta.ratioClass)}" style="aspect-ratio: ${slotMeta.aspectRatio};">
+      <div class="adm-bento-preview-stage ${esc(slotMeta.ratioClass)}" style="--adm-promo-ratio: ${slotMeta.aspectRatio};">
         <div class="adm-bento-mock adm-bento-mock--${esc(tone)} ${hasImage ? 'has-bg-image' : ''} is-image-only ${isFeatured ? 'is-featured' : ''}">
           ${
             hasImage
@@ -3364,6 +3382,7 @@
         if (idx !== -1) openBannerEditor(bannersList[idx], idx);
       })
     );
+    syncAdminPromoStageRatios(container);
     container.querySelectorAll('[data-bn-del]').forEach((b) =>
       b.addEventListener('click', () => {
         const slotKey = b.getAttribute('data-bn-del');
@@ -3696,7 +3715,10 @@
           const meta = getPromoSlotMeta(draft, slotIdx);
 
           if (liveRatioEl) liveRatioEl.textContent = `อัตราส่วน ${meta.aspectRatio.replace(/\\s+/g, '')} (${meta.recWidth}×${meta.recHeight} px)`;
-          if (liveMount) liveMount.innerHTML = buildPromoCardVisualPreviewHTML(draft, meta);
+          if (liveMount) {
+            liveMount.innerHTML = buildPromoCardVisualPreviewHTML(draft, meta);
+            syncAdminPromoStageRatios(liveMount);
+          }
 
           if (dropPreview) {
             dropPreview.innerHTML = draft.image

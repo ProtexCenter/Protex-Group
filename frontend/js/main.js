@@ -996,6 +996,12 @@
       return 2;
     };
 
+    const defaultRatioForSlot = (slot) => {
+      if (slot === 'featured_top_left') return '3 / 2';
+      if (slot === 'wide_bottom_left' || slot === 'wide_bottom_right') return '12 / 5';
+      return '16 / 10';
+    };
+
     container.innerHTML = banners
       .map((b, idx) => {
         const span = spanFor(b);
@@ -1004,13 +1010,14 @@
         const hasImg = Boolean(b.image && String(b.image).trim());
         const plantArt = idx % 2 === 0 ? 'assets/images/renders/plant-fully-hot.svg' : 'assets/images/renders/plant-hot-re.svg';
         const imgSrc = hasImg ? (b.image.startsWith('data:') ? b.image : `${esc(b.image)}${b.image.includes('?') ? '&' : '?'}v=${b._updatedAt || Date.now()}`) : '';
+        const slotRatio = defaultRatioForSlot(b.slot);
 
         return `
         <article class="promo-card ${hero ? 'promo-card--hero' : ''} ${span === 6 ? 'is-full' : ''} glass" style="--span:${span}" data-promo-slot="${esc(b.slot || '')}">
-          <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'โปรโมชั่น PROTEX')}">
+          <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" style="--promo-mobile-ratio:${slotRatio}" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'โปรโมชั่น PROTEX')}">
             ${
               hasImg
-                ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'โปรโมชั่น PROTEX')}" loading="lazy">`
+                ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'โปรโมชั่น PROTEX')}" loading="lazy" decoding="async">`
                 : `<img class="promo-art__plant" src="${plantArt}" alt="" loading="lazy">`
             }
             <div class="promo-art__foot">
@@ -1022,6 +1029,23 @@
         </article>`;
       })
       .join('');
+
+    // Sync exact natural image aspect-ratio on mobile/tablet so custom uploaded banners never get side-cropped
+    container.querySelectorAll('.promo-art.has-bg-image > img.promo-art__img').forEach((imgEl) => {
+      const syncNaturalRatio = () => {
+        if (imgEl.naturalWidth > 0 && imgEl.naturalHeight > 0) {
+          const artEl = imgEl.closest('.promo-art');
+          if (artEl) {
+            artEl.style.setProperty('--promo-mobile-ratio', `${imgEl.naturalWidth} / ${imgEl.naturalHeight}`);
+          }
+        }
+      };
+      if (imgEl.complete) {
+        syncNaturalRatio();
+      } else {
+        imgEl.addEventListener('load', syncNaturalRatio, { once: true });
+      }
+    });
   }
 
   /* ---------------------- Home Page Data Loader (Single Source of Truth) ---------------------- */
