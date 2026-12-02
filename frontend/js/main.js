@@ -2215,14 +2215,14 @@
     const renderEmptyState = () => {
       container.innerHTML = `
         <div class="careers-empty glass">
-          <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex000</h3>
+          <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex00</h3>
           <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
           <div class="careers-empty__actions">
-            <a href="https://line.me/R/ti/p/@protex000" target="_blank" rel="noopener noreferrer" class="btn btn--red">
-              <span>เพิ่มเพื่อน LINE @protex000</span>
+            <a href="https://line.me/R/ti/p/@protex00" target="_blank" rel="noopener noreferrer" class="btn btn--red">
+              <span>เพิ่มเพื่อน LINE @protex00</span>
               <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
-            <button type="button" class="btn btn--glass" data-copy="@protex000">คัดลอกไอดี @protex000</button>
+            <button type="button" class="btn btn--glass" data-copy="@protex00">คัดลอกไอดี @protex00</button>
           </div>
         </div>`;
     };
