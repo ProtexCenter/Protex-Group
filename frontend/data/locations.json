@@ -14,9 +14,9 @@
     "email": "protexgroupa@gmail.com",
     "serviceEmail": "protexgroupa@gmail.com",
     "lineId": "@protex000",
-    "hours": "จันทร์ – เสาร์ 08:00 – 17:30 น. (สายด่วนวิศวกร 24/7)",
+    "hours": "จันทร์ – เสาร์ 08:00 – 17:30 น. (สายด่วนวิศวกร 19/7)",
     "status": "open",
-    "statusLabel": "เปิดทำการ · ทีมวิศวกรพร้อมดูแล 24/7",
+    "statusLabel": "เปิดทำการ · ทีมวิศวกรพร้อมดูแล 19/7",
     "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052"
   },
   "regions": [
@@ -58,7 +58,7 @@
       "address": "56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270",
       "phone": "085-392-4448",
       "emergencyPhone": "085-392-4448",
-      "hours": "เปิดบริการ 24 ชั่วโมง (24/7 Dispatch Center)",
+      "hours": "เปิดบริการ 24 ชั่วโมง (19/7 Dispatch Center)",
       "responseTime": "ภายใน 2 ชั่วโมง",
       "engineersOnDuty": 12,
       "coverage": "กรุงเทพฯ, สมุทรปราการ, นนทบุรี, ปทุมธานี, สมุทรสาคร, นครปฐม",
@@ -68,7 +68,7 @@
         "Remote PLC & SCADA Diagnostics"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052"
     },
     {
@@ -93,7 +93,7 @@
         "PM Quarterly Audit"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.1289,100.9845"
     },
     {
@@ -118,7 +118,7 @@
         "Baghouse Filter Service"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=14.6852,100.8712"
     },
     {
@@ -143,7 +143,7 @@
         "คลังอะไหล่ภาคอีสาน"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=14.9185,101.8621"
     },
     {
@@ -168,7 +168,7 @@
         "อะไหล่ด่วนภาคเหนือ"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=18.7162,99.0365"
     },
     {
@@ -193,7 +193,7 @@
         "คลังอะไหล่ภาคใต้"
       ],
       "status": "active",
-      "statusLabel": "พร้อมออกเดินทาง 24/7",
+      "statusLabel": "พร้อมออกเดินทาง 19/7",
       "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=9.1086,99.2268"
     }
   ],

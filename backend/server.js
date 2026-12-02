@@ -920,8 +920,8 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
 /* ---------------------------- Search ---------------------------- */
 const STATIC_PAGES = [
   { type: 'หน้า', title: 'หน้าหลัก', subtitle: 'ภาพรวม Protex Group', url: 'index.html', keywords: 'home หน้าหลัก protex' },
-  { type: 'หน้า', title: 'ติดต่อสอบถาม', subtitle: 'สำนักงานใหญ่ สายด่วนวิศวกร 24/7 และแผนที่นำทาง', url: 'contact.html', keywords: 'contact ติดต่อ สอบถาม เบอร์โทร แผนที่ line อีเมล สำนักงานใหญ่' },
-  { type: 'หน้า', title: 'บริการหลังการขาย', subtitle: 'ทีมวิศวกร 24/7, PM, ซ่อมฉุกเฉิน และศูนย์บริการทั่วประเทศ', url: 'after-sales.html', keywords: 'after sales service บริการหลังการขาย ซ่อม วิศวกร pm maintenance ศูนย์บริการ 24/7' },
+  { type: 'หน้า', title: 'ติดต่อสอบถาม', subtitle: 'สำนักงานใหญ่ สายด่วนวิศวกร 19/7 และแผนที่นำทาง', url: 'contact.html', keywords: 'contact ติดต่อ สอบถาม เบอร์โทร แผนที่ line อีเมล สำนักงานใหญ่' },
+  { type: 'หน้า', title: 'บริการหลังการขาย', subtitle: 'ทีมวิศวกร 19/7, PM, ซ่อมฉุกเฉิน และศูนย์บริการทั่วประเทศ', url: 'after-sales.html', keywords: 'after sales service บริการหลังการขาย ซ่อม วิศวกร pm maintenance ศูนย์บริการ 19/7' },
   { type: 'หน้า', title: 'ผลงานติดตั้ง', subtitle: 'ผลงานติดตั้งแพล้นท์ยางมะตอยจริงทั่วประเทศ', url: 'service-plants.html', keywords: 'service plants ผลงานติดตั้ง แผนที่ หมุด พิกัด ชุมพร อุทัยธานี กำแพงเพชร สุรินทร์' },
   { type: 'หน้า', title: 'ออกแบบแพล้นท์', subtitle: 'เลือกสีโครงหลักและอุปกรณ์เสริม', url: 'design-plant.html', keywords: 'design configurator ออกแบบ สี ราคา quote ใบเสนอราคา' },
   { type: 'หน้า', title: 'อะไหล่', subtitle: 'อะไหล่แท้และรีวิวลูกค้า', url: 'spare-parts.html', keywords: 'parts spare อะไหล่ รีวิว review' },

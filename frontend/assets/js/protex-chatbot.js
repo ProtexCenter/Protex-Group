@@ -128,7 +128,7 @@
       lineUrl: 'https://line.me/ti/p/~protex000',
       email: 'protexgroupa@gmail.com',
       address: '56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270',
-      hours: 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 24/7)',
+      hours: 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)',
       contactPageUrl: 'contact.html',
     },
     customIntents: [
@@ -937,7 +937,7 @@
         <div class="ptx-chat-spec-card">
           <div class="ptx-chat-spec-card__head">
             <span class="ptx-chat-spec-card__model">ฝ่ายขาย &amp; Service หลังการขาย</span>
-            <span class="ptx-chat-spec-card__badge">24/7 Support</span>
+            <span class="ptx-chat-spec-card__badge">19/7 Support</span>
           </div>
           <div class="ptx-chat-spec-card__meta">โทรศัพท์: <a href="tel:${esc(c.phoneClean)}"><strong>${esc(c.phone)}</strong></a></div>
           <div class="ptx-chat-spec-card__meta">LINE Official: <a href="${esc(c.lineUrl)}" target="_blank" rel="noopener noreferrer"><strong>${esc(c.lineId)}</strong></a></div>

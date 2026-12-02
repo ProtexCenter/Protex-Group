@@ -2024,7 +2024,7 @@
         rating: 5,
         date: new Date().toISOString().slice(0, 10),
         text: '',
-        tags: ['อะไหล่แท้', 'บริการ 24/7'],
+        tags: ['อะไหล่แท้', 'บริการ 19/7'],
       };
 
     const html = `
@@ -5705,7 +5705,7 @@
             </div>
             <div class="adm-field adm-field--emerald">
               <label for="fSetHours">เวลาทำการ</label>
-              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 24/7)')}">
+              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)')}">
             </div>
             ${buildSectionHeader('sapphire', 'ช่องทางติดต่อหลัก 4 ช่องทาง (Direct Contact Channels)', 'ซิงก์กับการ์ดติดต่อทั้ง 4 ใบและปุ่มคัดลอกอัตโนมัติ', '4 CHANNELS')}
             <div class="adm-field adm-field--sapphire">
