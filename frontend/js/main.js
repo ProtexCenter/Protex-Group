@@ -1230,10 +1230,6 @@
       const fhRail = document.getElementById('fhModelRail');
       const fhProcess = document.getElementById('fhProcess');
       const fhProcessPulseLine = document.getElementById('fhProcessPulseLine');
-      const fhSummaryEl = document.getElementById('fullyHotSummary');
-      if (fhSummaryEl && plants.categories?.['fully-hot']?.summary) {
-        fhSummaryEl.textContent = plants.categories['fully-hot'].summary;
-      }
 
       // Dynamically render Fully Hot slides & dots from fhModels so Admin CMS changes appear immediately
       if (fhSliderTrack && fhModels.length) {

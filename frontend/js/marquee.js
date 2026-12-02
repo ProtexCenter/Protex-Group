@@ -1,12 +1,3 @@
-/* =========================================================================
-   PROTEX GROUP — SPARE PARTS E-COMMERCE & CUSTOMER REVIEWS (`marquee.js`)
-   - Strict Orderable-Only Spare Parts Storefront (`spare-parts.json`)
-   - Single-Row Sleek Category Filter + Live Search (Name / SKU)
-   - Persistent Cart (`localStorage: protex_cart_v1`) + 60fps Slide-Over Glass Drawer
-   - 2-Step Checkout Flow -> `POST /api/orders` (`backend/data/orders.json`)
-   - Customer Reviews Section (`reviews.json`)
-   ========================================================================= */
-
 (function () {
   'use strict';
 
@@ -81,7 +72,7 @@
       } else {
         localStorage.removeItem(PENDING_ORDERS_QUEUE_KEY);
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   flushPendingOfflineOrders();
@@ -137,7 +128,7 @@
         const data = await res.json();
         if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (!rawCatalog.length) {
       try {
@@ -146,7 +137,7 @@
           const data = await localRes.json();
           if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
         }
-      } catch (e2) {}
+      } catch (e2) { }
       if (!rawCatalog.length) {
         try {
           const staticRes = await fetch(`data/spare-parts.json?_t=${Date.now()}`, { cache: 'no-store' });
@@ -154,13 +145,13 @@
             const data = await staticRes.json();
             if (Array.isArray(data.catalog)) rawCatalog = data.catalog;
           }
-        } catch (e3) {}
+        } catch (e3) { }
       }
     }
 
     // Sync to localStorage if fetched
     if (rawCatalog.length) {
-      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'spare-parts', JSON.stringify({ catalog: rawCatalog })); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'spare-parts', JSON.stringify({ catalog: rawCatalog })); } catch (e) { }
     } else {
       // 2. Offline fallback: check client localStorage only if network/server is completely offline
       try {
@@ -169,7 +160,7 @@
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed.catalog)) rawCatalog = parsed.catalog;
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     const catalog = rawCatalog.filter(isOrderablePart);
@@ -196,13 +187,13 @@
         });
       }
       localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
-    } catch (e) {}
+    } catch (e) { }
 
     const persistCart = () => {
       try {
         localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
         sessionStorage.setItem('ptx_sp_cart', JSON.stringify(cart));
-      } catch (e) {}
+      } catch (e) { }
     };
 
     const getCartMetrics = () => {
@@ -308,11 +299,10 @@
           return `
           <article class="sp-cart-item" data-cart-row="${esc(l.id)}">
             <div class="sp-cart-item__thumb">
-              ${
-                l.image
-                  ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">`
-                  : `<span class="sp-cart-item__icon" aria-hidden="true">${thumbSvg}</span>`
-              }
+              ${l.image
+              ? `<img src="${esc(l.image)}" alt="${esc(l.name)}" loading="lazy">`
+              : `<span class="sp-cart-item__icon" aria-hidden="true">${thumbSvg}</span>`
+            }
             </div>
             <div class="sp-cart-item__main">
               <div class="sp-cart-item__meta">
@@ -416,25 +406,23 @@
               <span class="sp-logo-badge" aria-hidden="true">
                 <img src="assets/logo/protex-logo.png" alt="" class="sp-logo-badge__img" width="76" height="27" loading="lazy" decoding="async">
               </span>
-              ${
-                item.discount
-                  ? `<span class="sp-badge sp-badge--discount">${esc(item.discount)}</span>`
-                  : ''
-              }
+              ${item.discount
+              ? `<span class="sp-badge sp-badge--discount">${esc(item.discount)}</span>`
+              : ''
+            }
               <span class="sp-badge sp-badge--ready">
                 <span class="sp-badge__dot"></span>พร้อมสั่งซื้อ
               </span>
               <span class="sp-media-zoom-hint" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3M11 8v6M8 11h6"/></svg>
               </span>
-              ${
-                item.image
-                  ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="part-card-media__photo" loading="lazy" decoding="async">`
-                  : `<div class="part-card-media__fallback" aria-hidden="true">
+              ${item.image
+              ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="part-card-media__photo" loading="lazy" decoding="async">`
+              : `<div class="part-card-media__fallback" aria-hidden="true">
                       <div class="part-card-media__orb">${safeSvg}</div>
                       <span class="part-card-media__watermark">PROTEX OEM · ${esc(item.sku || item.category)}</span>
                     </div>`
-              }
+            }
             </div>
 
             <div class="sp-order-card__body">
@@ -456,11 +444,10 @@
             <div class="sp-order-card__foot">
               <div class="sp-order-card__price-row">
                 <div class="sp-order-card__price-main">
-                  ${
-                    hasPrice
-                      ? `<strong class="sp-order-card__price">${fmt(item.price)}</strong>${hasOrig ? `<del class="sp-order-card__orig">${fmt(item.originalPrice)}</del>` : ''}`
-                      : `<span class="sp-quote-pill"><span class="sp-quote-pill__dot" aria-hidden="true"></span>ประเมินราคาตามสเปก</span>`
-                  }
+                  ${hasPrice
+              ? `<strong class="sp-order-card__price">${fmt(item.price)}</strong>${hasOrig ? `<del class="sp-order-card__orig">${fmt(item.originalPrice)}</del>` : ''}`
+              : `<span class="sp-quote-pill"><span class="sp-quote-pill__dot" aria-hidden="true"></span>ประเมินราคาตามสเปก</span>`
+            }
                 </div>
                 <span class="sp-order-card__unit">หน่วย: ${esc(item.unit || 'ชุด')}</span>
               </div>
@@ -552,11 +539,10 @@
             <span class="sp-logo-badge" aria-hidden="true">
               <img src="assets/logo/protex-logo.png" alt="" class="sp-logo-badge__img" width="76" height="27" decoding="async">
             </span>
-            ${
-              item.image
-                ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
-                : ''
-            }
+            ${item.image
+            ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="acc-preview-img">`
+            : ''
+          }
           </div>
           <div class="acc-preview-info">
             <div class="acc-preview-badges">
@@ -759,7 +745,7 @@
           const queue = qRaw ? JSON.parse(qRaw) : [];
           queue.push({ customer, items: lines });
           localStorage.setItem(PENDING_ORDERS_QUEUE_KEY, JSON.stringify(queue));
-        } catch (e) {}
+        } catch (e) { }
 
         const ymd = new Date().toISOString().slice(0, 10).replace(/-/g, '');
         const fallbackRef = `ORD-${ymd}-${String(Math.floor(100 + Math.random() * 900))}`;
@@ -794,7 +780,7 @@
       // Trigger lightweight cross-tab sync ping for Admin Dashboard
       try {
         localStorage.setItem('ptx_cms_ping', String(Date.now()));
-      } catch (err) {}
+      } catch (err) { }
 
       // Clear Cart
       Object.keys(cart).forEach((k) => delete cart[k]);
@@ -859,7 +845,7 @@
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed) && parsed.length) reviews = parsed;
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (!reviews.length) {
       try {
@@ -869,7 +855,7 @@
         try {
           const localRes = await fetch(`../backend/data/reviews.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (localRes.ok) reviews = await localRes.json();
-        } catch (e2) {}
+        } catch (e2) { }
       }
     }
 

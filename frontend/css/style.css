@@ -1484,13 +1484,36 @@ main>.section--tight:last-of-type {
   grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
   gap: clamp(16px, 3vw, 40px);
   align-items: end;
-  margin-bottom: clamp(20px, 2.5vw, 32px);
+  margin-bottom: clamp(18px, 2.2vw, 28px);
+}
+
+.section-head--single {
+  grid-template-columns: 1fr;
+  max-width: 860px;
+  gap: 16px;
+  margin-bottom: clamp(16px, 2vw, 24px);
 }
 
 .section-head__aside {
   display: grid;
   gap: 14px;
   justify-items: start;
+}
+
+.section-head__aside--cta {
+  justify-items: end;
+  align-self: end;
+}
+
+@media (max-width: 960px) {
+  .section-head {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+
+  .section-head__aside--cta {
+    justify-items: start;
+  }
 }
 
 .section-head--center {
