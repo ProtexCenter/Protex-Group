@@ -17,10 +17,10 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="css/glass-system.css?v=20261202ss">
-  <link rel="stylesheet" href="css/animations.css?v=20261202ss">
-  <link rel="stylesheet" href="css/style.css?v=20261202ss">
-  <link rel="stylesheet" href="assets/css/protex-chatbot.css?v=20261202ss">
+  <link rel="stylesheet" href="css/glass-system.css?v=20261202cr">
+  <link rel="stylesheet" href="css/animations.css?v=20261202cr">
+  <link rel="stylesheet" href="css/style.css?v=20261202cr">
+  <link rel="stylesheet" href="assets/css/protex-chatbot.css?v=20261202cr">
   <script>
     (function () {
       var d = document.documentElement;
@@ -424,6 +424,41 @@
         </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         SECTION 3: CAREERS / RECRUITMENT (Synced Real-Time from Admin CMS)
+         ================================================================ -->
+    <section class="section container" id="careers" aria-labelledby="careersHeading">
+      <header class="section-head reveal">
+        <div class="section-title">
+          <span class="chip chip--red" style="width:fit-content;">CAREERS · PROTEX GROUP</span>
+          <h2 class="h1" id="careersHeading">ร่วมงานกับเรา / รับสมัครพนักงาน</h2>
+          <p class="display-th display-th--accent">เปิดรับบุคลากรสายวิศวกรรม ช่างเทคนิค และฝ่ายปฏิบัติการร่วมเติบโตไปกับ PROTEX GROUP</p>
+        </div>
+      </header>
+
+      <div class="careers-shell reveal" id="careersContainer" aria-live="polite">
+        <!-- Default Empty State (Dynamically replaced when Active Jobs exist in /api/jobs) -->
+        <div class="careers-empty glass">
+          <div class="careers-empty__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+              <path d="M2 12h20" />
+            </svg>
+          </div>
+          <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex000</h3>
+          <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
+          <div class="careers-empty__actions">
+            <a href="https://line.me/R/ti/p/@protex000" target="_blank" rel="noopener noreferrer" class="btn btn--red">
+              <span>เพิ่มเพื่อน LINE @protex000</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+            <button type="button" class="btn btn--glass" data-copy="@protex000">คัดลอกไอดี @protex000</button>
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer class="site-footer">
@@ -504,10 +539,10 @@
 
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="js/main.js?v=20261202ss" defer></script>
-  <script src="assets/js/site-audio.js?v=20261202ss" defer></script>
-  <script src="assets/js/promo-popup.js?v=20261202ss" defer></script>
-  <script src="assets/js/protex-chatbot.js?v=20261202ss" defer></script>
+  <script src="js/main.js?v=20261202cr" defer></script>
+  <script src="assets/js/site-audio.js?v=20261202cr" defer></script>
+  <script src="assets/js/promo-popup.js?v=20261202cr" defer></script>
+  <script src="assets/js/protex-chatbot.js?v=20261202cr" defer></script>
 </body>
 
 </html>

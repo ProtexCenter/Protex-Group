@@ -14,7 +14,7 @@
   <link
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700;800&family=Sarabun:wght@400;500;600;700;800&display=swap"
     rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/admin-glass.css?v=20261202ss">
+  <link rel="stylesheet" href="assets/css/admin-glass.css?v=20261202cr">
 </head>
 
 <body>
@@ -161,9 +161,15 @@
           <span class="adm-nav__count" id="navCountQuotes">0</span>
         </button>
 
+        <button type="button" class="adm-nav__btn" data-adm-tab="careers">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M12 12v.01"/><path d="M2 12h20"/></svg>
+          <span>10. รับสมัครพนักงาน</span>
+          <span class="adm-nav__count" id="navCountCareers">0</span>
+        </button>
+
         <button type="button" class="adm-nav__btn" data-adm-tab="settings">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>10. ข้อมูลเว็บ &amp; AI Chatbot</span>
+          <span>11. ข้อมูลเว็บ &amp; AI Chatbot</span>
         </button>
       </nav>
 
@@ -244,6 +250,7 @@
           <button type="button" class="adm-notif-filter is-active" data-notif-filter="all">ทั้งหมด (<span id="admNotifFilterAllCount">0</span>)</button>
           <button type="button" class="adm-notif-filter" data-notif-filter="quotations">ใบเสนอราคา (<span id="admNotifFilterQuoteCount">0</span>)</button>
           <button type="button" class="adm-notif-filter" data-notif-filter="orders">คำสั่งซื้อ (<span id="admNotifFilterOrderCount">0</span>)</button>
+          <button type="button" class="adm-notif-filter" data-notif-filter="careers">สมัครงาน (<span id="admNotifFilterCareerCount">0</span>)</button>
         </div>
 
         <!-- Notification List Items -->
@@ -302,8 +309,8 @@
     </div>
   </div>
 
-  <script src="assets/js/quotation-template.js?v=20261202ss" defer></script>
-  <script src="assets/js/admin-dashboard.js?v=20261202ss" defer></script>
+  <script src="assets/js/quotation-template.js?v=20261202cr" defer></script>
+  <script src="assets/js/admin-dashboard.js?v=20261202cr" defer></script>
 </body>
 
 </html>

@@ -2142,6 +2142,375 @@
         }
       });
     }
+
+    initCareersSection();
+  }
+
+  async function initCareersSection() {
+    const container = document.getElementById('careersContainer');
+    if (!container) return;
+
+    let activeJobs = [];
+    let selectedJobId = '';
+    let portfolioDataUrl = '';
+    let portfolioFilename = '';
+
+    const loadActiveJobs = async () => {
+      try {
+        const res = await fetch(`/api/jobs?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data?.items) ? data.items : [];
+          return list.filter((j) => (j.status || 'active') === 'active');
+        }
+      } catch (e) {}
+      try {
+        const res = await fetch(`data/jobs.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const data = await res.json();
+          const list = Array.isArray(data?.items) ? data.items : [];
+          return list.filter((j) => (j.status || 'active') === 'active');
+        }
+      } catch (e) {}
+      return [];
+    };
+
+    const compressImageToDataUrl = (file) =>
+      new Promise((resolve, reject) => {
+        if (!file || !file.type.startsWith('image/')) {
+          reject(new Error('กรุณาเลือกไฟล์รูปภาพเท่านั้น (.png, .jpg, .webp)'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('ไม่สามารถอ่านไฟล์รูปภาพได้'));
+        reader.onload = () => {
+          const rawUrl = String(reader.result || '');
+          // If small enough (< 1.5MB), keep original crisp quality
+          if (file.size <= 1.5 * 1024 * 1024) {
+            resolve(rawUrl);
+            return;
+          }
+          const img = new Image();
+          img.onload = () => {
+            const maxDim = 1600;
+            let w = img.naturalWidth || img.width;
+            let h = img.naturalHeight || img.height;
+            if (w > maxDim || h > maxDim) {
+              const scale = Math.min(maxDim / w, maxDim / h);
+              w = Math.round(w * scale);
+              h = Math.round(h * scale);
+            }
+            const canvas = document.createElement('canvas');
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            if (!ctx) {
+              resolve(rawUrl);
+              return;
+            }
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.86));
+          };
+          img.onerror = () => resolve(rawUrl);
+          img.src = rawUrl;
+        };
+        reader.readAsDataURL(file);
+      });
+
+    const renderEmptyState = () => {
+      container.innerHTML = `
+        <div class="careers-empty glass">
+          <div class="careers-empty__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="2" y="7" width="20" height="14" rx="2" />
+              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+              <path d="M2 12h20" />
+            </svg>
+          </div>
+          <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex000</h3>
+          <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
+          <div class="careers-empty__actions">
+            <a href="https://line.me/R/ti/p/@protex000" target="_blank" rel="noopener noreferrer" class="btn btn--red">
+              <span>เพิ่มเพื่อน LINE @protex000</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+            </a>
+            <button type="button" class="btn btn--glass" data-copy="@protex000">คัดลอกไอดี @protex000</button>
+          </div>
+        </div>`;
+    };
+
+    const renderActiveCareers = () => {
+      if (!activeJobs.length) {
+        renderEmptyState();
+        return;
+      }
+      if (!selectedJobId || !activeJobs.some((j) => j.id === selectedJobId)) {
+        selectedJobId = activeJobs[0].id;
+      }
+      const currentJob = activeJobs.find((j) => j.id === selectedJobId) || activeJobs[0];
+
+      container.innerHTML = `
+        ${
+          activeJobs.length > 1
+            ? `<div class="careers-tabs" role="tablist" aria-label="เลือกตำแหน่งงานที่เปิดรับสมัคร">
+                 ${activeJobs
+                   .map(
+                     (j) => `
+                   <button type="button" class="careers-tab ${j.id === currentJob.id ? 'is-active' : ''}" role="tab" aria-selected="${j.id === currentJob.id}" data-select-job="${esc(j.id)}">
+                     <span>${esc(j.title)}</span>
+                   </button>`
+                   )
+                   .join('')}
+               </div>`
+            : ''
+        }
+
+        <div class="careers-layout">
+          <!-- Left Column: Job Poster & Details -->
+          <article class="career-job-card glass">
+            ${
+              currentJob.image
+                ? `<div class="career-job-card__media">
+                     <img src="${esc(currentJob.image)}" alt="${esc(currentJob.title)}" loading="lazy" decoding="async">
+                   </div>`
+                : ''
+            }
+            <div class="career-job-card__body">
+              <div class="career-job-card__meta">
+                <span class="chip chip--red">เปิดรับสมัคร</span>
+                ${currentJob.department ? `<span class="chip">${esc(currentJob.department)}</span>` : ''}
+              </div>
+              <h3 class="career-job-card__title">${esc(currentJob.title)}</h3>
+              ${currentJob.description ? `<p class="career-job-card__desc">${esc(currentJob.description)}</p>` : ''}
+            </div>
+          </article>
+
+          <!-- Right Column: Liquid Glass Application Form -->
+          <article class="career-form-card glass">
+            <div class="career-form-card__head">
+              <span class="chip chip--red">ONLINE APPLICATION</span>
+              <h3 class="h2">กรอกใบสมัครงานออนไลน์</h3>
+              <p class="muted">สมัครตำแหน่ง: <strong id="careerSelectedJobLabel">${esc(currentJob.title)}</strong></p>
+            </div>
+
+            <form class="career-form" id="careerApplyForm" novalidate>
+              <input type="hidden" name="jobId" value="${esc(currentJob.id)}">
+              <input type="hidden" name="jobTitle" value="${esc(currentJob.title)}">
+
+              <div class="career-form__grid">
+                <div class="field">
+                  <label for="careerFullName">ชื่อ – นามสกุล *</label>
+                  <input class="input" id="careerFullName" name="fullName" type="text" placeholder="เช่น นายสมชาย ใจดี" autocomplete="name" required>
+                  <span class="field__error" data-career-err="fullName"></span>
+                </div>
+                <div class="field">
+                  <label for="careerEmail">อีเมล (Gmail) *</label>
+                  <input class="input" id="careerEmail" name="email" type="email" placeholder="yourname@gmail.com" autocomplete="email" required>
+                  <span class="field__error" data-career-err="email"></span>
+                </div>
+                <div class="field">
+                  <label for="careerPhone">เบอร์โทรศัพท์ *</label>
+                  <input class="input" id="careerPhone" name="phone" type="tel" placeholder="08X-XXX-XXXX" autocomplete="tel" required>
+                  <span class="field__error" data-career-err="phone"></span>
+                </div>
+                <div class="field">
+                  <label for="careerAge">อายุ (ปี) *</label>
+                  <input class="input" id="careerAge" name="age" type="number" min="15" max="80" inputmode="numeric" placeholder="เช่น 28" required>
+                  <span class="field__error" data-career-err="age"></span>
+                </div>
+              </div>
+
+              <div class="field">
+                <label for="careerSalary">เงินเดือนที่ต้องการ (บาท) *</label>
+                <input class="input" id="careerSalary" name="expectedSalary" type="text" placeholder="เช่น 25,000 บาท หรือ ตามตกลง" required>
+                <span class="field__error" data-career-err="expectedSalary"></span>
+              </div>
+
+              <div class="field">
+                <label for="careerPortfolioFile">แนบผลงานรูปภาพ / เรซูเม่ (PNG, JPG, WEBP)</label>
+                <div class="career-upload-box" id="careerUploadBox">
+                  <input type="file" id="careerPortfolioFile" accept="image/*" hidden>
+                  <div class="career-upload-preview" id="careerPortfolioPreview" hidden>
+                    <img id="careerPortfolioImg" src="" alt="ตัวอย่างภาพผลงานที่แนบ">
+                    <button type="button" class="btn btn--sm btn--glass" id="careerClearPortfolioBtn">เปลี่ยน / ลบรูปภาพ</button>
+                  </div>
+                  <button type="button" class="career-upload-trigger" id="careerPickPortfolioBtn">
+                    <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                      <rect x="3" y="3" width="18" height="18" rx="3" />
+                      <circle cx="8.5" cy="8.5" r="1.5" />
+                      <path d="m21 15-5-5L5 21" />
+                    </svg>
+                    <span id="careerPickLabel">แตะเพื่อเลือกรูปภาพผลงาน / เรซูเม่</span>
+                  </button>
+                </div>
+                <span class="field__error" data-career-err="portfolioImage"></span>
+              </div>
+
+              <div class="career-form__foot">
+                <button type="submit" class="btn btn--red" id="careerSubmitBtn" style="width:100%;justify-content:center;">
+                  <span>ส่งใบสมัครงาน</span>
+                  <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
+                </button>
+              </div>
+            </form>
+
+            <div class="career-success" id="careerSuccessBox" hidden>
+              <div class="career-success__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
+              </div>
+              <h4>ส่งใบสมัครงานเรียบร้อยแล้ว!</h4>
+              <p id="careerSuccessMsg">ฝ่ายบุคคล PROTEX GROUP ได้รับข้อมูลและไฟล์ผลงานของคุณแล้ว จะติดต่อกลับโดยเร็วที่สุด</p>
+              <button type="button" class="btn btn--glass btn--sm" id="careerApplyAgainBtn">ส่งใบสมัครเพิ่มเติม</button>
+            </div>
+          </article>
+        </div>`;
+
+      // Tab selection
+      container.querySelectorAll('[data-select-job]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          selectedJobId = btn.getAttribute('data-select-job') || '';
+          portfolioDataUrl = '';
+          portfolioFilename = '';
+          renderActiveCareers();
+        });
+      });
+
+      // Portfolio image upload + preview
+      const fileInput = container.querySelector('#careerPortfolioFile');
+      const pickBtn = container.querySelector('#careerPickPortfolioBtn');
+      const clearBtn = container.querySelector('#careerClearPortfolioBtn');
+      const previewWrap = container.querySelector('#careerPortfolioPreview');
+      const previewImg = container.querySelector('#careerPortfolioImg');
+      const pickLabel = container.querySelector('#careerPickLabel');
+
+      pickBtn?.addEventListener('click', () => fileInput?.click());
+      clearBtn?.addEventListener('click', () => {
+        portfolioDataUrl = '';
+        portfolioFilename = '';
+        if (fileInput) fileInput.value = '';
+        if (previewWrap) previewWrap.hidden = true;
+        if (previewImg) previewImg.src = '';
+        if (pickLabel) pickLabel.textContent = 'แตะเพื่อเลือกรูปภาพผลงาน / เรซูเม่';
+      });
+
+      fileInput?.addEventListener('change', async () => {
+        const file = fileInput.files?.[0];
+        const errEl = container.querySelector('[data-career-err="portfolioImage"]');
+        if (errEl) errEl.textContent = '';
+        if (!file) return;
+        try {
+          portfolioDataUrl = await compressImageToDataUrl(file);
+          portfolioFilename = file.name || 'portfolio.jpg';
+          if (previewImg) previewImg.src = portfolioDataUrl;
+          if (previewWrap) previewWrap.hidden = false;
+          if (pickLabel) pickLabel.textContent = `เลือกแล้ว: ${portfolioFilename}`;
+        } catch (err) {
+          if (errEl) errEl.textContent = err.message || 'ไม่สามารถอ่านไฟล์รูปภาพได้';
+        }
+      });
+
+      // Application Form Submission
+      const applyForm = container.querySelector('#careerApplyForm');
+      const successBox = container.querySelector('#careerSuccessBox');
+      const successMsg = container.querySelector('#careerSuccessMsg');
+      const submitBtn = container.querySelector('#careerSubmitBtn');
+
+      applyForm?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        applyForm.querySelectorAll('[data-career-err]').forEach((el) => {
+          el.textContent = '';
+        });
+
+        const fd = new FormData(applyForm);
+        const payload = {
+          jobId: String(fd.get('jobId') || currentJob.id),
+          jobTitle: String(fd.get('jobTitle') || currentJob.title),
+          fullName: String(fd.get('fullName') || '').trim(),
+          email: String(fd.get('email') || '').trim(),
+          phone: String(fd.get('phone') || '').trim(),
+          age: String(fd.get('age') || '').trim(),
+          expectedSalary: String(fd.get('expectedSalary') || '').trim(),
+          portfolioImage: portfolioDataUrl,
+          portfolioFilename: portfolioFilename || 'portfolio.jpg',
+        };
+
+        // Client-side validation
+        const errs = {};
+        if (payload.fullName.length < 2) errs.fullName = 'กรุณากรอกชื่อ-นามสกุล';
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(payload.email)) errs.email = 'กรุณากรอกอีเมล (Gmail) ให้ถูกต้อง';
+        if (!/^[0-9+\-\s]{9,15}$/.test(payload.phone)) errs.phone = 'กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก';
+        const ageN = Number(payload.age);
+        if (!Number.isFinite(ageN) || ageN < 15 || ageN > 80) errs.age = 'กรุณากรอกอายุให้ถูกต้อง (15–80 ปี)';
+        if (!payload.expectedSalary) errs.expectedSalary = 'กรุณาระบุเงินเดือนที่ต้องการ';
+
+        if (Object.keys(errs).length) {
+          Object.entries(errs).forEach(([k, msg]) => {
+            const errEl = applyForm.querySelector(`[data-career-err="${k}"]`);
+            if (errEl) errEl.textContent = msg;
+          });
+          return;
+        }
+
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+          const res = await fetch('/api/job-applications', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload),
+          });
+          const out = await res.json();
+          if (!res.ok || !out.ok) {
+            if (out.errors) {
+              Object.entries(out.errors).forEach(([k, msg]) => {
+                const errEl = applyForm.querySelector(`[data-career-err="${k}"]`);
+                if (errEl) errEl.textContent = msg;
+              });
+            } else {
+              showToast(out.message || 'ส่งใบสมัครไม่สำเร็จ กรุณาลองใหม่อีกครั้ง');
+            }
+            if (submitBtn) submitBtn.disabled = false;
+            return;
+          }
+
+          try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
+          applyForm.reset();
+          portfolioDataUrl = '';
+          portfolioFilename = '';
+          if (previewWrap) previewWrap.hidden = true;
+          if (previewImg) previewImg.src = '';
+          if (pickLabel) pickLabel.textContent = 'แตะเพื่อเลือกรูปภาพผลงาน / เรซูเม่';
+          applyForm.hidden = true;
+          if (successMsg) {
+            successMsg.textContent = `เลขที่ใบสมัคร ${out.id} · ฝ่ายบุคคล PROTEX GROUP ได้รับข้อมูลและผลงานของคุณเรียบร้อยแล้ว จะติดต่อกลับโดยเร็วที่สุด`;
+          }
+          if (successBox) successBox.hidden = false;
+          showToast(`ส่งใบสมัครงานสำเร็จ (${out.id})`);
+        } catch (err) {
+          showToast('ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง');
+        } finally {
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+
+      container.querySelector('#careerApplyAgainBtn')?.addEventListener('click', () => {
+        if (successBox) successBox.hidden = true;
+        if (applyForm) applyForm.hidden = false;
+      });
+    };
+
+    const refresh = async () => {
+      activeJobs = await loadActiveJobs();
+      renderActiveCareers();
+    };
+
+    await refresh();
+
+    // Instant cross-tab sync when Admin posts/edits/deletes jobs
+    window.addEventListener('storage', (e) => {
+      if (e.key === 'ptx_cms_ping') {
+        refresh();
+      }
+    });
   }
 
   function initLiquidGlassDropdown() {

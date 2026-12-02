@@ -28,6 +28,7 @@
     partsSubTab: 'catalog',
     promosSubTab: 'banners',
     accSubTab: 'items',
+    careersSubTab: 'jobs',
     ordersFilter: 'all',
     ordersQuery: '',
     quotesFilter: 'all',
@@ -43,6 +44,8 @@
       popup: { enabled: false, badge: '', title: '', subtitle: '', image: '', ctaText: '', ctaLink: '', secondaryText: '', secondaryLink: '', frequency: 'once_per_session' },
       quotations: { items: [] },
       orders: { items: [] },
+      jobs: { items: [] },
+      jobApplications: { items: [] },
       siteSettings: {},
       chatbotKnowledge: { botProfile: {}, quickChips: [], customIntents: [] },
     },
@@ -451,7 +454,7 @@
 
   /* -------------------- Load All Collections -------------------- */
   async function loadAllData() {
-    const [plants, spareParts, reviews, promotions, locations, accessories, popup, quotations, orders, siteSettings, chatbotKnowledge] =
+    const [plants, spareParts, reviews, promotions, locations, accessories, popup, quotations, orders, jobs, jobApplications, siteSettings, chatbotKnowledge] =
       await Promise.all([
         fetchCollection('plants', 'plants'),
         fetchCollection('spare-parts', 'spareParts'),
@@ -462,6 +465,8 @@
         fetchCollection('popup', 'popup'),
         fetchCollection('quotations', 'quotations'),
         fetchCollection('orders', 'orders'),
+        fetchCollection('jobs', 'jobs'),
+        fetchCollection('job-applications', 'jobApplications'),
         fetchCollection('site-settings', 'siteSettings'),
         fetchCollection('chatbot-knowledge', 'chatbotKnowledge'),
       ]);
@@ -475,6 +480,8 @@
     state.data.popup = popup && typeof popup === 'object' ? popup : { enabled: false };
     state.data.quotations = { items: Array.isArray(quotations?.items) ? quotations.items : [] };
     state.data.orders = { items: Array.isArray(orders?.items) ? orders.items : [] };
+    state.data.jobs = { items: Array.isArray(jobs?.items) ? jobs.items : [] };
+    state.data.jobApplications = { items: Array.isArray(jobApplications?.items) ? jobApplications.items : [] };
     state.data.siteSettings = siteSettings && typeof siteSettings === 'object' ? siteSettings : {};
     state.data.chatbotKnowledge = chatbotKnowledge && typeof chatbotKnowledge === 'object' ? chatbotKnowledge : {};
 
@@ -563,6 +570,23 @@
       });
     });
 
+    const appList = state.data.jobApplications?.items || [];
+    appList.forEach((a) => {
+      const id = `career-${a.id || ''}`;
+      const isNewStatus = (a.status || 'new') === 'new';
+      feed.push({
+        id,
+        type: 'career',
+        ref: a.id || '',
+        customerName: a.fullName || 'ผู้สมัครงานใหม่',
+        jobTitle: a.jobTitle || 'ตำแหน่งงานที่เปิดรับ',
+        expectedSalary: a.expectedSalary || '',
+        createdAt: a.submittedAt || '',
+        isNewStatus,
+        timeAgo: formatRelativeTime(a.submittedAt),
+      });
+    });
+
     // Sort newest first
     feed.sort((a, b) => {
       const timeA = new Date(a.createdAt).getTime() || 0;
@@ -610,12 +634,15 @@
     // Update filter counts
     const quoteCount = feed.filter((n) => n.type === 'quotation').length;
     const orderCount = feed.filter((n) => n.type === 'order').length;
+    const careerCount = feed.filter((n) => n.type === 'career').length;
     const elAll = document.getElementById('admNotifFilterAllCount');
     const elQuote = document.getElementById('admNotifFilterQuoteCount');
     const elOrder = document.getElementById('admNotifFilterOrderCount');
+    const elCareer = document.getElementById('admNotifFilterCareerCount');
     if (elAll) elAll.textContent = String(feed.length);
     if (elQuote) elQuote.textContent = String(quoteCount);
     if (elOrder) elOrder.textContent = String(orderCount);
+    if (elCareer) elCareer.textContent = String(careerCount);
 
     // Filter feed according to active filter
     const activeFilter = state.notifications?.filter || 'all';
@@ -624,6 +651,8 @@
       filteredFeed = feed.filter((n) => n.type === 'quotation');
     } else if (activeFilter === 'orders') {
       filteredFeed = feed.filter((n) => n.type === 'order');
+    } else if (activeFilter === 'careers') {
+      filteredFeed = feed.filter((n) => n.type === 'career');
     }
 
     // Render list
@@ -659,6 +688,24 @@
                 </div>
                 <div class="adm-notif-item__title">${esc(n.customerName || n.company || 'ลูกค้าสนใจแพล้นท์')}</div>
                 <div class="adm-notif-item__sub">รุ่น: <strong>${esc(n.model)}</strong> • ยอด: <strong>${fmtTHB(n.total)}</strong></div>
+                <div class="adm-notif-item__ref">เลขที่: ${esc(n.ref)}</div>
+              </div>
+              ${isUnread ? '<span class="adm-notif-item__dot" title="ยังไม่ได้อ่าน"></span>' : ''}
+            </div>
+          `;
+        } else if (n.type === 'career') {
+          return `
+            <div class="adm-notif-item ${isUnread ? 'is-unread' : ''}" data-notif-id="${n.id}" data-notif-type="career" data-target-ref="${esc(n.ref)}">
+              <div class="adm-notif-item__icon adm-notif-item__icon--career">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 12h20"/></svg>
+              </div>
+              <div class="adm-notif-item__content">
+                <div class="adm-notif-item__top">
+                  <span class="adm-notif-item__badge adm-notif-item__badge--career">ใบสมัครงานใหม่</span>
+                  <span class="adm-notif-item__time">${esc(n.timeAgo)}</span>
+                </div>
+                <div class="adm-notif-item__title">${esc(n.customerName)}</div>
+                <div class="adm-notif-item__sub">ตำแหน่ง: <strong>${esc(n.jobTitle)}</strong>${n.expectedSalary ? ` • เงินเดือน: <strong>${esc(n.expectedSalary)}</strong>` : ''}</div>
                 <div class="adm-notif-item__ref">เลขที่: ${esc(n.ref)}</div>
               </div>
               ${isUnread ? '<span class="adm-notif-item__dot" title="ยังไม่ได้อ่าน"></span>' : ''}
@@ -720,6 +767,7 @@
       const apiBase = getApiBase();
       let nextQuotes = null;
       let nextOrders = null;
+      let nextApps = null;
 
       // Primary unified endpoint: GET /api/admin/notifications?t=...
       try {
@@ -732,18 +780,21 @@
           if (notifData && notifData.ok) {
             if (Array.isArray(notifData.quotations)) nextQuotes = notifData.quotations;
             if (Array.isArray(notifData.orders)) nextOrders = notifData.orders;
+            if (Array.isArray(notifData.jobApplications)) nextApps = notifData.jobApplications;
           }
         }
       } catch (e) {}
 
       // Fallback individual endpoints if needed
-      if (!nextQuotes || !nextOrders) {
-        const [qRes, ordRes] = await Promise.all([
+      if (!nextQuotes || !nextOrders || !nextApps) {
+        const [qRes, ordRes, appRes] = await Promise.all([
           fetchCollection('quotations', 'quotations'),
           fetchCollection('orders', 'orders'),
+          fetchCollection('job-applications', 'jobApplications'),
         ]);
         if (!nextQuotes && qRes && Array.isArray(qRes.items)) nextQuotes = qRes.items;
         if (!nextOrders && ordRes && Array.isArray(ordRes.items)) nextOrders = ordRes.items;
+        if (!nextApps && appRes && Array.isArray(appRes.items)) nextApps = appRes.items;
       }
 
       let hasChange = false;
@@ -763,12 +814,20 @@
           hasChange = true;
         }
       }
+      if (Array.isArray(nextApps)) {
+        const prevSnap = JSON.stringify(state.data.jobApplications?.items || []);
+        const nextSnap = JSON.stringify(nextApps);
+        if (prevSnap !== nextSnap) {
+          state.data.jobApplications = { items: nextApps };
+          hasChange = true;
+        }
+      }
 
       if (hasChange || forceRender) {
         updateSidebarBadges();
         updateNotificationsUI();
         const modalOpen = document.getElementById('admEditorModal')?.hidden === false;
-        if (!modalOpen && ['quotations', 'orders', 'spare-parts', 'overview'].includes(state.activeTab)) {
+        if (!modalOpen && ['quotations', 'orders', 'spare-parts', 'careers', 'overview'].includes(state.activeTab)) {
           renderActiveTab();
         }
       }
@@ -840,6 +899,15 @@
     if (qBadge) {
       qBadge.textContent = newCount > 0 ? `NEW ${newCount}` : String(qList.length);
       qBadge.classList.toggle('adm-nav__count--alert', newCount > 0);
+    }
+
+    const appList = state.data.jobApplications?.items || [];
+    const newAppCount = appList.filter((a) => (a.status || 'new') === 'new').length;
+    const activeJobsCount = (state.data.jobs?.items || []).filter((j) => (j.status || 'active') === 'active').length;
+    const careerBadge = document.getElementById('navCountCareers');
+    if (careerBadge) {
+      careerBadge.textContent = newAppCount > 0 ? `NEW ${newAppCount}` : String(activeJobsCount);
+      careerBadge.classList.toggle('adm-nav__count--alert', newAppCount > 0);
     }
 
     updateNotificationsUI();
@@ -5976,6 +6044,507 @@
     });
   }
 
+  /* ============================================================================
+     MODULE 10: CAREERS & JOB APPLICATIONS (รับสมัครพนักงาน & รายชื่อผู้สมัคร)
+     ============================================================================ */
+  let editingJobId = '';
+  let pendingJobImageDataUrl = '';
+  let pendingJobImageFilename = '';
+
+  function openAdminImageLightbox(imgSrc, caption = 'ภาพผลงานผู้สมัคร') {
+    if (!imgSrc) return;
+    let overlay = document.getElementById('admCareerLightbox');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'admCareerLightbox';
+      overlay.className = 'adm-career-lightbox';
+      overlay.innerHTML = `
+        <div class="adm-career-lightbox__backdrop" data-close-lb></div>
+        <div class="adm-career-lightbox__dialog adm-glass adm-glass--strong" role="dialog" aria-modal="true" aria-label="ดูภาพขยาย">
+          <div class="adm-career-lightbox__head">
+            <strong id="admCareerLbCaption"></strong>
+            <div class="adm-career-lightbox__actions">
+              <a id="admCareerLbDownload" class="adm-btn adm-btn--glass adm-btn--sm" download="portfolio-image.jpg">ดาวน์โหลดภาพ</a>
+              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-close-lb>ปิด</button>
+            </div>
+          </div>
+          <div class="adm-career-lightbox__body">
+            <img id="admCareerLbImg" alt="">
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close-lb]')) overlay.hidden = true;
+      });
+    }
+    overlay.querySelector('#admCareerLbCaption').textContent = caption;
+    const imgEl = overlay.querySelector('#admCareerLbImg');
+    imgEl.src = imgSrc;
+    imgEl.alt = caption;
+    const dl = overlay.querySelector('#admCareerLbDownload');
+    dl.href = imgSrc;
+    overlay.hidden = false;
+  }
+
+  function renderCareersModule(container) {
+    const jobs = Array.isArray(state.data.jobs?.items) ? state.data.jobs.items : [];
+    const apps = Array.isArray(state.data.jobApplications?.items) ? state.data.jobApplications.items : [];
+    const activeJobsCount = jobs.filter((j) => (j.status || 'active') === 'active').length;
+    const newAppsCount = apps.filter((a) => (a.status || 'new') === 'new').length;
+    const subTab = state.careersSubTab || 'jobs';
+    const editingJob = editingJobId ? jobs.find((j) => j.id === editingJobId) : null;
+
+    const statusMeta = {
+      new: { label: 'ใบสมัครใหม่', cls: 'is-new' },
+      reviewing: { label: 'กำลังพิจารณา', cls: 'is-reviewing' },
+      interview: { label: 'นัดสัมภาษณ์', cls: 'is-interview' },
+      hired: { label: 'รับเข้าทำงาน', cls: 'is-hired' },
+      rejected: { label: 'ไม่ผ่านเกณฑ์', cls: 'is-rejected' },
+    };
+
+    const fmtDateTime = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
+      return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+    };
+
+    container.innerHTML = `
+      <div class="adm-subtabs" style="margin-bottom:18px;">
+        <button type="button" class="adm-subtab ${subTab === 'jobs' ? 'is-active' : ''}" data-career-sub="jobs">
+          <span>โพสต์และจัดการตำแหน่งงาน</span>
+          <span class="adm-nav__count">${activeJobsCount}/${jobs.length}</span>
+        </button>
+        <button type="button" class="adm-subtab ${subTab === 'applications' ? 'is-active' : ''}" data-career-sub="applications">
+          <span>กล่องรับใบสมัครงาน</span>
+          <span class="adm-nav__count ${newAppsCount > 0 ? 'adm-nav__count--alert' : ''}">${newAppsCount > 0 ? `NEW ${newAppsCount}` : apps.length}</span>
+        </button>
+        <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" id="admCareersRefreshBtn" style="margin-left:auto;">
+          <span>รีเฟรชข้อมูลล่าสุด</span>
+        </button>
+      </div>
+
+      ${
+        subTab === 'jobs'
+          ? `
+        <div class="adm-careers-grid">
+          <!-- Part A1: Post / Edit Job Form -->
+          <section class="adm-glass adm-careers-form-card">
+            <div class="adm-careers-card-head">
+              <div>
+                <h2 class="adm-h3">${editingJob ? 'แก้ไขประกาศรับสมัครงาน' : 'โพสต์ประกาศรับสมัครงานใหม่'}</h2>
+                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">เมื่อบันทึกแล้วจะแสดงในส่วน "รับสมัครพนักงาน" หน้าติดต่อสอบถามทันที</p>
+              </div>
+              ${editingJob ? `<button type="button" class="adm-btn adm-btn--glass adm-btn--sm" id="admCancelEditJobBtn">ยกเลิกแก้ไข</button>` : ''}
+            </div>
+
+            <form id="admJobPostForm" class="adm-careers-form" novalidate>
+              <div class="adm-field">
+                <label for="admJobImageInput">รูปภาพโปสเตอร์ / ภาพตำแหน่งงาน</label>
+                <div class="adm-career-upload" id="admJobUploadBox">
+                  <input type="file" id="admJobImageInput" accept="image/*" hidden>
+                  <div class="adm-career-upload__preview" id="admJobPreviewWrap" ${(pendingJobImageDataUrl || editingJob?.image) ? '' : 'hidden'}>
+                    <img id="admJobPreviewImg" src="${esc(pendingJobImageDataUrl || editingJob?.image || '')}" alt="ตัวอย่างรูปตำแหน่งงาน">
+                    <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" id="admJobClearImgBtn">ลบรูปภาพ</button>
+                  </div>
+                  <button type="button" class="adm-btn adm-btn--glass" id="admJobPickImgBtn" style="width:100%;">
+                    <span>เลือกรูปภาพตำแหน่งงาน (PNG / JPG / WEBP)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="adm-field">
+                <label for="admJobTitle">ชื่อตำแหน่งงาน *</label>
+                <input type="text" id="admJobTitle" class="adm-input" required placeholder="เช่น วิศวกรเครื่องกล / ช่างไฟฟ้าประจำแพล้นท์" value="${esc(editingJob?.title || '')}">
+              </div>
+
+              <div class="adm-careers-row-2">
+                <div class="adm-field">
+                  <label for="admJobDept">แผนก / ฝ่าย</label>
+                  <input type="text" id="admJobDept" class="adm-input" placeholder="เช่น ฝ่ายวิศวกรรมและติดตั้ง" value="${esc(editingJob?.department || '')}">
+                </div>
+                <div class="adm-field">
+                  <label for="admJobStatus">สถานะการรับสมัคร</label>
+                  <select id="admJobStatus" class="adm-input">
+                    <option value="active" ${(editingJob?.status || 'active') === 'active' ? 'selected' : ''}>เปิดรับสมัคร (แสดงหน้าเว็บ)</option>
+                    <option value="closed" ${editingJob?.status === 'closed' ? 'selected' : ''}>ปิดรับสมัครชั่วคราว (ซ่อนจากหน้าเว็บ)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="adm-field">
+                <label for="admJobDesc">รายละเอียดงาน คุณสมบัติ และสวัสดิการ</label>
+                <textarea id="admJobDesc" class="adm-input" rows="5" placeholder="ระบุหน้าที่ความรับผิดชอบ คุณสมบัติผู้สมัคร สถานที่ปฏิบัติงาน และสวัสดิการ…">${esc(editingJob?.description || '')}</textarea>
+              </div>
+
+              <button type="submit" class="adm-btn adm-btn--red" id="admJobSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>${editingJob ? 'บันทึกการแก้ไขประกาศงาน' : 'โพสต์ประกาศรับสมัครงานขึ้นหน้าเว็บ'}</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Part A2: Posted Jobs List -->
+          <section class="adm-glass adm-careers-list-card">
+            <div class="adm-careers-card-head">
+              <div>
+                <h2 class="adm-h3">ประกาศรับสมัครงานทั้งหมด (${jobs.length})</h2>
+                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">${activeJobsCount > 0 ? `กำลังเปิดรับสมัคร ${activeJobsCount} ตำแหน่งบนหน้าติดต่อสอบถาม` : 'ยังไม่มีตำแหน่งที่เปิดรับ (หน้าเว็บจะแสดงแจ้งเตือน LINE @protex000)'}</p>
+              </div>
+            </div>
+
+            ${
+              jobs.length === 0
+                ? `<div class="adm-careers-empty"><p>ยังไม่มีประกาศรับสมัครงานในระบบ</p><span>โพสต์ตำแหน่งงานใหม่จากฟอร์มด้านซ้ายเพื่อเปิดรับใบสมัครบนหน้าติดต่อสอบถามทันที</span></div>`
+                : `<div class="adm-jobs-list">
+                    ${jobs
+                      .map((job) => {
+                        const isActive = (job.status || 'active') === 'active';
+                        return `
+                          <article class="adm-job-card ${isActive ? '' : 'is-closed'}">
+                            ${
+                              job.image
+                                ? `<div class="adm-job-card__media">
+                                     <img src="${esc(job.image)}" alt="${esc(job.title)}" loading="lazy" data-open-lb="${esc(job.image)}" data-lb-title="${esc(job.title)}">
+                                   </div>`
+                                : ''
+                            }
+                            <div class="adm-job-card__body">
+                              <div class="adm-job-card__top">
+                                <span class="adm-job-status ${isActive ? 'is-active' : 'is-closed'}">${isActive ? 'เปิดรับสมัคร' : 'ปิดรับสมัคร'}</span>
+                                <span class="adm-muted" style="font-size:0.78rem;">${esc(fmtDateTime(job.createdAt))}</span>
+                              </div>
+                              <h3 class="adm-job-card__title">${esc(job.title)}</h3>
+                              ${job.department ? `<div class="adm-job-card__dept">${esc(job.department)}</div>` : ''}
+                              ${job.description ? `<p class="adm-job-card__desc">${esc(job.description)}</p>` : ''}
+                              <div class="adm-job-card__actions">
+                                <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-toggle-job="${esc(job.id)}">
+                                  ${isActive ? 'ปิดรับชั่วคราว' : 'เปิดรับสมัคร'}
+                                </button>
+                                <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-edit-job="${esc(job.id)}">แก้ไข</button>
+                                <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-job="${esc(job.id)}">ลบ</button>
+                              </div>
+                            </div>
+                          </article>`;
+                      })
+                      .join('')}
+                  </div>`
+            }
+          </section>
+        </div>`
+          : `
+        <!-- Part B: Job Applications Inbox -->
+        <section class="adm-glass adm-careers-list-card">
+          <div class="adm-careers-card-head">
+            <div>
+              <h2 class="adm-h3">รายชื่อผู้สมัครงานทั้งหมด (${apps.length})</h2>
+              <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">ซิงก์ข้อมูลและรูปภาพผลงานจากหน้าติดต่อสอบถามแบบเรียลไทม์ข้ามอุปกรณ์</p>
+            </div>
+          </div>
+
+          ${
+            apps.length === 0
+              ? `<div class="adm-careers-empty"><p>ยังไม่มีใบสมัครงานส่งเข้ามาในขณะนี้</p><span>เมื่อมีผู้สนใจกรอกสมัครงานจากหน้า contact.html ข้อมูลและรูปภาพผลงานจะปรากฏที่นี่พร้อมแจ้งเตือนที่ปุ่มกระดิ่งทันที</span></div>`
+              : `<div class="adm-apps-list">
+                  ${apps
+                    .map((app) => {
+                      const st = statusMeta[app.status] || statusMeta.new;
+                      return `
+                        <article class="adm-app-card">
+                          <div class="adm-app-card__head">
+                            <div>
+                              <div class="adm-app-card__badges">
+                                <span class="adm-app-status ${st.cls}">${st.label}</span>
+                                <span class="adm-app-ref">${esc(app.id)}</span>
+                                <span class="adm-muted" style="font-size:0.78rem;">${esc(fmtDateTime(app.submittedAt))}</span>
+                              </div>
+                              <h3 class="adm-app-card__name">${esc(app.fullName)}</h3>
+                              <div class="adm-app-card__job">ตำแหน่งที่สมัคร: <strong>${esc(app.jobTitle || '—')}</strong></div>
+                            </div>
+                            <div class="adm-app-card__ctrl">
+                              <select class="adm-input adm-app-status-select" data-app-status="${esc(app.id)}" aria-label="สถานะใบสมัคร">
+                                <option value="new" ${(app.status || 'new') === 'new' ? 'selected' : ''}>ใบสมัครใหม่</option>
+                                <option value="reviewing" ${app.status === 'reviewing' ? 'selected' : ''}>กำลังพิจารณา</option>
+                                <option value="interview" ${app.status === 'interview' ? 'selected' : ''}>นัดสัมภาษณ์</option>
+                                <option value="hired" ${app.status === 'hired' ? 'selected' : ''}>รับเข้าทำงาน</option>
+                                <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>ไม่ผ่านเกณฑ์</option>
+                              </select>
+                              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-app="${esc(app.id)}">ลบ</button>
+                            </div>
+                          </div>
+
+                          <div class="adm-app-card__grid">
+                            <div class="adm-app-meta"><span>อีเมล (Gmail)</span><strong><a href="mailto:${esc(app.email)}">${esc(app.email)}</a></strong></div>
+                            <div class="adm-app-meta"><span>เบอร์โทรศัพท์</span><strong><a href="tel:${esc(app.phone)}">${esc(app.phone)}</a></strong></div>
+                            <div class="adm-app-meta"><span>อายุ</span><strong>${esc(app.age)} ปี</strong></div>
+                            <div class="adm-app-meta"><span>เงินเดือนที่ต้องการ</span><strong>${esc(app.expectedSalary)}</strong></div>
+                          </div>
+
+                          ${
+                            app.portfolioImage
+                              ? `<div class="adm-app-portfolio">
+                                   <img src="${esc(app.portfolioImage)}" alt="ผลงานของ ${esc(app.fullName)}" loading="lazy" data-open-lb="${esc(app.portfolioImage)}" data-lb-title="ผลงานของ ${esc(app.fullName)} — ${esc(app.jobTitle)}">
+                                   <div class="adm-app-portfolio__actions">
+                                     <span class="adm-muted" style="font-size:0.8rem;">ไฟล์รูปภาพผลงานที่แนบมา</span>
+                                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                       <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-open-lb="${esc(app.portfolioImage)}" data-lb-title="ผลงานของ ${esc(app.fullName)} — ${esc(app.jobTitle)}">ดูรูปภาพขยาย</button>
+                                       <a href="${esc(app.portfolioImage)}" download="portfolio-${esc(app.id)}.jpg" class="adm-btn adm-btn--glass adm-btn--sm">ดาวน์โหลด</a>
+                                     </div>
+                                   </div>
+                                 </div>`
+                              : `<div class="adm-muted" style="font-size:0.82rem;margin-top:8px;">ผู้สมัครไม่ได้แนบไฟล์รูปภาพผลงาน</div>`
+                          }
+                        </article>`;
+                    })
+                    .join('')}
+                </div>`
+          }
+        </section>`
+      }
+    `;
+
+    // Bind subtabs & refresh
+    container.querySelectorAll('[data-career-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.careersSubTab = btn.getAttribute('data-career-sub') || 'jobs';
+        renderCareersModule(container);
+      });
+    });
+
+    container.querySelector('#admCareersRefreshBtn')?.addEventListener('click', async () => {
+      const apiBase = getApiBase();
+      try {
+        const [jRes, aRes] = await Promise.all([
+          fetch(`${apiBase}/api/admin/jobs?t=${Date.now()}`, { cache: 'no-store', headers: authHeaders() }),
+          fetch(`${apiBase}/api/admin/job-applications?t=${Date.now()}`, { cache: 'no-store', headers: authHeaders() }),
+        ]);
+        if (jRes.ok) {
+          const jd = await jRes.json();
+          if (Array.isArray(jd.items)) state.data.jobs = { items: jd.items };
+        }
+        if (aRes.ok) {
+          const ad = await aRes.json();
+          if (Array.isArray(ad.items)) state.data.jobApplications = { items: ad.items };
+        }
+        updateSidebarBadges();
+        renderCareersModule(container);
+        showToast('อัปเดตข้อมูลรับสมัครพนักงานล่าสุดแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถรีเฟรชข้อมูลได้ในขณะนี้', true);
+      }
+    });
+
+    // Lightbox clicks
+    container.querySelectorAll('[data-open-lb]').forEach((el) => {
+      el.addEventListener('click', () => {
+        openAdminImageLightbox(el.getAttribute('data-open-lb'), el.getAttribute('data-lb-title') || 'ภาพตัวอย่าง');
+      });
+    });
+
+    // Subtab A handlers (Jobs)
+    if (subTab === 'jobs') {
+      const fileInput = container.querySelector('#admJobImageInput');
+      const pickBtn = container.querySelector('#admJobPickImgBtn');
+      const clearBtn = container.querySelector('#admJobClearImgBtn');
+      const previewWrap = container.querySelector('#admJobPreviewWrap');
+      const previewImg = container.querySelector('#admJobPreviewImg');
+
+      pickBtn?.addEventListener('click', () => fileInput?.click());
+      clearBtn?.addEventListener('click', () => {
+        pendingJobImageDataUrl = '';
+        pendingJobImageFilename = '';
+        if (fileInput) fileInput.value = '';
+        if (previewWrap) previewWrap.hidden = true;
+        if (previewImg) previewImg.src = '';
+        if (editingJob) editingJob.image = '';
+      });
+
+      fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (.png, .jpg, .webp)', true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingJobImageDataUrl = String(reader.result || '');
+          pendingJobImageFilename = file.name || 'job-poster.jpg';
+          if (previewImg) previewImg.src = pendingJobImageDataUrl;
+          if (previewWrap) previewWrap.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      container.querySelector('#admCancelEditJobBtn')?.addEventListener('click', () => {
+        editingJobId = '';
+        pendingJobImageDataUrl = '';
+        pendingJobImageFilename = '';
+        renderCareersModule(container);
+      });
+
+      container.querySelector('#admJobPostForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = container.querySelector('#admJobTitle')?.value.trim() || '';
+        const department = container.querySelector('#admJobDept')?.value.trim() || '';
+        const status = container.querySelector('#admJobStatus')?.value || 'active';
+        const description = container.querySelector('#admJobDesc')?.value.trim() || '';
+        if (title.length < 2) {
+          showToast('กรุณาระบุชื่อตำแหน่งงาน', true);
+          return;
+        }
+
+        const submitBtn = container.querySelector('#admJobSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const apiBase = getApiBase();
+          const imagePayload = pendingJobImageDataUrl || (editingJob ? editingJob.image || '' : '');
+          const url = editingJob ? `${apiBase}/api/admin/jobs/${encodeURIComponent(editingJob.id)}` : `${apiBase}/api/admin/jobs`;
+          const method = editingJob ? 'PUT' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: authHeaders(),
+            body: JSON.stringify({
+              title,
+              department,
+              description,
+              status,
+              image: imagePayload,
+              imageFilename: pendingJobImageFilename || 'job-poster.jpg',
+            }),
+          });
+          const out = await res.json();
+          if (!res.ok || !out.ok) throw new Error(out.message || 'บันทึกประกาศงานไม่สำเร็จ');
+          state.data.jobs = { items: Array.isArray(out.items) ? out.items : state.data.jobs.items };
+          editingJobId = '';
+          pendingJobImageDataUrl = '';
+          pendingJobImageFilename = '';
+          try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
+          updateSidebarBadges();
+          renderCareersModule(container);
+          showToast(method === 'POST' ? 'โพสต์ประกาศรับสมัครงานขึ้นหน้าเว็บเรียบร้อยแล้ว' : 'บันทึกการแก้ไขประกาศรับสมัครงานแล้ว');
+        } catch (err) {
+          showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึก', true);
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+
+      container.querySelectorAll('[data-toggle-job]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-toggle-job');
+          const target = jobs.find((j) => j.id === id);
+          if (!target) return;
+          const nextStatus = (target.status || 'active') === 'active' ? 'closed' : 'active';
+          try {
+            const res = await fetch(`${getApiBase()}/api/admin/jobs/${encodeURIComponent(id)}`, {
+              method: 'PUT',
+              headers: authHeaders(),
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            const out = await res.json();
+            if (!res.ok || !out.ok) throw new Error(out.message || 'เปลี่ยนสถานะไม่สำเร็จ');
+            state.data.jobs = { items: Array.isArray(out.items) ? out.items : state.data.jobs.items };
+            try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
+            updateSidebarBadges();
+            renderCareersModule(container);
+            showToast(nextStatus === 'active' ? 'เปิดรับสมัครตำแหน่งงานนี้แล้ว' : 'ปิดรับสมัครชั่วคราวแล้ว');
+          } catch (err) {
+            showToast(err.message || 'ไม่สามารถเปลี่ยนสถานะได้', true);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-edit-job]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          editingJobId = btn.getAttribute('data-edit-job') || '';
+          pendingJobImageDataUrl = '';
+          pendingJobImageFilename = '';
+          renderCareersModule(container);
+          container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      container.querySelectorAll('[data-delete-job]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-job');
+          const target = jobs.find((j) => j.id === id);
+          askConfirm(
+            'ลบประกาศรับสมัครงาน?',
+            `ต้องการลบตำแหน่ง “${target?.title || id}” ออกจากระบบและหน้าติดต่อสอบถามใช่หรือไม่?`,
+            async () => {
+              try {
+                const res = await fetch(`${getApiBase()}/api/admin/jobs/${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: authHeaders(),
+                });
+                const out = await res.json();
+                if (!res.ok || !out.ok) throw new Error(out.message || 'ลบประกาศไม่สำเร็จ');
+                state.data.jobs = { items: Array.isArray(out.items) ? out.items : jobs.filter((j) => j.id !== id) };
+                if (editingJobId === id) editingJobId = '';
+                try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
+                updateSidebarBadges();
+                renderCareersModule(container);
+                showToast('ลบประกาศรับสมัครงานเรียบร้อยแล้ว');
+              } catch (err) {
+                showToast(err.message || 'ลบประกาศไม่สำเร็จ', true);
+              }
+            }
+          );
+        });
+      });
+    } else {
+      // Subtab B handlers (Applications)
+      container.querySelectorAll('[data-app-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const id = sel.getAttribute('data-app-status');
+          const nextStatus = sel.value;
+          try {
+            const res = await fetch(`${getApiBase()}/api/admin/job-applications/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              headers: authHeaders(),
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            const out = await res.json();
+            if (!res.ok || !out.ok) throw new Error(out.message || 'อัปเดตสถานะไม่สำเร็จ');
+            state.data.jobApplications = { items: Array.isArray(out.items) ? out.items : state.data.jobApplications.items };
+            updateSidebarBadges();
+            renderCareersModule(container);
+            showToast('อัปเดตสถานะใบสมัครงานเรียบร้อยแล้ว');
+          } catch (err) {
+            showToast(err.message || 'อัปเดตสถานะไม่สำเร็จ', true);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-delete-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-app');
+          const target = apps.find((a) => a.id === id);
+          askConfirm(
+            'ลบใบสมัครงาน?',
+            `ต้องการลบใบสมัครของ “${target?.fullName || id}” พร้อมไฟล์รูปภาพผลงานใช่หรือไม่?`,
+            async () => {
+              try {
+                const res = await fetch(`${getApiBase()}/api/admin/job-applications/${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: authHeaders(),
+                });
+                const out = await res.json();
+                if (!res.ok || !out.ok) throw new Error(out.message || 'ลบใบสมัครไม่สำเร็จ');
+                state.data.jobApplications = { items: Array.isArray(out.items) ? out.items : apps.filter((a) => a.id !== id) };
+                updateSidebarBadges();
+                renderCareersModule(container);
+                showToast('ลบใบสมัครงานเรียบร้อยแล้ว');
+              } catch (err) {
+                showToast(err.message || 'ลบใบสมัครไม่สำเร็จ', true);
+              }
+            }
+          );
+        });
+      });
+    }
+  }
+
   /* -------------------- View Router -------------------- */
   const SECTION_HEADERS = {
     overview: ['ภาพรวมระบบ (Dashboard Overview)', 'สรุปสถิติข้อมูลทั้งหมดในเว็บไซต์และทางลัดจัดการด่วน'],
@@ -5987,6 +6556,7 @@
     accessories: ['จัดการอุปกรณ์เสริมหน้าออกแบบแพล้นท์ 3D', 'ตั้งค่ารายการอุปกรณ์เสริม ราคา และสีโครงสร้างหลักสำหรับคำนวณใบเสนอราคา'],
     popup: ['จัดการโฆษณา Popup หน้าเว็บ (Entrance Ad)', 'สวิตช์เปิด-ปิดโฆษณาป๊อปอัปหน้าแรกพร้อมอัปโหลดแบนเนอร์และดูตัวอย่าง Live Preview'],
     quotations: ['รายการขอใบเสนอราคา (Official Quotations)', 'ตรวจสอบคำขอใบเสนอราคาจากลูกค้า สถานะการส่งเมลผ่าน protexgroupa@gmail.com และพิมพ์เอกสาร A4'],
+    careers: ['รับสมัครพนักงาน & รายชื่อผู้สมัคร (Careers & Applicants)', 'โพสต์ประกาศรับสมัครงานขึ้นหน้าติดต่อสอบถาม และตรวจสอบใบสมัครพร้อมผลงานที่ผู้สมัครส่งเข้ามา'],
     settings: ['ข้อมูลติดต่อเว็บไซต์, Gmail SMTP, AI Chatbot & ความปลอดภัย', 'ซิงก์เบอร์ติดต่อทุกหน้า ตั้งค่ารหัส Gmail App Password และเปลี่ยนรหัสผ่านแอดมิน'],
   };
 
@@ -6019,6 +6589,7 @@
     else if (state.activeTab === 'accessories') renderAccessoriesModule(container);
     else if (state.activeTab === 'popup') renderPopupModule(container);
     else if (state.activeTab === 'quotations') renderQuotationsModule(container);
+    else if (state.activeTab === 'careers') renderCareersModule(container);
     else if (state.activeTab === 'settings') renderSettingsModule(container);
     enhanceFormFieldLabels(container);
   }
@@ -6297,6 +6868,10 @@
         state.ordersQuery = targetRef || '';
         renderActiveTab();
         showToast(`กำลังเปิดคำสั่งซื้อ ${targetRef || ''}`);
+      } else if (type === 'career') {
+        state.careersSubTab = 'applications';
+        switchTab('careers');
+        showToast(`กำลังเปิดใบสมัครงาน ${targetRef || ''}`);
       }
     });
 

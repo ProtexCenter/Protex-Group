@@ -4585,3 +4585,410 @@ select.adm-ord-status-select:focus {
   }
 }
 
+
+
+/* =========================================================================
+   ADMIN CAREERS & JOB APPLICATIONS MODULE (iOS 27 Liquid Glass)
+   ========================================================================= */
+.adm-notif-item__icon--career {
+  background: rgba(16, 185, 129, 0.12);
+  color: #059669;
+  border: 1px solid rgba(16, 185, 129, 0.22);
+}
+
+.adm-notif-item__badge--career {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.adm-careers-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 440px) minmax(0, 1fr);
+  gap: 20px;
+  align-items: start;
+}
+
+.adm-careers-form-card,
+.adm-careers-list-card {
+  padding: 22px;
+  border-radius: 24px;
+}
+
+.adm-careers-card-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.adm-careers-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-careers-row-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.adm-career-upload {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.adm-career-upload__preview {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  background: rgba(248, 250, 252, 0.9);
+  padding: 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+}
+
+.adm-career-upload__preview img {
+  width: 100%;
+  max-height: 240px;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #FFFFFF;
+}
+
+.adm-careers-empty {
+  text-align: center;
+  padding: 40px 20px;
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.65);
+  border: 1px dashed rgba(15, 23, 42, 0.14);
+}
+
+.adm-careers-empty p {
+  font-weight: 700;
+  color: #0F172A;
+  margin-bottom: 6px;
+}
+
+.adm-careers-empty span {
+  font-size: 0.85rem;
+  color: #64748B;
+}
+
+.adm-jobs-list,
+.adm-apps-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-job-card {
+  display: grid;
+  grid-template-columns: 180px minmax(0, 1fr);
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.86);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.adm-job-card.is-closed {
+  opacity: 0.72;
+}
+
+.adm-job-card__media {
+  border-radius: 14px;
+  overflow: hidden;
+  background: #F8FAFC;
+  border: 1px solid rgba(15, 23, 42, 0.06);
+  align-self: start;
+}
+
+.adm-job-card__media img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: contain;
+  cursor: zoom-in;
+}
+
+.adm-job-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.adm-job-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.adm-job-status,
+.adm-app-status {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+.adm-job-status.is-active {
+  background: rgba(16, 185, 129, 0.12);
+  color: #047857;
+}
+
+.adm-job-status.is-closed {
+  background: rgba(100, 116, 139, 0.14);
+  color: #475569;
+}
+
+.adm-app-status.is-new {
+  background: rgba(220, 38, 38, 0.12);
+  color: #B91C1C;
+}
+
+.adm-app-status.is-reviewing {
+  background: rgba(245, 158, 11, 0.14);
+  color: #B45309;
+}
+
+.adm-app-status.is-interview {
+  background: rgba(37, 99, 235, 0.12);
+  color: #1D4ED8;
+}
+
+.adm-app-status.is-hired {
+  background: rgba(16, 185, 129, 0.14);
+  color: #047857;
+}
+
+.adm-app-status.is-rejected {
+  background: rgba(100, 116, 139, 0.14);
+  color: #475569;
+}
+
+.adm-job-card__title {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+}
+
+.adm-job-card__dept {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #B91C1C;
+}
+
+.adm-job-card__desc {
+  font-size: 0.85rem;
+  line-height: 1.55;
+  color: #475569;
+  white-space: pre-line;
+  margin: 0;
+}
+
+.adm-job-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.adm-app-card {
+  padding: 18px 20px;
+  border-radius: 20px;
+  background: rgba(255, 255, 255, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-app-card__head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-app-card__badges {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.adm-app-ref {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #64748B;
+}
+
+.adm-app-card__name {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: #0F172A;
+  margin: 0;
+}
+
+.adm-app-card__job {
+  font-size: 0.86rem;
+  color: #475569;
+  margin-top: 2px;
+}
+
+.adm-app-card__ctrl {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.adm-app-status-select {
+  width: auto;
+  min-width: 150px;
+  padding: 6px 12px;
+  font-size: 0.84rem;
+}
+
+.adm-app-card__grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(248, 250, 252, 0.88);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.adm-app-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.adm-app-meta span {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: #64748B;
+}
+
+.adm-app-meta strong {
+  font-size: 0.88rem;
+  color: #0F172A;
+  word-break: break-word;
+}
+
+.adm-app-portfolio {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.94);
+  border: 1px solid rgba(15, 23, 42, 0.07);
+  flex-wrap: wrap;
+}
+
+.adm-app-portfolio img {
+  width: 96px;
+  height: 72px;
+  object-fit: cover;
+  border-radius: 10px;
+  cursor: zoom-in;
+  border: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.adm-app-portfolio__actions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.adm-career-lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+}
+
+.adm-career-lightbox[hidden] {
+  display: none;
+}
+
+.adm-career-lightbox__backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(15, 23, 42, 0.62);
+  backdrop-filter: blur(8px);
+}
+
+.adm-career-lightbox__dialog {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 860px);
+  max-height: 90vh;
+  border-radius: 24px;
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.adm-career-lightbox__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.adm-career-lightbox__actions {
+  display: flex;
+  gap: 8px;
+}
+
+.adm-career-lightbox__body {
+  overflow: auto;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #F8FAFC;
+  padding: 10px;
+}
+
+.adm-career-lightbox__body img {
+  max-width: 100%;
+  max-height: 72vh;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
+@media (max-width: 1099px) {
+  .adm-careers-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 767px) {
+  .adm-job-card,
+  .adm-careers-row-2,
+  .adm-app-card__grid {
+    grid-template-columns: 1fr;
+  }
+}

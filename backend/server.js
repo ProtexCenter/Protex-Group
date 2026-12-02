@@ -204,6 +204,7 @@ const PORT = Number(process.env.PORT) || 3000;
 const FRONTEND_DIR = path.join(__dirname, '..', 'frontend');
 const FRONTEND_DATA_DIR = path.join(FRONTEND_DIR, 'data');
 const UPLOADS_DIR = path.join(FRONTEND_DIR, 'assets', 'images', 'uploads');
+const CAREERS_UPLOADS_DIR = path.join(FRONTEND_DIR, 'assets', 'images', 'careers');
 const DATA_DIR = path.join(__dirname, 'data');
 const COLLECTIONS = [
   'plants',
@@ -217,6 +218,8 @@ const COLLECTIONS = [
   'spare-parts',
   'quotations',
   'orders',
+  'jobs',
+  'job-applications',
 ];
 
 const ADMIN_SECRET = process.env.PROTEX_ADMIN_SECRET || 'ptx-liquid-glass-cms-2026-key';
@@ -234,6 +237,7 @@ const TMP_DATA_DIR = path.join('/tmp', 'protex-cms-data');
 // Ensure storage directories exist at startup
 fs.mkdir(DATA_DIR, { recursive: true }).catch(() => {});
 fs.mkdir(UPLOADS_DIR, { recursive: true }).catch(() => {});
+fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true }).catch(() => {});
 fs.mkdir(TMP_DATA_DIR, { recursive: true }).catch(() => {});
 
 /* Global CORS & Preflight Handling for Live Server (5500, 3000, 8080, etc.) */
@@ -284,8 +288,8 @@ async function readJSON(name) {
     throw new Error(`Collection ${name}.json not found`);
   }
 
-  // For orders and quotations: always prefer runtime tmpRes (if present) and merge any non-deleted disk items
-  if (name === 'orders' || name === 'quotations') {
+  // For orders, quotations, jobs, and job-applications: prefer runtime tmpRes and merge non-deleted disk items
+  if (name === 'orders' || name === 'quotations' || name === 'jobs' || name === 'job-applications') {
     if (tmpRes && diskRes) {
       const tmpData = tmpRes.data || {};
       const diskData = diskRes.data || {};
@@ -1862,26 +1866,286 @@ app.delete('/api/admin/orders/:id', requireAdmin, asyncRoute(async (req, res) =>
   res.json({ ok: true, message: 'ลบรายการคำสั่งซื้ออะไหล่เรียบร้อยแล้ว' });
 }));
 
+/* ---------------------------- Careers & Job Applications API ---------------------------- */
+async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job') {
+  const raw = String(dataUrl || '').trim();
+  if (!raw) return '';
+  if (!raw.startsWith('data:image/')) return raw;
+
+  const match = /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,(.+)$/i.exec(raw);
+  if (!match) {
+    throw new Error('รองรับเฉพาะไฟล์รูปภาพ PNG, JPG, WEBP หรือ SVG เท่านั้น');
+  }
+  const mimeSubtype = match[1].toLowerCase();
+  const base64Data = match[2];
+  const extMap = { png: '.png', jpeg: '.jpg', jpg: '.jpg', webp: '.webp', 'svg+xml': '.svg' };
+  const ext = extMap[mimeSubtype] || '.jpg';
+  const safeBase = path
+    .basename(String(filename || prefix), path.extname(String(filename || prefix)))
+    .replace(/[^a-zA-Z0-9_-]/g, '-')
+    .replace(/-+/g, '-')
+    .slice(0, 36) || prefix;
+  const finalName = `${prefix}-${safeBase}-${Date.now()}${ext}`;
+  const fileBuffer = Buffer.from(base64Data, 'base64');
+
+  try {
+    await fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true });
+    await fs.writeFile(path.join(CAREERS_UPLOADS_DIR, finalName), fileBuffer);
+    return `assets/images/careers/${finalName}`;
+  } catch (err) {
+    // Serverless read-only filesystem fallback: persist as dataUrl directly in JSON
+    return raw;
+  }
+}
+
+async function removeCareerImageIfLocal(imageUrl) {
+  const rel = String(imageUrl || '').trim();
+  if (!rel.startsWith('assets/images/careers/')) return;
+  const fileName = path.basename(rel);
+  if (!fileName) return;
+  await fs.unlink(path.join(CAREERS_UPLOADS_DIR, fileName)).catch(() => {});
+}
+
+app.get('/api/jobs', asyncRoute(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const data = await readJSON('jobs').catch(() => ({ items: [] }));
+  const items = Array.isArray(data?.items) ? data.items : [];
+  res.json({ ok: true, items, activeCount: items.filter((j) => (j.status || 'active') === 'active').length });
+}));
+
+app.get('/api/admin/jobs', requireAdmin, asyncRoute(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const data = await readJSON('jobs').catch(() => ({ items: [] }));
+  const items = Array.isArray(data?.items) ? data.items : [];
+  res.json({ ok: true, items });
+}));
+
+app.post('/api/admin/jobs', requireAdmin, asyncRoute(async (req, res) => {
+  const body = req.body || {};
+  const title = String(body.title || '').trim();
+  const department = String(body.department || '').trim();
+  const description = String(body.description || '').trim();
+  const status = body.status === 'closed' ? 'closed' : 'active';
+  if (title.length < 2) {
+    return res.status(400).json({ ok: false, message: 'กรุณาระบุชื่อตำแหน่งงานที่เปิดรับสมัคร' });
+  }
+
+  let imageUrl = '';
+  try {
+    imageUrl = await saveCareerImage(body.image || body.dataUrl || '', body.imageFilename || body.filename || 'job-poster.jpg', 'job');
+  } catch (err) {
+    return res.status(400).json({ ok: false, message: err.message });
+  }
+
+  const existing = await readJSON('jobs').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? [...existing.items] : [];
+  const deletedSet = new Set(Array.isArray(existing?._deletedIds) ? existing._deletedIds : []);
+
+  const id = `JOB-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const newJob = {
+    id,
+    title,
+    department: department || 'ฝ่ายวิศวกรรมและปฏิบัติการ',
+    description,
+    image: imageUrl,
+    status,
+    createdAt: new Date().toISOString(),
+  };
+
+  items.unshift(newJob);
+  deletedSet.delete(id);
+  await writeJSON('jobs', { items, _deletedIds: [...deletedSet] });
+  res.status(201).json({ ok: true, item: newJob, items });
+}));
+
+async function handleAdminUpdateJob(req, res) {
+  const targetId = String(req.params.id || '').trim();
+  const body = req.body || {};
+  const existing = await readJSON('jobs').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? [...existing.items] : [];
+  const idx = items.findIndex((j) => j.id === targetId);
+  if (idx === -1) {
+    return res.status(404).json({ ok: false, message: 'ไม่พบประกาศรับสมัครงานที่ระบุ' });
+  }
+
+  const prev = items[idx];
+  let nextImage = prev.image || '';
+  if (typeof body.image === 'string' && body.image !== prev.image) {
+    try {
+      nextImage = await saveCareerImage(body.image, body.imageFilename || 'job-poster.jpg', 'job');
+      if (prev.image && prev.image !== nextImage) {
+        await removeCareerImageIfLocal(prev.image);
+      }
+    } catch (err) {
+      return res.status(400).json({ ok: false, message: err.message });
+    }
+  }
+
+  const updated = {
+    ...prev,
+    title: body.title !== undefined ? String(body.title).trim() || prev.title : prev.title,
+    department: body.department !== undefined ? String(body.department).trim() : prev.department,
+    description: body.description !== undefined ? String(body.description).trim() : prev.description,
+    status: body.status === 'closed' ? 'closed' : body.status === 'active' ? 'active' : prev.status || 'active',
+    image: nextImage,
+    updatedAt: new Date().toISOString(),
+  };
+
+  items[idx] = updated;
+  await writeJSON('jobs', { items, _deletedIds: Array.isArray(existing?._deletedIds) ? existing._deletedIds : [] });
+  res.json({ ok: true, item: updated, items });
+}
+
+app.put('/api/admin/jobs/:id', requireAdmin, asyncRoute(handleAdminUpdateJob));
+app.patch('/api/admin/jobs/:id', requireAdmin, asyncRoute(handleAdminUpdateJob));
+
+app.delete('/api/admin/jobs/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const targetId = String(req.params.id || '').trim();
+  const existing = await readJSON('jobs').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? existing.items : [];
+  const target = items.find((j) => j.id === targetId);
+  const nextItems = items.filter((j) => j.id !== targetId);
+  const deletedSet = new Set(Array.isArray(existing?._deletedIds) ? existing._deletedIds : []);
+  deletedSet.add(targetId);
+
+  if (target?.image) {
+    await removeCareerImageIfLocal(target.image);
+  }
+  await writeJSON('jobs', { items: nextItems, _deletedIds: [...deletedSet] });
+  res.json({ ok: true, message: 'ลบประกาศรับสมัครงานเรียบร้อยแล้ว', items: nextItems });
+}));
+
+app.post('/api/job-applications', asyncRoute(async (req, res) => {
+  const body = req.body || {};
+  const fullName = String(body.fullName || '').trim();
+  const email = String(body.email || '').trim();
+  const phone = String(body.phone || '').trim();
+  const ageNum = Number(body.age);
+  const expectedSalary = String(body.expectedSalary || '').trim();
+  const jobId = String(body.jobId || '').trim();
+  const jobTitle = String(body.jobTitle || '').trim() || 'ตำแหน่งงานที่เปิดรับสมัคร';
+
+  const errors = {};
+  if (fullName.length < 2) errors.fullName = 'กรุณากรอกชื่อ-นามสกุล';
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) errors.email = 'กรุณากรอกอีเมล (Gmail) ให้ถูกต้อง';
+  if (!/^[0-9+\-\s]{9,15}$/.test(phone)) errors.phone = 'กรุณากรอกเบอร์โทรศัพท์ 9–15 หลัก';
+  if (!Number.isFinite(ageNum) || ageNum < 15 || ageNum > 80) errors.age = 'กรุณากรอกอายุให้ถูกต้อง (15–80 ปี)';
+  if (!expectedSalary) errors.expectedSalary = 'กรุณาระบุเงินเดือนที่ต้องการ';
+
+  if (Object.keys(errors).length) {
+    return res.status(422).json({ ok: false, errors, message: 'กรุณากรอกข้อมูลใบสมัครให้ครบถ้วน' });
+  }
+
+  let portfolioImage = '';
+  if (body.portfolioImage) {
+    try {
+      portfolioImage = await saveCareerImage(
+        body.portfolioImage,
+        body.portfolioFilename || 'portfolio.jpg',
+        'portfolio'
+      );
+    } catch (err) {
+      return res.status(400).json({ ok: false, message: err.message });
+    }
+  }
+
+  const existing = await readJSON('job-applications').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? [...existing.items] : [];
+  const deletedSet = new Set(Array.isArray(existing?._deletedIds) ? existing._deletedIds : []);
+
+  const id = `APP-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
+  const application = {
+    id,
+    jobId,
+    jobTitle,
+    fullName,
+    email,
+    phone,
+    age: Math.round(ageNum),
+    expectedSalary,
+    portfolioImage,
+    status: 'new',
+    submittedAt: new Date().toISOString(),
+  };
+
+  items.unshift(application);
+  deletedSet.delete(id);
+  await writeJSON('job-applications', { items, _deletedIds: [...deletedSet] });
+  res.status(201).json({
+    ok: true,
+    id,
+    item: application,
+    message: 'ส่งใบสมัครงานเรียบร้อยแล้ว ฝ่ายบุคคลจะพิจารณาและติดต่อกลับโดยเร็วที่สุด',
+  });
+}));
+
+app.get('/api/admin/job-applications', requireAdmin, asyncRoute(async (req, res) => {
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
+  const data = await readJSON('job-applications').catch(() => ({ items: [] }));
+  const items = Array.isArray(data?.items) ? data.items : [];
+  res.json({ ok: true, items });
+}));
+
+async function handleAdminUpdateApplication(req, res) {
+  const targetId = String(req.params.id || '').trim();
+  const body = req.body || {};
+  const existing = await readJSON('job-applications').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? [...existing.items] : [];
+  const idx = items.findIndex((a) => a.id === targetId);
+  if (idx === -1) {
+    return res.status(404).json({ ok: false, message: 'ไม่พบใบสมัครงานที่ระบุ' });
+  }
+  const allowedStatuses = ['new', 'reviewing', 'interview', 'hired', 'rejected'];
+  const nextStatus = allowedStatuses.includes(body.status) ? body.status : items[idx].status || 'new';
+  items[idx] = { ...items[idx], status: nextStatus, updatedAt: new Date().toISOString() };
+  await writeJSON('job-applications', { items, _deletedIds: Array.isArray(existing?._deletedIds) ? existing._deletedIds : [] });
+  res.json({ ok: true, item: items[idx], items });
+}
+
+app.put('/api/admin/job-applications/:id', requireAdmin, asyncRoute(handleAdminUpdateApplication));
+app.patch('/api/admin/job-applications/:id', requireAdmin, asyncRoute(handleAdminUpdateApplication));
+
+app.delete('/api/admin/job-applications/:id', requireAdmin, asyncRoute(async (req, res) => {
+  const targetId = String(req.params.id || '').trim();
+  const existing = await readJSON('job-applications').catch(() => ({ items: [] }));
+  const items = Array.isArray(existing?.items) ? existing.items : [];
+  const target = items.find((a) => a.id === targetId);
+  const nextItems = items.filter((a) => a.id !== targetId);
+  const deletedSet = new Set(Array.isArray(existing?._deletedIds) ? existing._deletedIds : []);
+  deletedSet.add(targetId);
+
+  if (target?.portfolioImage) {
+    await removeCareerImageIfLocal(target.portfolioImage);
+  }
+  await writeJSON('job-applications', { items: nextItems, _deletedIds: [...deletedSet] });
+  res.json({ ok: true, message: 'ลบใบสมัครงานเรียบร้อยแล้ว', items: nextItems });
+}));
+
 /* ---------------------------- Unified Admin Notifications API ---------------------------- */
 app.get('/api/admin/notifications', requireAdmin, asyncRoute(async (req, res) => {
   res.set('Cache-Control', 'no-store, no-cache, must-revalidate');
-  const [ordData, quoteData] = await Promise.all([
+  const [ordData, quoteData, appData] = await Promise.all([
     readJSON('orders').catch(() => ({ items: [] })),
     readJSON('quotations').catch(() => ({ items: [] })),
+    readJSON('job-applications').catch(() => ({ items: [] })),
   ]);
   const orders = Array.isArray(ordData?.items) ? ordData.items : [];
   const quotations = Array.isArray(quoteData?.items) ? quoteData.items : [];
+  const jobApplications = Array.isArray(appData?.items) ? appData.items : [];
   const pendingOrdersCount = orders.filter((o) => (o.status || 'pending') === 'pending').length;
   const pendingQuotationsCount = quotations.filter(
     (q) => ['pending_review', 'new'].includes(q.status || 'pending_review') || q.docType === 'preliminary'
   ).length;
+  const pendingApplicationsCount = jobApplications.filter((a) => (a.status || 'new') === 'new').length;
   res.json({
     ok: true,
     orders,
     quotations,
+    jobApplications,
     pendingOrdersCount,
     pendingQuotationsCount,
-    totalNotifications: orders.length + quotations.length,
+    pendingApplicationsCount,
+    totalNotifications: orders.length + quotations.length + jobApplications.length,
     updatedAt: new Date().toISOString(),
   });
 }));
@@ -1949,8 +2213,8 @@ app.get('/api/:collection', asyncRoute(async (req, res) => {
   if (collection === 'projects') collection = 'locations';
   if (!COLLECTIONS.includes(collection)) return res.status(404).json({ ok: false, message: 'Unknown collection' });
 
-  // Orders and Quotations are private to internal admin
-  if (collection === 'orders' || collection === 'quotations') {
+  // Orders, Quotations, and Job Applications are private to internal admin
+  if (collection === 'orders' || collection === 'quotations' || collection === 'job-applications') {
     return requireAdmin(req, res, async () => {
       const data = await readJSON(collection);
       res.json(data);
