@@ -2679,8 +2679,42 @@
     `).join('');
   }
 
+  /* ------------------------------ Luxury 60fps Scroll Polish ------------------------------ */
+  function initLuxuryScrollPolish() {
+    const header = document.querySelector('.site-header');
+    let bar = document.querySelector('.ptx-scroll-progress');
+    if (!bar) {
+      bar = document.createElement('div');
+      bar.className = 'ptx-scroll-progress';
+      bar.setAttribute('aria-hidden', 'true');
+      document.body.prepend(bar);
+    }
+
+    let rafPending = false;
+    const syncScroll = () => {
+      rafPending = false;
+      const y = window.scrollY || window.pageYOffset || 0;
+      if (header) header.classList.toggle('is-scrolled', y > 20);
+      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = Math.min(1, Math.max(0, y / maxScroll));
+      bar.style.transform = `scaleX(${progress.toFixed(4)})`;
+      bar.classList.toggle('is-active', y > 24);
+    };
+
+    const onScroll = () => {
+      if (rafPending) return;
+      rafPending = true;
+      window.requestAnimationFrame(syncScroll);
+    };
+
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll, { passive: true });
+    syncScroll();
+  }
+
   /* ------------------------------ Boot ------------------------------ */
   initHeaderNav();
+  initLuxuryScrollPolish();
   initSearch();
   initAuth();
   observeReveals();
