@@ -6026,9 +6026,11 @@
   /* ============================================================================
      MODULE 10: CAREERS & JOB APPLICATIONS (รับสมัครพนักงาน & รายชื่อผู้สมัคร)
      ============================================================================ */
-  let editingJobId = '';
-  let pendingJobImageDataUrl = '';
-  let pendingJobImageFilename = '';
+  const careerDraftState = {
+    editingJobId: '',
+    pendingImageDataUrl: '',
+    pendingImageFilename: '',
+  };
 
   function openAdminImageLightbox(imgSrc, caption = 'ภาพผลงานผู้สมัคร') {
     if (!imgSrc) return;
@@ -6071,7 +6073,7 @@
     const activeJobsCount = jobs.filter((j) => (j.status || 'active') === 'active').length;
     const newAppsCount = apps.filter((a) => (a.status || 'new') === 'new').length;
     const subTab = state.careersSubTab || 'jobs';
-    const editingJob = editingJobId ? jobs.find((j) => j.id === editingJobId) : null;
+    const editingJob = careerDraftState.editingJobId ? jobs.find((j) => j.id === careerDraftState.editingJobId) : null;
 
     const statusMeta = {
       new: { label: 'ใบสมัครใหม่', cls: 'is-new' },
@@ -6122,8 +6124,8 @@
                 <label for="admJobImageInput">รูปภาพโปสเตอร์ / ภาพตำแหน่งงาน</label>
                 <div class="adm-career-upload" id="admJobUploadBox">
                   <input type="file" id="admJobImageInput" accept="image/*" hidden>
-                  <div class="adm-career-upload__preview" id="admJobPreviewWrap" ${(pendingJobImageDataUrl || editingJob?.image) ? '' : 'hidden'}>
-                    <img id="admJobPreviewImg" src="${esc(pendingJobImageDataUrl || editingJob?.image || '')}" alt="ตัวอย่างรูปตำแหน่งงาน">
+                  <div class="adm-career-upload__preview" id="admJobPreviewWrap" ${(careerDraftState.pendingImageDataUrl || editingJob?.image) ? '' : 'hidden'}>
+                    <img id="admJobPreviewImg" src="${esc(careerDraftState.pendingImageDataUrl || editingJob?.image || '')}" alt="ตัวอย่างรูปตำแหน่งงาน">
                     <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" id="admJobClearImgBtn">ลบรูปภาพ</button>
                   </div>
                   <button type="button" class="adm-btn adm-btn--glass" id="admJobPickImgBtn" style="width:100%;">
@@ -6329,8 +6331,8 @@
 
       pickBtn?.addEventListener('click', () => fileInput?.click());
       clearBtn?.addEventListener('click', () => {
-        pendingJobImageDataUrl = '';
-        pendingJobImageFilename = '';
+        careerDraftState.pendingImageDataUrl = '';
+        careerDraftState.pendingImageFilename = '';
         if (fileInput) fileInput.value = '';
         if (previewWrap) previewWrap.hidden = true;
         if (previewImg) previewImg.src = '';
@@ -6346,18 +6348,18 @@
         }
         const reader = new FileReader();
         reader.onload = () => {
-          pendingJobImageDataUrl = String(reader.result || '');
-          pendingJobImageFilename = file.name || 'job-poster.jpg';
-          if (previewImg) previewImg.src = pendingJobImageDataUrl;
+          careerDraftState.pendingImageDataUrl = String(reader.result || '');
+          careerDraftState.pendingImageFilename = file.name || 'job-poster.jpg';
+          if (previewImg) previewImg.src = careerDraftState.pendingImageDataUrl;
           if (previewWrap) previewWrap.hidden = false;
         };
         reader.readAsDataURL(file);
       });
 
       container.querySelector('#admCancelEditJobBtn')?.addEventListener('click', () => {
-        editingJobId = '';
-        pendingJobImageDataUrl = '';
-        pendingJobImageFilename = '';
+        careerDraftState.editingJobId = '';
+        careerDraftState.pendingImageDataUrl = '';
+        careerDraftState.pendingImageFilename = '';
         renderCareersModule(container);
       });
 
@@ -6377,7 +6379,7 @@
 
         try {
           const apiBase = getApiBase();
-          const imagePayload = pendingJobImageDataUrl || (editingJob ? editingJob.image || '' : '');
+          const imagePayload = careerDraftState.pendingImageDataUrl || (editingJob ? editingJob.image || '' : '');
           const url = editingJob ? `${apiBase}/api/admin/jobs/${encodeURIComponent(editingJob.id)}` : `${apiBase}/api/admin/jobs`;
           const method = editingJob ? 'PUT' : 'POST';
           const res = await fetch(url, {
@@ -6389,15 +6391,15 @@
               description,
               status,
               image: imagePayload,
-              imageFilename: pendingJobImageFilename || 'job-poster.jpg',
+              imageFilename: careerDraftState.pendingImageFilename || 'job-poster.jpg',
             }),
           });
           const out = await res.json();
           if (!res.ok || !out.ok) throw new Error(out.message || 'บันทึกประกาศงานไม่สำเร็จ');
           state.data.jobs = { items: Array.isArray(out.items) ? out.items : state.data.jobs.items };
-          editingJobId = '';
-          pendingJobImageDataUrl = '';
-          pendingJobImageFilename = '';
+          careerDraftState.editingJobId = '';
+          careerDraftState.pendingImageDataUrl = '';
+          careerDraftState.pendingImageFilename = '';
           try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
           updateSidebarBadges();
           renderCareersModule(container);
@@ -6435,9 +6437,9 @@
 
       container.querySelectorAll('[data-edit-job]').forEach((btn) => {
         btn.addEventListener('click', () => {
-          editingJobId = btn.getAttribute('data-edit-job') || '';
-          pendingJobImageDataUrl = '';
-          pendingJobImageFilename = '';
+          careerDraftState.editingJobId = btn.getAttribute('data-edit-job') || '';
+          careerDraftState.pendingImageDataUrl = '';
+          careerDraftState.pendingImageFilename = '';
           renderCareersModule(container);
           container.scrollIntoView({ behavior: 'smooth', block: 'start' });
         });
@@ -6459,7 +6461,7 @@
                 const out = await res.json();
                 if (!res.ok || !out.ok) throw new Error(out.message || 'ลบประกาศไม่สำเร็จ');
                 state.data.jobs = { items: Array.isArray(out.items) ? out.items : jobs.filter((j) => j.id !== id) };
-                if (editingJobId === id) editingJobId = '';
+                if (careerDraftState.editingJobId === id) careerDraftState.editingJobId = '';
                 try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
                 updateSidebarBadges();
                 renderCareersModule(container);

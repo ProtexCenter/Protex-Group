@@ -2519,14 +2519,14 @@
       options.forEach((opt) => {
         const isMatch = opt.dataset.value === val;
         opt.classList.toggle('is-selected', isMatch);
-        opt.setAttribute('aria-selected', isMatch ? 'true' : 'false');
+        opt.setAttribute('aria-checked', isMatch ? 'true' : 'false');
         if (isMatch) matchedOpt = opt;
       });
 
       if (!matchedOpt && options.length > 0) {
         matchedOpt = options[0];
         matchedOpt.classList.add('is-selected');
-        matchedOpt.setAttribute('aria-selected', 'true');
+        matchedOpt.setAttribute('aria-checked', 'true');
       }
 
       if (matchedOpt) {

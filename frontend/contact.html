@@ -333,8 +333,8 @@
                   <option value="other">สอบถามข้อมูลทั่วไป / นัดชมโรงงาน</option>
                 </select>
 
-                <button type="button" class="glass-select-trigger" id="inqTopicTrigger" role="combobox"
-                  aria-haspopup="listbox" aria-expanded="false" aria-controls="inqTopicPopover"
+                <button type="button" class="glass-select-trigger" id="inqTopicTrigger"
+                  aria-haspopup="menu" aria-expanded="false" aria-controls="inqTopicPopover"
                   aria-labelledby="inqTopicLabel inqTopicValue">
                   <span class="glass-select-value" id="inqTopicValue">ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL PT-1510RAP
                     / Batch Mix)</span>
@@ -346,12 +346,11 @@
                   </span>
                 </button>
 
-                <!-- [html-validate-disable-next-line prefer-native-element] -->
-                <div class="glass-select-popover" id="inqTopicPopover" role="listbox" aria-labelledby="inqTopicLabel"
+                <div class="glass-select-popover" id="inqTopicPopover" role="menu" aria-labelledby="inqTopicLabel"
                   tabindex="-1">
                   <div class="glass-select-list" id="inqTopicList">
-                    <div class="glass-select-option is-selected" role="option" data-value="new-plant"
-                      aria-selected="true" tabindex="0">
+                    <div class="glass-select-option is-selected" role="menuitemradio" data-value="new-plant"
+                      aria-checked="true" tabindex="0">
                       <span class="glass-select-option-text">ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL PT-1510RAP / Batch
                         Mix)</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -359,7 +358,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="option" data-value="rap-upgrade" aria-selected="false"
+                    <div class="glass-select-option" role="menuitemradio" data-value="rap-upgrade" aria-checked="false"
                       tabindex="0">
                       <span class="glass-select-option-text">ออกแบบและติดตั้งแพล้นท์รีไซเคิล (Hot Re In Plant / RAP
                         Upgrade)</span>
@@ -368,7 +367,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="option" data-value="spare-parts" aria-selected="false"
+                    <div class="glass-select-option" role="menuitemradio" data-value="spare-parts" aria-checked="false"
                       tabindex="0">
                       <span class="glass-select-option-text">สั่งซื้ออะไหล่แท้ / เทียบพาร์ทด่วน</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -376,7 +375,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="option" data-value="after-sales" aria-selected="false"
+                    <div class="glass-select-option" role="menuitemradio" data-value="after-sales" aria-checked="false"
                       tabindex="0">
                       <span class="glass-select-option-text">นัดหมายตรวจเช็ก PM / แจ้งซ่อมวิศวกร 24/7</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -384,7 +383,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="option" data-value="service-plant" aria-selected="false"
+                    <div class="glass-select-option" role="menuitemradio" data-value="service-plant" aria-checked="false"
                       tabindex="0">
                       <span class="glass-select-option-text">ติดต่อซื้อแอสฟัลต์จากแพล้นท์บริการใกล้ไซต์งาน</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -392,7 +391,7 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="option" data-value="other" aria-selected="false"
+                    <div class="glass-select-option" role="menuitemradio" data-value="other" aria-checked="false"
                       tabindex="0">
                       <span class="glass-select-option-text">สอบถามข้อมูลทั่วไป / นัดชมโรงงาน</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
