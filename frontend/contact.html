@@ -17,10 +17,10 @@
     href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
     rel="stylesheet">
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-  <link rel="stylesheet" href="css/glass-system.css?v=20261202as">
-  <link rel="stylesheet" href="css/animations.css?v=20261202as">
-  <link rel="stylesheet" href="css/style.css?v=20261202as">
-  <link rel="stylesheet" href="assets/css/protex-chatbot.css?v=20261202as">
+  <link rel="stylesheet" href="css/glass-system.css?v=20261202hq">
+  <link rel="stylesheet" href="css/animations.css?v=20261202hq">
+  <link rel="stylesheet" href="css/style.css?v=20261202hq">
+  <link rel="stylesheet" href="assets/css/protex-chatbot.css?v=20261202hq">
   <script>
     (function () {
       var d = document.documentElement;
@@ -147,8 +147,7 @@
           <p class="display-th display-th--accent">ติดต่อสอบถาม ขอใบเสนอราคา และนัดหมายวิศวกรเข้าดูหน้างาน</p>
         </div>
         <div>
-          <p class="lead">ไม่ว่าจะเป็นการวางผังแพล้นท์ใหม่ อัปเกรดชุดรีไซเคิล RAP สั่งอะไหล่ด่วน
-            หรือปรึกษาสเปกโครงการกรมทางหลวง ทีมวิศวกรอาวุโสของ Protex Group พร้อมดูแลคุณโดยตรง</p>
+          <p class="lead">การวางแผนสำหรับการติดตั้งแพล้นท์ พร้อมให้คำปรึกษาและจัดวางแผนได้อย่างเต็มที่</p>
           <div class="page-hero__meta">
             <span class="chip chip--red">สายด่วนวิศวกร 24/7</span>
             <span class="chip">ตอบกลับใบเสนอราคาภายใน 2 ชม.</span>
@@ -170,9 +169,9 @@
                 loading="lazy" decoding="async">
               <span class="chip chip--red" id="hqStatusBadge">เปิดทำการ · 24/7 Support</span>
             </div>
-            <h2 class="h2" id="contactChannelsHeading">บริษัท โปรเท็กซ์ กรุ๊ป จำกัด (สำนักงานใหญ่)</h2>
-            <p class="muted" id="hqAddressText">88/9 หมู่ 12 ถนนบางนา-ตราด กม.15 ตำบลบางพลีใหญ่ อำเภอบางพลี
-              จังหวัดสมุทรปราการ 10540</p>
+            <h2 class="h2" id="contactChannelsHeading">หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล (สำนักงานใหญ่)</h2>
+            <p class="muted" id="hqAddressText">56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่
+              อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270</p>
 
             <div class="contact-hq__meta">
               <div class="contact-hq__meta-row">
@@ -189,12 +188,12 @@
                   <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
                   <circle cx="12" cy="10" r="3" />
                 </svg>
-                <span>พิกัด GPS: <strong id="hqCoordsText">13.5991, 100.6968</strong> (บางพลี · สมุทรปราการ)</span>
+                <span>พิกัด GPS: <strong id="hqCoordsText">13.63049, 100.59052</strong> (บางเมืองใหม่ · สมุทรปราการ)</span>
               </div>
             </div>
 
             <div class="contact-hq__actions">
-              <a href="https://www.google.com/maps/search/?api=1&amp;query=13.5991,100.6968" target="_blank"
+              <a href="https://www.google.com/maps/search/?api=1&amp;query=13.63049,100.59052" target="_blank"
                 rel="noopener noreferrer" class="btn btn--red" id="hqNavBtn">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
                   stroke-linejoin="round">
@@ -202,8 +201,8 @@
                 </svg>
                 <span>เปิดนำทางด้วย Google Maps</span>
               </a>
-              <button type="button" class="btn btn--glass"
-                data-copy="88/9 หมู่ 12 ถนนบางนา-ตราด กม.15 ตำบลบางพลีใหญ่ อำเภอบางพลี จังหวัดสมุทรปราการ 10540">
+              <button type="button" class="btn btn--glass" id="hqCopyAddressBtn"
+                data-copy="56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270">
                 <span>คัดลอกที่อยู่</span>
               </button>
             </div>
@@ -333,9 +332,8 @@
                   <option value="other">สอบถามข้อมูลทั่วไป / นัดชมโรงงาน</option>
                 </select>
 
-                <button type="button" class="glass-select-trigger" id="inqTopicTrigger"
-                  aria-haspopup="menu" aria-expanded="false" aria-controls="inqTopicPopover"
-                  aria-labelledby="inqTopicLabel inqTopicValue">
+                <button type="button" class="glass-select-trigger" id="inqTopicTrigger" aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="inqTopicPopover" aria-labelledby="inqTopicLabel inqTopicValue">
                   <span class="glass-select-value" id="inqTopicValue">ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL PT-1510RAP
                     / Batch Mix)</span>
                   <span class="glass-select-chevron" aria-hidden="true">
@@ -383,8 +381,8 @@
                         <polyline points="20 6 9 17 4 12"></polyline>
                       </svg>
                     </div>
-                    <div class="glass-select-option" role="menuitemradio" data-value="service-plant" aria-checked="false"
-                      tabindex="0">
+                    <div class="glass-select-option" role="menuitemradio" data-value="service-plant"
+                      aria-checked="false" tabindex="0">
                       <span class="glass-select-option-text">ติดต่อซื้อแอสฟัลต์จากแพล้นท์บริการใกล้ไซต์งาน</span>
                       <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                         stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
@@ -444,10 +442,10 @@
         </section>
         <div class="map-floating-card glass glass--strong" id="contactMapCard">
           <span class="chip chip--red" id="contactMapCardTag">HEADQUARTERS</span>
-          <h3 id="contactMapCardTitle">บริษัท โปรเท็กซ์ กรุ๊ป จำกัด (สำนักงานใหญ่)</h3>
-          <p id="contactMapCardAddress">88/9 หมู่ 12 ถ.บางนา-ตราด กม.15 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540</p>
+          <h3 id="contactMapCardTitle">หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล (สำนักงานใหญ่)</h3>
+          <p id="contactMapCardAddress">56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270</p>
           <div class="map-floating-card__actions">
-            <a href="https://www.google.com/maps/search/?api=1&amp;query=13.5991,100.6968" target="_blank"
+            <a href="https://www.google.com/maps/search/?api=1&amp;query=13.63049,100.59052" target="_blank"
               rel="noopener noreferrer" class="btn btn--sm btn--red" id="contactMapCardNav">เปิดนำทาง Google Maps</a>
             <a href="tel:0853924448" class="btn btn--sm btn--glass"
               id="contactMapCardTel">โทร&nbsp;085&#8209;392&#8209;4448</a>
@@ -532,7 +530,7 @@
           <ul class="footer-nav-list">
             <li><a href="tel:0853924448">โทร&nbsp;085&#8209;392&#8209;4448</a></li>
             <li><a href="mailto:protexgroupa@gmail.com">protexgroupa@gmail.com</a></li>
-            <li><a href="contact.html#office-map">บางพลี · สมุทรปราการ</a></li>
+            <li><a href="contact.html#office-map">บางเมืองใหม่ · สมุทรปราการ</a></li>
           </ul>
           <div class="footer-social">
             <a href="https://www.facebook.com/PROTEXGroup2002" target="_blank" rel="noopener noreferrer"
@@ -568,10 +566,10 @@
 
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="js/main.js?v=20261202as" defer></script>
-  <script src="assets/js/site-audio.js?v=20261202as" defer></script>
-  <script src="assets/js/promo-popup.js?v=20261202as" defer></script>
-  <script src="assets/js/protex-chatbot.js?v=20261202as" defer></script>
+  <script src="js/main.js?v=20261202hq" defer></script>
+  <script src="assets/js/site-audio.js?v=20261202hq" defer></script>
+  <script src="assets/js/promo-popup.js?v=20261202hq" defer></script>
+  <script src="assets/js/protex-chatbot.js?v=20261202hq" defer></script>
 </body>
 
 </html>

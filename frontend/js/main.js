@@ -2097,8 +2097,8 @@
 
     const mapCtrl = createInteractiveMap('contactMapCanvas', allPoints, {
       center: [hq.lat, hq.lng],
-      initialZoom: 11,
-      focusZoom: 13,
+      initialZoom: 13,
+      focusZoom: 15,
       onSelect: updateCard,
     });
 

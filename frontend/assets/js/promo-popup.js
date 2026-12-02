@@ -721,8 +721,22 @@
     const cleanPhone = String(settings.phone || '085-392-4448').replace(/[^0-9+]/g, '');
     const cleanService = String(settings.servicePhone || settings.phone || '085-392-4448').replace(/[^0-9+]/g, '');
 
+    const hqTitle = document.getElementById('contactChannelsHeading');
+    if (hqTitle && settings.companyName) {
+      hqTitle.textContent = settings.companyName.includes('สำนักงานใหญ่')
+        ? settings.companyName
+        : `${settings.companyName} (สำนักงานใหญ่)`;
+    }
     const hqAddr = document.getElementById('hqAddressText');
     if (hqAddr && settings.address) hqAddr.textContent = settings.address;
+    const hqCopy = document.getElementById('hqCopyAddressBtn');
+    if (hqCopy && settings.address) hqCopy.setAttribute('data-copy', settings.address);
+    const hqCoords = document.getElementById('hqCoordsText');
+    if (hqCoords && Number.isFinite(Number(settings.lat)) && Number.isFinite(Number(settings.lng))) {
+      hqCoords.textContent = `${settings.lat}, ${settings.lng}`;
+    }
+    const hqNav = document.getElementById('hqNavBtn');
+    if (hqNav && settings.googleMapsUrl) hqNav.href = settings.googleMapsUrl;
     const hqHours = document.getElementById('hqHoursText');
     if (hqHours && settings.hours) hqHours.textContent = settings.hours;
 

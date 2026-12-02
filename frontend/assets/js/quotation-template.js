@@ -29,7 +29,7 @@
     legalWeb: 'www.protexgroup2002.com',
     taxId: '0113545005517',
     logoUrl: 'assets/logo/protex-logo.png',
-    bankAccountName: 'หจก. โพรเทคส์ แอคเซซโซรี อินดัสเตรียล',
+    bankAccountName: 'หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล',
     bankDetails: 'ธนาคารกรุงศรีอยุธยา เลขที่บัญชี 063-0-03989-5 ประเภทกระแสรายวัน สาขาสำโรง',
     defaultRevision: 'RE.1',
     defaultAttn: 'กรรมการผู้จัดการ',

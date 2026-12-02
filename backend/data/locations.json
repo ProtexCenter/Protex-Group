@@ -1,14 +1,14 @@
 {
   "headquarters": {
     "id": "hq-samutprakan",
-    "name": "บริษัท โปรเท็กซ์ กรุ๊ป จำกัด (สำนักงานใหญ่ & โรงงานประกอบหลัก)",
-    "nameEn": "PROTEX GROUP CO., LTD. — Headquarters & Main Assembly Plant",
+    "name": "หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล (สำนักงานใหญ่)",
+    "nameEn": "PROTEX ACCESSORY INDUSTRIAL LTD., PART. — Headquarters",
     "region": "central",
     "regionLabel": "ภาคกลาง & ปริมณฑล",
     "province": "สมุทรปราการ",
-    "lat": 13.5991,
-    "lng": 100.6968,
-    "address": "88/9 หมู่ 12 ถนนบางนา-ตราด กม.15 ตำบลบางพลีใหญ่ อำเภอบางพลี จังหวัดสมุทรปราการ 10540",
+    "lat": 13.63049,
+    "lng": 100.59052,
+    "address": "56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270",
     "phone": "085-392-4448",
     "hotline": "085-392-4448",
     "email": "protexgroupa@gmail.com",
@@ -17,7 +17,7 @@
     "hours": "จันทร์ – เสาร์ 08:00 – 17:30 น. (สายด่วนวิศวกร 24/7)",
     "status": "open",
     "statusLabel": "เปิดทำการ · ทีมวิศวกรพร้อมดูแล 24/7",
-    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.5991,100.6968"
+    "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052"
   },
   "regions": [
     {
@@ -49,15 +49,15 @@
     {
       "id": "sc-samutprakan",
       "code": "SC-CENTRAL-01",
-      "name": "ศูนย์บริการกลาง & คลังอะไหล่หลัก บางพลี (สมุทรปราการ)",
+      "name": "ศูนย์บริการกลาง & คลังอะไหล่หลัก เมืองสมุทรปราการ (สมุทรปราการ)",
       "region": "central",
       "regionLabel": "ภาคกลาง & ปริมณฑล",
       "province": "สมุทรปราการ",
-      "lat": 13.5991,
-      "lng": 100.6968,
-      "address": "88/9 หมู่ 12 ถ.บางนา-ตราด กม.15 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540",
-      "phone": "02-000-0000",
-      "emergencyPhone": "089-900-2401",
+      "lat": 13.63049,
+      "lng": 100.59052,
+      "address": "56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270",
+      "phone": "085-392-4448",
+      "emergencyPhone": "085-392-4448",
       "hours": "เปิดบริการ 24 ชั่วโมง (24/7 Dispatch Center)",
       "responseTime": "ภายใน 2 ชั่วโมง",
       "engineersOnDuty": 12,
@@ -69,7 +69,7 @@
       ],
       "status": "active",
       "statusLabel": "พร้อมออกเดินทาง 24/7",
-      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.5991,100.6968"
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052"
     },
     {
       "id": "sc-chonburi",
@@ -201,12 +201,12 @@
     {
       "id": "sp-samutprakan",
       "code": "PTX-PLANT-01",
-      "name": "แพล้นท์บริการโปรเท็กซ์ บางพลี–สมุทรปราการ (Flagship RAP Hub)",
+      "name": "แพล้นท์บริการโพรเทคส์ เมืองสมุทรปราการ (Flagship RAP Hub)",
       "region": "central",
       "regionLabel": "ภาคกลาง & ปริมณฑล",
       "province": "สมุทรปราการ",
-      "lat": 13.5991,
-      "lng": 100.6968,
+      "lat": 13.63049,
+      "lng": 100.59052,
       "model": "MODEL PT-1510RAP",
       "series": "INDUSTRIAL BATCH MIX SERIES",
       "capacity": "110-130 T/H",
@@ -217,13 +217,13 @@
         "Hot Recycling RAP Mix",
         "Porous Asphalt"
       ],
-      "address": "88/9 หมู่ 12 ถ.บางนา-ตราด กม.15 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540",
-      "phone": "02-000-0000",
+      "address": "56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270",
+      "phone": "085-392-4448",
       "hours": "เปิดเดินเครื่อง 24 ชั่วโมง (รองรับงานปูผิวทางกลางคืน)",
       "status": "online",
       "statusLabel": "กำลังเดินเครื่อง · พร้อมจ่ายแอสฟัลต์",
       "highlight": "ศูนย์โชว์เคส MODEL PT-1510RAP เต็มระบบ พร้อมห้องแล็บทดสอบมาร์แชลล์ (Marshall Lab)",
-      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.5991,100.6968"
+      "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052"
     },
     {
       "id": "sp-chonburi",

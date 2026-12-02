@@ -1444,7 +1444,7 @@ function buildOrderEmailHTML(ord, isInternalAlert) {
   <body style="margin:0;padding:24px;background:#F1F5F9;font-family:'IBM Plex Sans Thai',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;color:#0F172A;">
     <div style="max-width:680px;margin:0 auto;background:#FFFFFF;border-radius:20px;overflow:hidden;border:1px solid #E2E8F0;box-shadow:0 12px 32px rgba(15,23,42,0.08);">
       <div style="background:linear-gradient(135deg,#DC2626 0%,#991B1B 100%);padding:24px 28px;color:#FFFFFF;">
-        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">PROTEX GROUP CO., LTD. — OEM SPARE PARTS ORDER</div>
+        <div style="font-size:12px;font-weight:800;letter-spacing:0.08em;text-transform:uppercase;opacity:0.9;">หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล — OEM SPARE PARTS ORDER</div>
         <h1 style="margin:6px 0 4px;font-size:22px;font-weight:800;">${isInternalAlert ? `แจ้งเตือนคำสั่งซื้ออะไหล่ใหม่ (${escHTML(ord.ref)})` : `ยืนยันคำสั่งซื้ออะไหล่แท้ PROTEX (${escHTML(ord.ref)})`}</h1>
         <div style="font-size:13px;opacity:0.92;">โทร 085-392-4448 · LINE: protex000 · อีเมล protexgroupa@gmail.com</div>
       </div>
@@ -2164,7 +2164,7 @@ app.post('/api/admin/test-smtp', requireAdmin, asyncRoute(async (req, res) => {
     contact: {
       name: 'ทดสอบระบบส่งอีเมล PROTEX Admin',
       phone: settings.phone || '085-392-4448',
-      company: 'PROTEX GROUP CO., LTD.',
+      company: 'หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล',
       email: settings.smtpUser || 'protexgroupa@gmail.com',
       note: 'ทดสอบการเชื่อมต่อ Gmail SMTP (smtp.gmail.com:465)',
     },

@@ -1,16 +1,3 @@
-/**
- * ============================================================================
- * PROTEX GROUP — WELCOME / INTRO SITE MUSIC CONTROLLER (Play Once Per Session)
- * - Track: Protex Web 3D Seller Work (assets/audio/protex-welcome-theme.mp3 / .m4a)
- * - Plays automatically on entering the website
- * - Strictly NO LOOP (audio.loop = false): plays once until ended, then stops
- * - Session-locked via sessionStorage ('protex_site_music_done' / 'protex_site_music_played')
- * - Resumes seamlessly across internal page navigations without restarting from 0:00
- * - Plays again ONLY when the user closes the tab / exits and opens a new session
- * - UI: Circular Brand/Audio Glass Logo (46x46) that smoothly expands on hover/tap
- *   to reveal Animated Audio Wave Bars and a Pause/Stop button (NO 'X' cross button)
- * ============================================================================
- */
 (function () {
   'use strict';
 
@@ -46,7 +33,7 @@
       sessionStorage.setItem(STORAGE_DONE_KEY, 'true');
       sessionStorage.setItem(STORAGE_PLAYED_KEY, 'true');
       sessionStorage.removeItem(STORAGE_OFFSET_KEY);
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function getSavedOffset() {
@@ -65,7 +52,7 @@
       if (Number.isFinite(sec) && sec > 0) {
         sessionStorage.setItem(STORAGE_OFFSET_KEY, String(sec));
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   // Exit immediately if already completed in this browser tab session
@@ -376,7 +363,7 @@
         if (Number.isFinite(audio.duration) && audio.duration > 0) {
           audio.currentTime = audio.duration;
         }
-      } catch (e) {}
+      } catch (e) { }
       markMusicDoneInSession();
       removeUnlockListeners();
       hideAndRemovePill();
@@ -391,7 +378,7 @@
           if (audio.duration && savedOffset < audio.duration - 1.5) {
             try {
               audio.currentTime = savedOffset;
-            } catch (e) {}
+            } catch (e) { }
           } else if (audio.duration && savedOffset >= audio.duration - 1.5) {
             finalizeSessionMusic();
           }

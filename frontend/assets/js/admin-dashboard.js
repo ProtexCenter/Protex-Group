@@ -2192,8 +2192,8 @@
         <div class="sheet">
           <div class="head">
             <div>
-              <div style="font-size:18px;font-weight:800;color:#DC2626;">บริษัท โปรเท็กซ์ กรุ๊ป จำกัด (PROTEX GROUP CO., LTD.)</div>
-              <div style="color:#475569;margin-top:3px;">88/9 หมู่ 12 ถนนบางนา-ตราด กม.15 ต.บางพลีใหญ่ อ.บางพลี จ.สมุทรปราการ 10540</div>
+              <div style="font-size:18px;font-weight:800;color:#DC2626;">หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล</div>
+              <div style="color:#475569;margin-top:3px;">56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270</div>
               <div style="color:#475569;">สายด่วนคลังอะไหล่: 085-392-4448 · LINE: protex000 · protexgroupa@gmail.com</div>
             </div>
             <div style="text-align:right;">
@@ -4012,7 +4012,7 @@
     กำแพงเพชร: [16.4827, 99.5226],
     สุรินทร์: [14.8829, 103.4937],
     กรุงเทพ: [13.7563, 100.5018],
-    สมุทรปราการ: [13.5991, 100.6968],
+    สมุทรปราการ: [13.63049, 100.59052],
     ชลบุรี: [13.3611, 100.9847],
     ระยอง: [12.6814, 101.2816],
     สระบุรี: [14.5289, 100.9101],
@@ -5711,7 +5711,7 @@
             ${buildSectionHeader('crimson', 'ข้อมูลบริษัท & เวลาทำการ (Company Identity)', 'แสดงในหน้าติดต่อสอบถามและฟุตเตอร์ทุกหน้า', 'COMPANY')}
             <div class="adm-field">
               <label for="fSetComp">ชื่อบริษัท (ภาษาไทย)</label>
-              <input type="text" id="fSetComp" class="adm-input" value="${esc(s.companyName || 'บริษัท โปรเท็กซ์ กรุ๊ป จำกัด (PROTEX GROUP)')}">
+              <input type="text" id="fSetComp" class="adm-input" value="${esc(s.companyName || 'หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล')}">
             </div>
             <div class="adm-field adm-field--emerald">
               <label for="fSetHours">เวลาทำการ</label>
@@ -5740,7 +5740,7 @@
             </div>
             <div class="adm-field adm-field--full">
               <label for="fSetAddr">ที่อยู่สำนักงานใหญ่ &amp; โรงงานประกอบหลัก</label>
-              <textarea id="fSetAddr" class="adm-textarea">${esc(s.address || '88/9 หมู่ 12 ถนนบางนา-ตราด กม.15 ตำบลบางพลีใหญ่ อำเภอบางพลี จังหวัดสมุทรปราการ 10540')}</textarea>
+              <textarea id="fSetAddr" class="adm-textarea">${esc(s.address || '56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270')}</textarea>
             </div>
             <div class="adm-field adm-field--full">
               <button type="submit" class="adm-btn adm-btn--red" style="align-self:start;">บันทึกข้อมูลติดต่อเว็บไซต์</button>
@@ -5772,7 +5772,7 @@
             </div>
             <div class="adm-field adm-field--sapphire">
               <label for="fQdBankName">ชื่อบัญชีรับโอนเงิน</label>
-              <input type="text" id="fQdBankName" class="adm-input" value="${esc(s.bankAccountName || 'หจก. โพรเทคส์ แอคเซซโซรี อินดัสเตรียล')}">
+              <input type="text" id="fQdBankName" class="adm-input" value="${esc(s.bankAccountName || 'หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล')}">
             </div>
             <div class="adm-field adm-field--sapphire">
               <label for="fQdBankDet">ธนาคารและเลขที่บัญชี</label>
