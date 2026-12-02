@@ -1331,12 +1331,11 @@
                   { icon: 'silo', label: 'Storage Silo', value: '6 m³' },
                 ]
               : [
-                  { icon: 'capacity', label: 'Total Capacity', value: '150-180 T/H' },
-                  { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '130-150 T/H' },
-                  { icon: 'rap', label: 'Capacity of RAP', value: '60-70 T/H' },
-                  { icon: 'mixer', label: 'Capacity of Mixer', value: '2000 kg' },
-                  { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
-                  { icon: 'power', label: 'Total power', value: '550 kW' },
+                  { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '130–150 T/H' },
+                  { icon: 'rap', label: 'RAP Capacity', value: '60–70 T/H' },
+                  { icon: 'mixer', label: 'Mixer Capacity', value: '2,000 kg' },
+                  { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
+                  { icon: 'power', label: 'Total Power', value: '550 kW' },
                 ],
           process: [
             { step: 'Cold Feed', th: 'ป้อนหินเย็น 4–6 ช่อง ชั่งตวงสายพานต่อเนื่อง' },

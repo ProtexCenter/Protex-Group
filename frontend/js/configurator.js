@@ -65,12 +65,11 @@
       description: 'แพล้นท์ผสมยางมะตอยแบบ Batch Mix ประสิทธิภาพสูง รองรับการผสม RAP สูงสุดถึง 80% พร้อมมิกเซอร์ Twin-shaft 1,600 กก. และระบบควบคุมอัตโนมัติแม่นยำสูง',
       image: 'assets/images/image_plant1.jpg',
       specs: [
-        { icon: 'capacity', label: 'Total Capacity', value: '110-130 T/H' },
-        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '110-120 T/H' },
-        { icon: 'rap', label: 'Capacity of RAP', value: '50-60 T/H' },
-        { icon: 'mixer', label: 'Capacity of Mixer', value: '1600 kg' },
-        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
-        { icon: 'power', label: 'Total power', value: '490 kW' },
+        { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '110–120 T/H' },
+        { icon: 'rap', label: 'RAP Capacity', value: '50–60 T/H' },
+        { icon: 'mixer', label: 'Mixer Capacity', value: '1,600 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
+        { icon: 'power', label: 'Total Power', value: '490 kW' },
       ],
       configurator: {
         base: 'assets/images/image_plant1.jpg',
@@ -90,12 +89,11 @@
       description: 'แพล้นท์ผสมยางมะตอย Batch Mix กำลังผลิตสูง 180-200 ตัน/ชม. มิกเซอร์ 2,500 กก. ควบคุมความแม่นยำด้วยระบบ SCADA Real-time พร้อมชุดรีไซเคิล RAP ประสิทธิภาพสูง',
       image: 'assets/images/image_79d043.jpg',
       specs: [
-        { icon: 'capacity', label: 'Total Capacity', value: '180-200 T/H' },
-        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '140-160 T/H' },
-        { icon: 'rap', label: 'Capacity of RAP', value: '70-80 T/H' },
-        { icon: 'mixer', label: 'Capacity of Mixer', value: '2500 kg' },
-        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
-        { icon: 'power', label: 'Total power', value: '780 kW' },
+        { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '140–160 T/H' },
+        { icon: 'rap', label: 'RAP Capacity', value: '70–80 T/H' },
+        { icon: 'mixer', label: 'Mixer Capacity', value: '2,500 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
+        { icon: 'power', label: 'Total Power', value: '780 kW' },
       ],
       configurator: {
         base: 'assets/images/image_79d043.jpg',
@@ -115,12 +113,11 @@
       description: 'เรือธงแห่งวงการผสมแอสฟัลต์คอนกรีต มิกเซอร์ยักษ์ 4,000 กก. รองรับงานทางหลวงพิเศษ มอเตอร์เวย์ และรันเวย์สนามบิน สต็อกไซโลร้อนสูงสุด 200 ตัน',
       image: 'assets/images/โรงงาน PROTEX ยามอาทิตย์อัสดง.png',
       specs: [
-        { icon: 'capacity', label: 'Total Capacity', value: '300-320 T/H' },
-        { icon: 'virgin', label: 'Capacity of Virgin (Maximum)', value: '230-240 T/H' },
-        { icon: 'rap', label: 'Capacity of RAP', value: '100-120 T/H' },
-        { icon: 'mixer', label: 'Capacity of Mixer', value: '4000 kg' },
-        { icon: 'ratio', label: 'RAP Ratio', value: '10-80%' },
-        { icon: 'power', label: 'Total power', value: '980 kW' },
+        { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '230–240 T/H' },
+        { icon: 'rap', label: 'RAP Capacity', value: '100–120 T/H' },
+        { icon: 'mixer', label: 'Mixer Capacity', value: '4,000 kg' },
+        { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
+        { icon: 'power', label: 'Total Power', value: '980 kW' },
       ],
       configurator: {
         base: 'assets/images/โรงงาน PROTEX ยามอาทิตย์อัสดง.png',
@@ -384,10 +381,11 @@
       colorCode.textContent = `${color.code} · สีโครงสร้างหลัก`;
     }
 
-    // 1. Render 5 Core Engineering Specs cleanly in a locked 5-column dock (no sideways scrolling/cutoff)
+    // 1. Render 5 Core Engineering Specs cleanly in a locked 5-column dock (no duplicate Total Capacity, no sideways cutoff)
     const specsContainer = document.getElementById('studioPlantSpecs');
     if (specsContainer && Array.isArray(model.specs) && model.specs.length) {
-      const displaySpecs = model.specs.slice(0, 5);
+      const cleanSpecs = model.specs.filter((s) => !/^total\s*capacity$/i.test(String(s.label || '').trim()));
+      const displaySpecs = (cleanSpecs.length ? cleanSpecs : model.specs).slice(0, 5);
       specsContainer.innerHTML = displaySpecs
         .map((s, idx) => `
           <div class="studio-spec-pill">

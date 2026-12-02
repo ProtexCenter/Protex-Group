@@ -93,33 +93,28 @@
       "imageAlt": "ภาพถ่ายจริงแพล้นท์ยางมะตอยเต็มระบบ MODEL PT-1510RAP",
       "specs": [
         {
-          "icon": "capacity",
-          "label": "Total Capacity",
-          "value": "110-130 T/H"
-        },
-        {
           "icon": "virgin",
-          "label": "Capacity of Virgin (Maximum)",
-          "value": "110-120 T/H"
+          "label": "Virgin Capacity (Max)",
+          "value": "110–120 T/H"
         },
         {
           "icon": "rap",
-          "label": "Capacity of RAP",
-          "value": "50-60 T/H"
+          "label": "RAP Capacity",
+          "value": "50–60 T/H"
         },
         {
           "icon": "mixer",
-          "label": "Capacity of Mixer",
-          "value": "1600 kg"
+          "label": "Mixer Capacity",
+          "value": "1,600 kg"
         },
         {
           "icon": "ratio",
           "label": "RAP Ratio",
-          "value": "10-80%"
+          "value": "10–80%"
         },
         {
           "icon": "power",
-          "label": "Total power",
+          "label": "Total Power",
           "value": "490 kW"
         }
       ],
@@ -165,33 +160,28 @@
       "imageAlt": "ภาพถ่ายจริงแพล้นท์ยางมะตอยเต็มระบบ MODEL PT-2010RAP",
       "specs": [
         {
-          "icon": "capacity",
-          "label": "Total Capacity",
-          "value": "180-200 T/H"
-        },
-        {
           "icon": "virgin",
-          "label": "Capacity of Virgin (Maximum)",
-          "value": "140-160 T/H"
+          "label": "Virgin Capacity (Max)",
+          "value": "140–160 T/H"
         },
         {
           "icon": "rap",
-          "label": "Capacity of RAP",
-          "value": "70-80 T/H"
+          "label": "RAP Capacity",
+          "value": "70–80 T/H"
         },
         {
           "icon": "mixer",
-          "label": "Capacity of Mixer",
-          "value": "2500 kg"
+          "label": "Mixer Capacity",
+          "value": "2,500 kg"
         },
         {
           "icon": "ratio",
           "label": "RAP Ratio",
-          "value": "10-80%"
+          "value": "10–80%"
         },
         {
           "icon": "power",
-          "label": "Total power",
+          "label": "Total Power",
           "value": "780 kW"
         }
       ],
@@ -237,33 +227,28 @@
       "imageAlt": "ภาพถ่ายจริงแพล้นท์ยางมะตอยเต็มระบบ MODEL PT-3015RAP",
       "specs": [
         {
-          "icon": "capacity",
-          "label": "Total Capacity",
-          "value": "300-320 T/H"
-        },
-        {
           "icon": "virgin",
-          "label": "Capacity of Virgin (Maximum)",
-          "value": "230-240 T/H"
+          "label": "Virgin Capacity (Max)",
+          "value": "230–240 T/H"
         },
         {
           "icon": "rap",
-          "label": "Capacity of RAP",
-          "value": "100-120 T/H"
+          "label": "RAP Capacity",
+          "value": "100–120 T/H"
         },
         {
           "icon": "mixer",
-          "label": "Capacity of Mixer",
-          "value": "4000 kg"
+          "label": "Mixer Capacity",
+          "value": "4,000 kg"
         },
         {
           "icon": "ratio",
           "label": "RAP Ratio",
-          "value": "10-80%"
+          "value": "10–80%"
         },
         {
           "icon": "power",
-          "label": "Total power",
+          "label": "Total Power",
           "value": "980 kW"
         }
       ],

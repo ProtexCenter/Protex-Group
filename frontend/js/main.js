@@ -1193,6 +1193,32 @@
         return SPEC_ICONS[keys[idx % keys.length]];
       };
 
+      /* Unified Spec Sheet helpers (single glass sheet, right-aligned tabular values) */
+      const dashRange = (v) => String(v ?? '').replace(/(\d)\s*-\s*(\d)/g, '$1–$2');
+      const isTotalCapacitySpec = (s) =>
+        /^total\s*capacity$/i.test(String(s?.label || '').trim()) || /^recycle\s*asphalt\s*output$/i.test(String(s?.label || '').trim());
+      const specValueHTML = (value) => {
+        const v = dashRange(value).trim();
+        const m = v.match(/^(.*\d[^\s]*)\s+([^\d\s][^\s]*)$/);
+        if (m && /\d/.test(m[1])) {
+          return `${esc(m[1])} <span class="spec-sheet__val-unit">${esc(m[2])}</span>`;
+        }
+        return esc(v);
+      };
+      const specRowsHTML = (specs, iconFn) =>
+        (specs || [])
+          .map(
+            (sp, i) => `
+            <div class="spec-sheet__row">
+              <dt class="spec-sheet__term">
+                <span class="spec-sheet__icon" aria-hidden="true">${iconFn(sp, i)}</span>
+                <span class="spec-sheet__label">${esc(sp.label)}</span>
+              </dt>
+              <dd class="spec-sheet__val">${specValueHTML(sp.value)}</dd>
+            </div>`
+          )
+          .join('');
+
       const fhModels = (plants.models || []).filter((m) => m.category === 'fully-hot');
       let currentFh = fhModels[0] || {};
       let fhCurrentIndex = 0;
@@ -1244,27 +1270,18 @@
                   <h3>${esc(m.name)}</h3>
                   <p class="plant-panel__desc">${esc(m.description || '')}</p>
                 </div>
-                <div class="capacity capacity--hero">
-                  <span class="capacity__eyebrow"><span class="capacity__dot" aria-hidden="true"></span>TOTAL CAPACITY</span>
-                  <div class="capacity__row">
-                    <span class="capacity__num">${esc(m.capacity)}</span>
-                    <span class="capacity__unit">${esc(m.capacityUnit || 'T/H')}</span>
+                <div class="spec-sheet" aria-label="ข้อมูลสเปกทางวิศวกรรม">
+                  <div class="spec-sheet__hero">
+                    <span class="spec-sheet__eyebrow">TOTAL CAPACITY</span>
+                    <div class="spec-sheet__primary">
+                      <span class="spec-sheet__num">${esc(dashRange(m.capacity))}</span>
+                      <span class="spec-sheet__unit">${esc(m.capacityUnit || 'T/H')}</span>
+                    </div>
                   </div>
+                  <dl class="spec-sheet__list">
+                    ${specRowsHTML((m.specs || []).filter((sp) => !isTotalCapacitySpec(sp)), iconForSpec)}
+                  </dl>
                 </div>
-                <dl class="spec-list spec-bento">
-                  ${(m.specs || [])
-                    .map(
-                      (sp, spIdx) => `
-                    <div class="spec-tile">
-                      <span class="spec-tile__icon" aria-hidden="true">${iconForSpec(sp, spIdx)}</span>
-                      <div class="spec-tile__body">
-                        <dt>${esc(sp.label)}</dt>
-                        <dd>${esc(sp.value)}</dd>
-                      </div>
-                    </div>`
-                    )
-                    .join('')}
-                </dl>
                 <div class="plant-panel__actions">
                   <a href="design-plant.html?model=${encodeURIComponent(m.id)}" class="btn btn--red">
                     <span>ออกแบบรุ่นนี้</span>
@@ -1549,21 +1566,15 @@
         if (reDesc) reDesc.textContent = m.description;
         const reSpecs = document.getElementById('reSpecs');
         if (reSpecs) {
-          reSpecs.className = 'spec-list spec-bento';
-          reSpecs.innerHTML = (m.specs || [])
-            .map((s, idx) => {
-              const iconSvg = RE_SPEC_ICONS[s.icon] || RE_SPEC_ICONS.default;
-              const isHighlight = idx === 0 && (m.specs.length % 2 !== 0);
-              return `
-              <div class="spec-tile${isHighlight ? ' spec-tile--featured' : ''}">
-                <span class="spec-tile__icon" aria-hidden="true">${iconSvg}</span>
-                <div class="spec-tile__body">
-                  <dt>${esc(s.label)}</dt>
-                  <dd>${esc(s.value)}</dd>
-                </div>
-              </div>`;
-            })
-            .join('');
+          const reCapNum = document.getElementById('reCapNum');
+          const reCapUnit = document.getElementById('reCapUnit');
+          if (reCapNum) reCapNum.textContent = dashRange(m.capacity || '');
+          if (reCapUnit) reCapUnit.textContent = m.capacityUnit || 't/h';
+          reSpecs.className = 'spec-sheet__list';
+          reSpecs.innerHTML = specRowsHTML(
+            (m.specs || []).filter((s) => !isTotalCapacitySpec(s)),
+            (s) => RE_SPEC_ICONS[s.icon] || RE_SPEC_ICONS.default
+          );
         }
         const reConfigLink = document.getElementById('reConfigLink');
         if (reConfigLink) reConfigLink.href = `design-plant.html?model=${encodeURIComponent(m.id)}`;
