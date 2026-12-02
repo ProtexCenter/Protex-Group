@@ -9768,8 +9768,8 @@ main>.section--tight:last-of-type {
 }
 
 .contact-card__icon {
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   border-radius: 14px;
   display: grid;
   place-items: center;
@@ -9778,9 +9778,32 @@ main>.section--tight:last-of-type {
   border: 1px solid rgba(220, 38, 38, 0.2);
 }
 
-.contact-card__icon svg {
-  width: 20px;
-  height: 20px;
+.contact-card__icon svg,
+.contact-card__icon iconify-icon {
+  width: 22px;
+  height: 22px;
+  font-size: 22px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.contact-card__icon--line {
+  color: #06C755;
+  background: rgba(6, 199, 85, 0.12);
+  border-color: rgba(6, 199, 85, 0.28);
+}
+
+.contact-card__icon--line iconify-icon {
+  width: 24px;
+  height: 24px;
+  font-size: 24px;
+}
+
+.contact-card__icon--email {
+  background: rgba(255, 255, 255, 0.9);
+  border-color: rgba(220, 38, 38, 0.18);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
 }
 
 .contact-card__body {
