@@ -639,8 +639,8 @@
             window.PTX_API_BASE
               ? String(window.PTX_API_BASE).replace(/\/+$/, '')
               : loc.port && loc.port !== '3000' && loc.protocol === 'http:'
-              ? `http://${loc.hostname}:3000`
-              : '';
+                ? `http://${loc.hostname}:3000`
+                : '';
           const res = await fetch(`${loginBase}/api/admin/login`, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -657,7 +657,7 @@
             sessionStorage.setItem('ptx_admin_token', data.token);
             sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
             sessionStorage.setItem('ptx_admin_auth', '1');
-          } catch (err) {}
+          } catch (err) { }
           closeModal(modal);
           showToast('ยืนยันสิทธิ์สำเร็จ กำลังเข้าสู่ PROTEX Admin Dashboard… (เซสชัน 5 ชั่วโมง)');
           setTimeout(() => {
@@ -673,7 +673,7 @@
               sessionStorage.setItem('ptx_admin_token', 'local-admin-token');
               sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
               sessionStorage.setItem('ptx_admin_auth', '1');
-            } catch (err) {}
+            } catch (err) { }
             closeModal(modal);
             window.location.href = 'admin.html';
           } else {
@@ -1015,11 +1015,10 @@
         return `
         <article class="promo-card ${hero ? 'promo-card--hero' : ''} ${span === 6 ? 'is-full' : ''} glass" style="--span:${span}" data-promo-slot="${esc(b.slot || '')}">
           <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" style="--promo-mobile-ratio:${slotRatio}" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'โปรโมชั่น PROTEX')}">
-            ${
-              hasImg
-                ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'โปรโมชั่น PROTEX')}" loading="lazy" decoding="async">`
-                : `<img class="promo-art__plant" src="${plantArt}" alt="" loading="lazy">`
-            }
+            ${hasImg
+            ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'โปรโมชั่น PROTEX')}" loading="lazy" decoding="async">`
+            : `<img class="promo-art__plant" src="${plantArt}" alt="" loading="lazy">`
+          }
             <div class="promo-art__foot">
               <span class="promo-art__go" aria-hidden="true">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M5 12h14m-6-6 6 6-6 6"/></svg>
@@ -1058,7 +1057,7 @@
         const parsed = JSON.parse(raw);
         if (parsed && typeof parsed === 'object') return parsed;
       }
-    } catch (e) {}
+    } catch (e) { }
     return null;
   }
 
@@ -1087,18 +1086,18 @@
           plants = pData;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (!plants) {
       try {
         const localRes = await fetch(`../backend/data/plants.json?_t=${Date.now()}`, { cache: 'no-store' });
         if (localRes.ok) plants = await localRes.json();
-      } catch (e2) {}
+      } catch (e2) { }
       if (!plants) {
         try {
           const staticRes = await fetch(`data/plants.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (staticRes.ok) plants = await staticRes.json();
-        } catch (e3) {}
+        } catch (e3) { }
       }
     }
 
@@ -1111,30 +1110,30 @@
           promos = prData;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     if (!promos) {
       try {
         const localPr = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
         if (localPr.ok) promos = await localPr.json();
-      } catch (e2) {}
+      } catch (e2) { }
       if (!promos) {
         try {
           const staticPr = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (staticPr.ok) promos = await staticPr.json();
-        } catch (e3) {}
+        } catch (e3) { }
       }
     }
 
     // Sync fresh server data to localStorage so every machine and future offline visit stays 100% identical
     if (plants && Array.isArray(plants.models) && plants.models.length) {
-      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'plants', JSON.stringify(plants)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'plants', JSON.stringify(plants)); } catch (e) { }
     } else {
       plants = getStoredCollection('plants') || { categories: {}, models: [] };
     }
 
     if (promos && Array.isArray(promos.banners) && promos.banners.length) {
-      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(promos)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(promos)); } catch (e) { }
     } else {
       promos = getStoredCollection('promotions') || { banners: [], campaigns: [], videos: [], partsMarquee: [], social: [] };
     }
@@ -1657,24 +1656,24 @@
             data = fetched;
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (!data) {
         try {
           const localRes = await fetch(`../backend/data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (localRes.ok) data = await localRes.json();
-        } catch (e2) {}
+        } catch (e2) { }
         if (!data || !data.banners || !data.banners.length) {
           try {
             const staticRes = await fetch(`data/promotions.json?_t=${Date.now()}`, { cache: 'no-store' });
             if (staticRes.ok) data = await staticRes.json();
-          } catch (e3) {}
+          } catch (e3) { }
         }
       }
 
       // Sync fresh server data to localStorage so every machine stays 100% identical
       if (data && Array.isArray(data.banners) && data.banners.length) {
-        try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(data)); } catch (e) {}
+        try { localStorage.setItem(STORAGE_KEY_PREFIX + 'promotions', JSON.stringify(data)); } catch (e) { }
       } else {
         data = getStoredCollection('promotions') || { banners: [], campaigns: [] };
       }
@@ -1909,23 +1908,23 @@
     try {
       const res = await fetch(`${apiBase}/api/locations?_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) locs = await res.json();
-    } catch (e) {}
+    } catch (e) { }
 
     if (!locs) {
       try {
         const localRes = await fetch(`../backend/data/locations.json?_t=${Date.now()}`, { cache: 'no-store' });
         if (localRes.ok) locs = await localRes.json();
-      } catch (err) {}
+      } catch (err) { }
       if (!locs) {
         try {
           const staticRes = await fetch(`data/locations.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (staticRes.ok) locs = await staticRes.json();
-        } catch (err2) {}
+        } catch (err2) { }
       }
     }
 
     if (locs && locs.installations) {
-      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'locations', JSON.stringify(locs)); } catch (e) {}
+      try { localStorage.setItem(STORAGE_KEY_PREFIX + 'locations', JSON.stringify(locs)); } catch (e) { }
       return locs;
     }
 
@@ -2163,7 +2162,7 @@
           const list = Array.isArray(data?.items) ? data.items : [];
           return list.filter((j) => (j.status || 'active') === 'active');
         }
-      } catch (e) {}
+      } catch (e) { }
       try {
         const res = await fetch(`data/jobs.json?t=${Date.now()}`, { cache: 'no-store' });
         if (res.ok) {
@@ -2171,7 +2170,7 @@
           const list = Array.isArray(data?.items) ? data.items : [];
           return list.filter((j) => (j.status || 'active') === 'active');
         }
-      } catch (e) {}
+      } catch (e) { }
       return [];
     };
 
@@ -2220,14 +2219,6 @@
     const renderEmptyState = () => {
       container.innerHTML = `
         <div class="careers-empty glass">
-          <div class="careers-empty__eyebrow">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <rect x="2" y="7" width="20" height="14" rx="2" />
-              <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
-              <path d="M2 12h20" />
-            </svg>
-            <span>RECRUITMENT STATUS</span>
-          </div>
           <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex000</h3>
           <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
           <div class="careers-empty__actions">
@@ -2251,31 +2242,29 @@
       const currentJob = activeJobs.find((j) => j.id === selectedJobId) || activeJobs[0];
 
       container.innerHTML = `
-        ${
-          activeJobs.length > 1
-            ? `<div class="careers-tabs" role="tablist" aria-label="เลือกตำแหน่งงานที่เปิดรับสมัคร">
+        ${activeJobs.length > 1
+          ? `<div class="careers-tabs" role="tablist" aria-label="เลือกตำแหน่งงานที่เปิดรับสมัคร">
                  ${activeJobs
-                   .map(
-                     (j) => `
+            .map(
+              (j) => `
                    <button type="button" class="careers-tab ${j.id === currentJob.id ? 'is-active' : ''}" role="tab" aria-selected="${j.id === currentJob.id}" data-select-job="${esc(j.id)}">
                      <span>${esc(j.title)}</span>
                    </button>`
-                   )
-                   .join('')}
+            )
+            .join('')}
                </div>`
-            : ''
+          : ''
         }
 
         <div class="careers-layout">
           <!-- Left Column: Job Poster & Details -->
           <article class="career-job-card glass">
-            ${
-              currentJob.image
-                ? `<div class="career-job-card__media">
+            ${currentJob.image
+          ? `<div class="career-job-card__media">
                      <img src="${esc(currentJob.image)}" alt="${esc(currentJob.title)}" loading="lazy" decoding="async">
                    </div>`
-                : ''
-            }
+          : ''
+        }
             <div class="career-job-card__body">
               <div class="career-job-card__meta">
                 <span class="chip chip--red">เปิดรับสมัคร</span>
@@ -2289,7 +2278,6 @@
           <!-- Right Column: Liquid Glass Application Form -->
           <article class="career-form-card glass">
             <div class="career-form-card__head">
-              <span class="chip chip--red">ONLINE APPLICATION</span>
               <h3 class="h2">กรอกใบสมัครงานออนไลน์</h3>
               <p class="muted">สมัครตำแหน่ง: <strong id="careerSelectedJobLabel">${esc(currentJob.title)}</strong></p>
             </div>
@@ -2473,7 +2461,7 @@
             return;
           }
 
-          try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) {}
+          try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) { }
           applyForm.reset();
           portfolioDataUrl = '';
           portfolioFilename = '';
