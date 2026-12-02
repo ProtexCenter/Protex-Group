@@ -1,0 +1,18 @@
+{
+  "officeNetworkName": "PROTEX_5G",
+  "trustedIps": [
+    "127.0.0.1",
+    "::1"
+  ],
+  "trustedSubnets": [
+    "192.168.0.0/16",
+    "10.0.0.0/8",
+    "172.16.0.0/12"
+  ],
+  "officeAccessKey": "PROTEX_5G_OFFICE_2026",
+  "watermarkEnabled": true,
+  "watermarkText": "PROTEX GROUP • OFFICIAL PROPERTY",
+  "watermarkSubtext": "หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล",
+  "watermarkOpacity": 0.24,
+  "updatedAt": "2026-12-02T07:45:00.000Z"
+}

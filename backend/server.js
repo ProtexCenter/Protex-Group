@@ -12,6 +12,27 @@ const path = require('path');
 const fs = require('fs/promises');
 const crypto = require('crypto');
 
+const {
+  OFFICE_COOKIE_NAME,
+  OFFICE_COOKIE_TTL_MS,
+  getSecurityConfig,
+  saveSecurityConfig,
+  createOfficeTrustToken,
+  evaluateNetworkContext,
+} = require('./security/config');
+const {
+  securityHeadersMiddleware,
+  blockSensitiveFilesMiddleware,
+  sanitizeInputMiddleware,
+  createRateLimiter,
+  recordAdminAudit,
+  readRecentAdminAudits,
+} = require('./security/hardening');
+const {
+  serveProtectedImage,
+  protectedImagesMiddleware,
+} = require('./security/watermark');
+
 const MIME = {
   '.html': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
@@ -227,10 +248,13 @@ const ADMIN_SESSION_DURATION_MS = 5 * 60 * 60 * 1000; // 5 hours in milliseconds
 const activeTokens = new Map(); // token -> expiresAt (timestamp)
 
 app.disable('x-powered-by');
+app.use(securityHeadersMiddleware);
+app.use(blockSensitiveFilesMiddleware);
 app.use(express.json({ limit: '50mb' }));
 if (typeof express.urlencoded === 'function') {
   app.use(express.urlencoded({ extended: true, limit: '50mb' }));
 }
+app.use(sanitizeInputMiddleware);
 
 const TMP_DATA_DIR = path.join('/tmp', 'protex-cms-data');
 
@@ -240,24 +264,69 @@ fs.mkdir(UPLOADS_DIR, { recursive: true }).catch(() => {});
 fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true }).catch(() => {});
 fs.mkdir(TMP_DATA_DIR, { recursive: true }).catch(() => {});
 
-/* Global CORS & Preflight Handling for Live Server (5500, 3000, 8080, etc.) */
+/* Restricted CORS & Preflight Handling (Same-Origin, Local Dev, and Official Domains only) */
+const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?(protexgroup2002\.com|vercel\.app)$/i;
 app.use((req, res, next) => {
-  res.set('Access-Control-Allow-Origin', req.headers.origin || '*');
+  const origin = req.headers && req.headers.origin;
+  if (origin && ALLOWED_ORIGIN_RE.test(origin)) {
+    res.set('Access-Control-Allow-Origin', origin);
+    res.set('Access-Control-Allow-Credentials', 'true');
+    res.set('Vary', 'Origin');
+  }
   res.set('Access-Control-Allow-Methods', 'GET, POST, PUT, PATCH, DELETE, OPTIONS');
-  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
-  res.set('Access-Control-Allow-Credentials', 'true');
+  res.set('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With, X-Protex-Office-Token, X-Protex-Preview-External');
   if (req.method === 'OPTIONS') {
     return res.status(204).end();
   }
   next();
 });
 
+/* Sliding-Window Rate Limiters */
+const adminLoginLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 10,
+  keyPrefix: 'adm-login',
+  message: 'พยายามเข้าสู่ระบบผู้ดูแลหลายครั้งเกินไป กรุณารอ 15 นาทีแล้วลองใหม่อีกครั้ง',
+});
+const officeVerifyLimiter = createRateLimiter({
+  windowMs: 15 * 60 * 1000,
+  max: 12,
+  keyPrefix: 'office-verify',
+  message: 'พยายามยืนยันเครือข่าย Office หลายครั้งเกินไป กรุณารอสักครู่แล้วลองใหม่',
+});
+const publicFormLimiter = createRateLimiter({
+  windowMs: 10 * 60 * 1000,
+  max: 25,
+  keyPrefix: 'pub-form',
+  message: 'ส่งข้อมูลถี่เกินไป กรุณารอสักครู่แล้วลองใหม่อีกครั้ง',
+});
+
+function isHttpsRequest(req) {
+  return Boolean(
+    req.secure ||
+    (req.headers && String(req.headers['x-forwarded-proto'] || '').toLowerCase() === 'https')
+  );
+}
+
+function buildCookieString(name, value, { maxAge = 0, sameSite = 'Strict', req } = {}) {
+  const secureFlag = isHttpsRequest(req) ? '; Secure' : '';
+  return `${name}=${encodeURIComponent(value)}; Path=/; HttpOnly; SameSite=${sameSite}; Max-Age=${maxAge}${secureFlag}`;
+}
+
 /* Global API No-Cache Security & Real-Time Sync Policy */
 app.use('/api', (req, res, next) => {
-  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+  res.set('Cache-Control', 'no-store, no-cache, must-revalidate, private');
   res.set('Pragma', 'no-cache');
   res.set('Expires', '0');
   res.set('Surrogate-Control', 'no-store');
+  next();
+});
+
+/* Audit all mutating Admin API requests */
+app.use('/api/admin', (req, res, next) => {
+  if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !req.path.endsWith('/login')) {
+    recordAdminAudit(req, 'admin_mutation', { route: req.path }).catch(() => {});
+  }
   next();
 });
 
@@ -376,13 +445,24 @@ async function writeJSON(name, data) {
     await fs.rename(tempFile, filePath);
   } catch (diskErr) {}
 
-  // 3. Also keep frontend/data/ mirror synced on disk when writable
-  try {
-    await fs.mkdir(FRONTEND_DATA_DIR, { recursive: true });
-    const frontTemp = `${frontFilePath}.tmp.${Date.now()}`;
-    await fs.writeFile(frontTemp, content, 'utf8');
-    await fs.rename(frontTemp, frontFilePath);
-  } catch (frontErr) {}
+  // 3. Mirror ONLY public collections to frontend/data/ (NEVER mirror private data or secrets)
+  const PRIVATE_COLLECTIONS = new Set(['orders', 'quotations', 'job-applications', 'security-config']);
+  if (!PRIVATE_COLLECTIONS.has(name)) {
+    try {
+      let publicContent = content;
+      if (name === 'site-settings' && data && typeof data === 'object') {
+        const sanitizedPublic = { ...data };
+        delete sanitizedPublic.adminPassword;
+        delete sanitizedPublic.gmailAppPassword;
+        delete sanitizedPublic.smtpUser;
+        publicContent = `${JSON.stringify(sanitizedPublic, null, 2)}\n`;
+      }
+      await fs.mkdir(FRONTEND_DATA_DIR, { recursive: true });
+      const frontTemp = `${frontFilePath}.tmp.${Date.now()}`;
+      await fs.writeFile(frontTemp, publicContent, 'utf8');
+      await fs.rename(frontTemp, frontFilePath);
+    } catch (frontErr) {}
+  }
 }
 
 const asyncRoute = (fn) => (req, res, next) => Promise.resolve(fn(req, res, next)).catch(next);
@@ -438,13 +518,6 @@ async function verifyAdminRequest(req) {
     return { ok: true, expiresAt: cachedExpiry };
   }
 
-  // Graceful local token support (e.g. static preview or local dev gateway)
-  if (token === 'local-admin-token') {
-    const localExpiresAt = Date.now() + ADMIN_SESSION_DURATION_MS;
-    activeTokens.set(token, localExpiresAt);
-    return { ok: true, expiresAt: localExpiresAt };
-  }
-
   try {
     const decoded = Buffer.from(token, 'base64url').toString('utf8');
     const parts = decoded.split(':');
@@ -483,7 +556,9 @@ async function verifyAdminRequest(req) {
       .update(payload)
       .digest('hex');
 
-    if (sig !== expected) {
+    const sigBuf = Buffer.from(sig, 'utf8');
+    const expBuf = Buffer.from(expected, 'utf8');
+    if (sigBuf.length !== expBuf.length || !crypto.timingSafeEqual(sigBuf, expBuf)) {
       return { ok: false, code: 'INVALID_TOKEN', message: 'โทเค็นไม่ถูกต้อง' };
     }
 
@@ -508,18 +583,22 @@ async function requireAdmin(req, res, next) {
 }
 
 /* ---------------------------- Admin Auth APIs ---------------------------- */
-app.post('/api/admin/login', asyncRoute(async (req, res) => {
+app.post('/api/admin/login', adminLoginLimiter, asyncRoute(async (req, res) => {
   const { password = '' } = req.body || {};
   const settings = await readJSON('site-settings').catch(() => ({ adminPassword: 'Protex@2026' }));
-  const actualPassword = settings.adminPassword || 'Protex@2026';
+  const actualPassword = String(settings.adminPassword || 'Protex@2026');
+  const providedBuf = Buffer.from(String(password).trim(), 'utf8');
+  const actualBuf = Buffer.from(actualPassword, 'utf8');
 
-  if (String(password).trim() !== actualPassword) {
+  if (providedBuf.length !== actualBuf.length || !crypto.timingSafeEqual(providedBuf, actualBuf)) {
+    await recordAdminAudit(req, 'admin_login_failed');
     return res.status(401).json({ ok: false, message: 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง' });
   }
 
   const { token, issuedAt, expiresAt } = generateAdminToken(actualPassword);
   const maxAgeSec = Math.floor(ADMIN_SESSION_DURATION_MS / 1000); // 18,000s = 5 hours
-  res.set('Set-Cookie', `ptx_admin_token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`);
+  res.set('Set-Cookie', buildCookieString('ptx_admin_token', token, { maxAge: maxAgeSec, sameSite: 'Strict', req }));
+  await recordAdminAudit(req, 'admin_login_success');
   res.json({
     ok: true,
     token,
@@ -553,7 +632,8 @@ app.post('/api/admin/logout', (req, res) => {
   const cookies = parseCookies(req);
   const token = bearer || cookies.ptx_admin_token || '';
   if (token) activeTokens.delete(token);
-  res.set('Set-Cookie', 'ptx_admin_token=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  res.set('Set-Cookie', buildCookieString('ptx_admin_token', '', { maxAge: 0, sameSite: 'Strict', req }));
+  recordAdminAudit(req, 'admin_logout').catch(() => {});
   res.json({ ok: true });
 });
 
@@ -576,7 +656,8 @@ app.post('/api/admin/password', requireAdmin, asyncRoute(async (req, res) => {
   activeTokens.clear();
   const { token, issuedAt, expiresAt } = generateAdminToken(settings.adminPassword);
   const maxAgeSec = Math.floor(ADMIN_SESSION_DURATION_MS / 1000);
-  res.set('Set-Cookie', `ptx_admin_token=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${maxAgeSec}`);
+  res.set('Set-Cookie', buildCookieString('ptx_admin_token', token, { maxAge: maxAgeSec, sameSite: 'Strict', req }));
+  await recordAdminAudit(req, 'admin_password_changed');
   res.json({
     ok: true,
     token,
@@ -585,6 +666,102 @@ app.post('/api/admin/password', requireAdmin, asyncRoute(async (req, res) => {
     expiresIn: ADMIN_SESSION_DURATION_MS,
     message: 'เปลี่ยนรหัสผ่านแอดมินเรียบร้อยแล้ว',
   });
+}));
+
+/* ---------------------------- Security, Office Network (`PROTEX_5G`) & Protected Media APIs ---------------------------- */
+app.get('/api/security/network-context', asyncRoute(async (req, res) => {
+  const ctx = await evaluateNetworkContext(req);
+  res.json({
+    ok: true,
+    trustedOffice: ctx.trustedOffice,
+    networkName: ctx.networkName,
+    reason: ctx.reason,
+    watermarkEnabled: ctx.watermarkEnabled,
+    watermarkText: ctx.watermarkText,
+    expiresAt: ctx.expiresAt || null,
+  });
+}));
+
+app.post('/api/security/office-verify', officeVerifyLimiter, asyncRoute(async (req, res) => {
+  const { accessKey = '' } = req.body || {};
+  const cfg = await getSecurityConfig();
+  const providedBuf = Buffer.from(String(accessKey).trim(), 'utf8');
+  const expectedBuf = Buffer.from(String(cfg.officeAccessKey || '').trim(), 'utf8');
+
+  if (!expectedBuf.length || providedBuf.length !== expectedBuf.length || !crypto.timingSafeEqual(providedBuf, expectedBuf)) {
+    await recordAdminAudit(req, 'office_verify_failed');
+    return res.status(401).json({
+      ok: false,
+      message: `รหัสยืนยันเครือข่าย Office (${cfg.officeNetworkName}) ไม่ถูกต้อง`,
+    });
+  }
+
+  const { token, expiresAt } = createOfficeTrustToken(cfg.officeNetworkName);
+  const maxAgeSec = Math.floor(OFFICE_COOKIE_TTL_MS / 1000);
+  res.set('Set-Cookie', buildCookieString(OFFICE_COOKIE_NAME, token, { maxAge: maxAgeSec, sameSite: 'Lax', req }));
+  await recordAdminAudit(req, 'office_verify_success', { networkName: cfg.officeNetworkName });
+  res.json({
+    ok: true,
+    trustedOffice: true,
+    networkName: cfg.officeNetworkName,
+    expiresAt,
+    message: `ยืนยันอุปกรณ์ในเครือข่าย ${cfg.officeNetworkName} สำเร็จ — ปลดล็อกภาพต้นฉบับแบบไม่มีลายน้ำแล้ว`,
+  });
+}));
+
+app.post('/api/security/office-revoke', (req, res) => {
+  res.set('Set-Cookie', buildCookieString(OFFICE_COOKIE_NAME, '', { maxAge: 0, sameSite: 'Lax', req }));
+  res.json({ ok: true, trustedOffice: false });
+});
+
+app.get('/api/media', asyncRoute(async (req, res) => {
+  const src = String((req.query && req.query.src) || '').trim();
+  if (!src) return res.status(400).json({ ok: false, message: 'Missing src parameter' });
+  return serveProtectedImage(req, res, src);
+}));
+
+app.get('/api/admin/security-config', requireAdmin, asyncRoute(async (req, res) => {
+  const cfg = await getSecurityConfig(true);
+  const netCtx = await evaluateNetworkContext(req);
+  res.json({
+    ok: true,
+    config: {
+      officeNetworkName: cfg.officeNetworkName,
+      trustedIps: cfg.trustedIps,
+      trustedSubnets: cfg.trustedSubnets,
+      watermarkEnabled: cfg.watermarkEnabled,
+      watermarkText: cfg.watermarkText,
+      watermarkSubtext: cfg.watermarkSubtext,
+      watermarkOpacity: cfg.watermarkOpacity,
+      updatedAt: cfg.updatedAt || null,
+    },
+    currentClientIp: netCtx.ip,
+    currentTrustedOffice: netCtx.trustedOffice,
+  });
+}));
+
+app.put('/api/admin/security-config', requireAdmin, asyncRoute(async (req, res) => {
+  const saved = await saveSecurityConfig(req.body || {});
+  await recordAdminAudit(req, 'security_config_updated', { officeNetworkName: saved.officeNetworkName });
+  res.json({
+    ok: true,
+    config: {
+      officeNetworkName: saved.officeNetworkName,
+      trustedIps: saved.trustedIps,
+      trustedSubnets: saved.trustedSubnets,
+      watermarkEnabled: saved.watermarkEnabled,
+      watermarkText: saved.watermarkText,
+      watermarkSubtext: saved.watermarkSubtext,
+      watermarkOpacity: saved.watermarkOpacity,
+      updatedAt: saved.updatedAt,
+    },
+  });
+}));
+
+app.get('/api/admin/audit-logs', requireAdmin, asyncRoute(async (req, res) => {
+  const limit = Math.min(200, Math.max(10, Number(req.query && req.query.limit) || 50));
+  const items = await readRecentAdminAudits(limit);
+  res.json({ ok: true, items });
 }));
 
 /* ---------------------------- Admin Image Upload API ---------------------------- */
@@ -1207,8 +1384,8 @@ async function handleCreateQuotation(req, res) {
   });
 }
 
-app.post('/api/quotations', asyncRoute(handleCreateQuotation));
-app.post('/api/quote', asyncRoute(handleCreateQuotation));
+app.post('/api/quotations', publicFormLimiter, asyncRoute(handleCreateQuotation));
+app.post('/api/quote', publicFormLimiter, asyncRoute(handleCreateQuotation));
 
 /* ---------------------------- Admin Quotations Management APIs ---------------------------- */
 app.get('/api/admin/quotations', requireAdmin, asyncRoute(async (req, res) => {
@@ -1607,7 +1784,7 @@ function recalculateOrderTotals(lines = [], discountAmount = 0, shippingFee = 0)
   };
 }
 
-app.post('/api/orders', asyncRoute(async (req, res) => {
+app.post('/api/orders', publicFormLimiter, asyncRoute(async (req, res) => {
   const { customer = {}, items = [], plant = null, source = 'website_cart' } = req.body || {};
   const name = String(customer.name || '').trim();
   const phone = String(customer.phone || '').trim();
@@ -2015,7 +2192,7 @@ app.delete('/api/admin/jobs/:id', requireAdmin, asyncRoute(async (req, res) => {
   res.json({ ok: true, message: 'ลบประกาศรับสมัครงานเรียบร้อยแล้ว', items: nextItems });
 }));
 
-app.post('/api/job-applications', asyncRoute(async (req, res) => {
+app.post('/api/job-applications', publicFormLimiter, asyncRoute(async (req, res) => {
   const body = req.body || {};
   const fullName = String(body.fullName || '').trim();
   const email = String(body.email || '').trim();
@@ -2185,7 +2362,7 @@ app.post('/api/admin/test-smtp', requireAdmin, asyncRoute(async (req, res) => {
 }));
 
 /* ---------------------------- Contact Inquiry ---------------------------- */
-app.post('/api/inquiry', asyncRoute(async (req, res) => {
+app.post('/api/inquiry', publicFormLimiter, asyncRoute(async (req, res) => {
   const body = req.body || {};
   const name = String(body.name || '').trim();
   const company = String(body.company || '').trim();
@@ -2234,13 +2411,14 @@ app.get('/api/:collection', asyncRoute(async (req, res) => {
 
 app.use('/api', (req, res) => res.status(404).json({ ok: false, message: 'Not found' }));
 
-/* ---------------------------- Static frontend ---------------------------- */
-app.use(express.static(FRONTEND_DIR, { extensions: ['html'], maxAge: 0, etag: true }));
+/* ---------------------------- Network-Aware Protected Images + Static Frontend ---------------------------- */
+app.use(protectedImagesMiddleware);
+app.use(express.static(FRONTEND_DIR, { extensions: ['html'], maxAge: 0, etag: true, dotfiles: 'deny' }));
 
 app.use((req, res) => res.status(404).sendFile(path.join(FRONTEND_DIR, 'index.html')));
 
 app.use((err, req, res, next) => { // eslint-disable-line no-unused-vars
-  console.error(err);
+  // Never expose stack traces or internal file paths to clients
   const status = err instanceof SyntaxError ? 400 : 500;
   res.status(status).json({ ok: false, message: status === 400 ? 'ข้อมูลที่ส่งมาไม่ถูกต้อง' : 'เซิร์ฟเวอร์ขัดข้อง กรุณาลองใหม่' });
 });

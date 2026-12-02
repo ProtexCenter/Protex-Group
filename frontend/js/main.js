@@ -643,6 +643,7 @@
                 : '';
           const res = await fetch(`${loginBase}/api/admin/login`, {
             method: 'POST',
+            credentials: 'include',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({ password: pwd }),
           });
@@ -664,21 +665,7 @@
             window.location.href = 'admin.html';
           }, 320);
         } catch (netErr) {
-          // Offline / Static preview fallback
-          const savedCustomPass = localStorage.getItem('ptx_cms_custom_pass') || 'Protex@2026';
-          if (pwd === savedCustomPass) {
-            const sessionDurationMs = 5 * 60 * 60 * 1000;
-            const expiresAt = Date.now() + sessionDurationMs;
-            try {
-              sessionStorage.setItem('ptx_admin_token', 'local-admin-token');
-              sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
-              sessionStorage.setItem('ptx_admin_auth', '1');
-            } catch (err) { }
-            closeModal(modal);
-            window.location.href = 'admin.html';
-          } else {
-            errEl.textContent = 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง';
-          }
+          errEl.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ยืนยันตัวตนได้ กรุณาลองใหม่อีกครั้ง';
         }
       });
     }

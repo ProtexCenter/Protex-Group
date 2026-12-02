@@ -2,7 +2,7 @@
  * ============================================================================
  * PROTEX ADMIN DASHBOARD (FULL CMS) — `admin-dashboard.js`
  * - Complete 8-Module Content Management System in iOS 27 Liquid Glass style
- * - Protected by Admin Security Gateway (`Protex@2026` default, changeable)
+ * - Protected by Closed-System Server-Verified Admin Security Gateway
  * - Real Drag & Drop Image Upload (`POST /api/admin/upload`) + Instant Live Save
  * ============================================================================
  */
@@ -201,10 +201,7 @@
 
   function authHeaders() {
     const h = { 'Content-Type': 'application/json' };
-    const tok =
-      state.token ||
-      sessionStorage.getItem('ptx_admin_token') ||
-      (sessionStorage.getItem('ptx_admin_auth') === '1' ? 'local-admin-token' : '');
+    const tok = state.token || sessionStorage.getItem('ptx_admin_token') || '';
     if (tok) h.Authorization = `Bearer ${tok}`;
     return h;
   }
@@ -318,25 +315,18 @@
       }
     } catch (e) { }
 
-    // 2. Fallback to static JSON file in backend/data/ or frontend data/
-    try {
-      const localRes = await fetch(`../backend/data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (localRes.ok) {
-        const data = await localRes.json();
-        if (data && typeof data === 'object') {
-          return wrapData(data);
+    // 2. Fallback to static public JSON only for non-transactional collections (never orders/quotations/job-applications)
+    if (!isTransactional) {
+      try {
+        const staticRes = await fetch(`data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (staticRes.ok) {
+          const data = await staticRes.json();
+          if (data && typeof data === 'object') {
+            return wrapData(data);
+          }
         }
-      }
-    } catch (e2) { }
-    try {
-      const staticRes = await fetch(`data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
-      if (staticRes.ok) {
-        const data = await staticRes.json();
-        if (data && typeof data === 'object') {
-          return wrapData(data);
-        }
-      }
-    } catch (e3) { }
+      } catch (e3) { }
+    }
 
     // 3. Fallback to client localStorage only if network/server is completely unavailable (Offline mode)
     if (!isTransactional) {
@@ -7125,34 +7115,39 @@
       sessionStorage.setItem('ptx_admin_auth', '1');
     } catch (e) { }
 
-    // Verify token with backend if live token exists
-    if (state.token && state.token !== 'local-admin-token') {
-      try {
-        const res = await fetch(`${getApiBase()}/api/admin/verify`, { headers: authHeaders() });
-        const out = await res.json().catch(() => ({}));
-        if (res.ok && out.ok) {
-          if (out.expiresAt) {
-            state.expiresAt = Number(out.expiresAt);
-            sessionStorage.setItem('ptx_admin_expires_at', String(state.expiresAt));
-          }
-          unlockDashboard();
-          return;
+    // Closed-System Verification: ALWAYS verify token with server before unlocking
+    try {
+      const res = await fetch(`${getApiBase()}/api/admin/verify`, {
+        credentials: 'include',
+        cache: 'no-store',
+        headers: authHeaders(),
+      });
+      const out = await res.json().catch(() => ({}));
+      if (res.ok && out.ok) {
+        if (out.expiresAt) {
+          state.expiresAt = Number(out.expiresAt);
+          sessionStorage.setItem('ptx_admin_expires_at', String(state.expiresAt));
         }
-        if (res.status === 401 && out.code === 'SESSION_EXPIRED') {
-          triggerSessionExpired('ครบกำหนดเวลาใช้งาน 5 ชั่วโมงแล้ว ระบบได้ทำการออกจากระบบอัตโนมัติเพื่อความปลอดภัย กรุณาพิมพ์ adminprotex ที่ช่องค้นหาเพื่อเข้าสู่ระบบใหม่อีกครั้ง');
-          return;
-        }
-        // Server returned another code or temporary issue: keep tab session alive without logout!
-        unlockDashboard();
-        return;
-      } catch (e) {
-        // Offline / network failure: keep valid tab session
         unlockDashboard();
         return;
       }
+      if (res.status === 401 && out.code === 'SESSION_EXPIRED') {
+        triggerSessionExpired('ครบกำหนดเวลาใช้งาน 5 ชั่วโมงแล้ว ระบบได้ทำการออกจากระบบอัตโนมัติเพื่อความปลอดภัย กรุณาพิมพ์ adminprotex ที่ช่องค้นหาเพื่อเข้าสู่ระบบใหม่อีกครั้ง');
+        return;
+      }
+      // Server explicitly rejected token -> lock closed system immediately
+      try {
+        sessionStorage.removeItem('ptx_admin_token');
+        sessionStorage.removeItem('ptx_admin_expires_at');
+        sessionStorage.removeItem('ptx_admin_auth');
+      } catch (_) {}
+      state.token = '';
+      lockDashboard();
+      return;
+    } catch (e) {
+      lockDashboard();
+      return;
     }
-
-    unlockDashboard();
   }
 
   function initEvents() {
@@ -7188,6 +7183,7 @@
       try {
         const res = await fetch(`${getApiBase()}/api/admin/login`, {
           method: 'POST',
+          credentials: 'include',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ password: pwd }),
         });
@@ -7209,23 +7205,7 @@
         showToast('ยินดีต้อนรับสู่ PROTEX Admin Dashboard (เซสชัน 5 ชั่วโมง)');
         unlockDashboard();
       } catch (netErr) {
-        const savedPass = localStorage.getItem('ptx_cms_custom_pass') || 'Protex@2026';
-        if (pwd === savedPass) {
-          const expiresAt = Date.now() + ADMIN_SESSION_MS;
-          state.token = 'local-admin-token';
-          state.expiresAt = expiresAt;
-          state.hasWarned5Min = false;
-          try {
-            sessionStorage.setItem('ptx_admin_token', state.token);
-            sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
-            sessionStorage.setItem('ptx_admin_auth', '1');
-          } catch (err) { }
-          gatePass.value = '';
-          showToast('ยินดีต้อนรับสู่ PROTEX Admin Dashboard (เซสชัน 5 ชั่วโมง)');
-          unlockDashboard();
-        } else {
-          gateErr.textContent = 'รหัสผ่านผู้ดูแลระบบไม่ถูกต้อง';
-        }
+        gateErr.textContent = 'ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ยืนยันตัวตนได้ กรุณาลองใหม่อีกครั้ง';
       }
     });
 
