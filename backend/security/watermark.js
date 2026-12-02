@@ -62,49 +62,38 @@ function escapeXml(str) {
 }
 
 function buildWatermarkSvg(width, height, text, subtext, opacity) {
-  const safeText = escapeXml(text || 'PROTEX GROUP • OFFICIAL PROPERTY');
-  const safeSub = escapeXml(subtext || 'PROTEX GROUP');
+  const safeText = escapeXml(text || 'PROTEX GROUP');
   const minDim = Math.max(240, Math.min(width, height));
-  const fontSize = Math.max(16, Math.min(44, Math.round(minDim * 0.048)));
-  const badgeSize = Math.max(11, Math.min(18, Math.round(minDim * 0.022)));
-  const tileW = Math.max(320, Math.round(fontSize * 14));
-  const tileH = Math.max(180, Math.round(fontSize * 7.5));
-  const alpha = Math.min(0.55, Math.max(0.12, Number(opacity) || 0.24));
-  const strokeAlpha = Math.min(0.45, alpha * 0.9);
+  const badgeFont = Math.max(13, Math.min(24, Math.round(minDim * 0.024)));
+  const diagFont = Math.max(20, Math.min(54, Math.round(minDim * 0.042)));
+  const alpha = Math.min(0.32, Math.max(0.14, Number(opacity) || 0.22));
+  const pad = Math.max(18, Math.round(minDim * 0.025));
+  const boxW = Math.round(badgeFont * 15.5);
+  const boxH = Math.round(badgeFont * 1.9);
 
   return Buffer.from(
     `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
-      <defs>
-        <pattern id="ptxWmPattern" width="${tileW}" height="${tileH}" patternUnits="userSpaceOnUse" patternTransform="rotate(-28)">
-          <text x="${Math.round(tileW / 2)}" y="${Math.round(tileH * 0.48)}"
-            text-anchor="middle"
-            font-family="Helvetica, Arial, sans-serif"
-            font-weight="800"
-            font-size="${fontSize}"
-            letter-spacing="2"
-            fill="rgba(255,255,255,${alpha.toFixed(2)})"
-            stroke="rgba(15,23,42,${strokeAlpha.toFixed(2)})"
-            stroke-width="1">${safeText}</text>
-          <text x="${Math.round(tileW / 2)}" y="${Math.round(tileH * 0.72)}"
-            text-anchor="middle"
-            font-family="Helvetica, Arial, sans-serif"
-            font-weight="700"
-            font-size="${Math.max(11, Math.round(fontSize * 0.48))}"
-            letter-spacing="3"
-            fill="rgba(220,38,38,${(alpha * 0.85).toFixed(2)})">PROTEX GROUP • DO NOT COPY</text>
-        </pattern>
-      </defs>
-      <rect width="100%" height="100%" fill="url(#ptxWmPattern)" />
-      <g transform="translate(${Math.max(14, width - Math.round(badgeSize * 18.5))}, ${Math.max(24, height - Math.round(badgeSize * 2.1))})">
-        <rect x="0" y="0" width="${Math.round(badgeSize * 17.5)}" height="${Math.round(badgeSize * 1.65)}" rx="6"
-          fill="rgba(15,23,42,0.52)" stroke="rgba(255,255,255,0.28)" stroke-width="1" />
-        <text x="${Math.round(badgeSize * 8.75)}" y="${Math.round(badgeSize * 1.15)}"
+      <g transform="translate(${Math.round(width / 2)}, ${Math.round(height / 2)}) rotate(-24)">
+        <text x="0" y="0"
           text-anchor="middle"
           font-family="Helvetica, Arial, sans-serif"
           font-weight="800"
-          font-size="${badgeSize}"
-          letter-spacing="1.4"
-          fill="rgba(255,255,255,0.92)">PROTEX GROUP • OFFICIAL</text>
+          font-size="${diagFont}"
+          letter-spacing="4"
+          fill="rgba(255,255,255,${alpha.toFixed(2)})"
+          stroke="rgba(15,23,42,${(alpha * 0.65).toFixed(2)})"
+          stroke-width="1">${safeText}</text>
+      </g>
+      <g transform="translate(${Math.max(pad, width - boxW - pad)}, ${Math.max(pad, height - boxH - pad)})">
+        <rect x="0" y="0" width="${boxW}" height="${boxH}" rx="${Math.round(boxH * 0.32)}"
+          fill="rgba(15,23,42,0.58)" stroke="rgba(255,255,255,0.32)" stroke-width="1" />
+        <text x="${Math.round(boxW / 2)}" y="${Math.round(boxH * 0.66)}"
+          text-anchor="middle"
+          font-family="Helvetica, Arial, sans-serif"
+          font-weight="800"
+          font-size="${badgeFont}"
+          letter-spacing="1.6"
+          fill="rgba(255,255,255,0.94)">PROTEX GROUP</text>
       </g>
     </svg>`,
     'utf8'
@@ -170,11 +159,11 @@ async function generateWatermarkedBuffer(absPath, ext, cfg) {
 
     let pipeline = img.composite([{ input: svgOverlay, top: 0, left: 0 }]);
     if (ext === '.jpg' || ext === '.jpeg') {
-      pipeline = pipeline.jpeg({ quality: 86, mozjpeg: true });
+      pipeline = pipeline.jpeg({ quality: 96, chromaSubsampling: '4:4:4', mozjpeg: true });
     } else if (ext === '.png') {
-      pipeline = pipeline.png({ compressionLevel: 7 });
+      pipeline = pipeline.png({ compressionLevel: 6 });
     } else if (ext === '.webp') {
-      pipeline = pipeline.webp({ quality: 86 });
+      pipeline = pipeline.webp({ quality: 96 });
     }
 
     const outBuf = await pipeline.toBuffer();
@@ -209,14 +198,21 @@ async function serveProtectedImage(req, res, rawRelPath) {
   const netCtx = await evaluateNetworkContext(req);
   const cfg = await getSecurityConfig();
 
+  // Detect whether this is normal in-page website viewing vs direct save/download/open-in-new-tab/scrape
+  const fetchDest = String((req.headers && req.headers['sec-fetch-dest']) || '').toLowerCase();
+  const fetchSite = String((req.headers && req.headers['sec-fetch-site']) || '').toLowerCase();
+  const forceDownload = Boolean(req.query && (req.query.download === '1' || req.query.wm === '1'));
+  const isInPageWebsiteView = !forceDownload && fetchDest === 'image' && fetchSite === 'same-origin';
+
   const shouldWatermark =
     cfg.watermarkEnabled &&
     !netCtx.trustedOffice &&
+    !isInPageWebsiteView &&
     !isExemptFromWatermark(resolved.relPosix, resolved.ext);
 
   res.set('Content-Type', mime);
-  res.set('Vary', 'Cookie, X-Protex-Office-Token, X-Protex-Preview-External');
-  res.set('X-Protex-Watermark', shouldWatermark ? 'applied' : 'bypass-office');
+  res.set('Vary', 'Cookie, Sec-Fetch-Dest, Sec-Fetch-Site, X-Protex-Office-Token, X-Protex-Preview-External');
+  res.set('X-Protex-Watermark', shouldWatermark ? 'applied-on-save' : (isInPageWebsiteView ? 'clean-in-page-4k' : 'bypass-office'));
   res.set('X-Protex-Network-Trust', netCtx.trustedOffice ? 'office' : 'external');
   res.set('Cache-Control', 'private, no-transform, max-age=180');
 

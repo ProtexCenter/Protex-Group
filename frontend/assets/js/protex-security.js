@@ -135,23 +135,8 @@
   function protectImageElement(img) {
     if (!img || img.tagName !== 'IMG') return;
     if (img.classList.contains('ptx-no-shield')) return;
-
+    // Keep original 4K crisp image src while viewing on the website (no on-page watermark or recompression)
     img.setAttribute('draggable', 'false');
-    if (!state.watermarkEnabled || state.trustedOffice) return;
-
-    const currentSrc = img.getAttribute('src') || '';
-    const rel = normalizeProtectedPath(currentSrc);
-    if (!rel) return;
-
-    const apiBase = getApiBase();
-    const qs = new URLSearchParams({ src: rel });
-    if (state.previewExternal) qs.set('previewExternal', '1');
-    const nextUrl = `${apiBase}/api/media?${qs.toString()}`;
-
-    if (img.getAttribute('src') !== nextUrl) {
-      img.dataset.ptxOriginalSrc = currentSrc;
-      img.setAttribute('src', nextUrl);
-    }
   }
 
   function protectImagesIn(root) {
