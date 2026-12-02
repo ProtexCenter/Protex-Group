@@ -90,7 +90,7 @@
       sessionStorage.removeItem('ptx_admin_token');
       sessionStorage.removeItem('ptx_admin_expires_at');
       sessionStorage.removeItem('ptx_admin_auth');
-    } catch (e) {}
+    } catch (e) { }
 
     // Close any open modals
     const editorModal = document.getElementById('admEditorModal');
@@ -136,7 +136,7 @@
       if (!exp && (state.token || sessionStorage.getItem('ptx_admin_auth') === '1')) {
         exp = now + ADMIN_SESSION_MS;
         state.expiresAt = exp;
-        try { sessionStorage.setItem('ptx_admin_expires_at', String(exp)); } catch (e) {}
+        try { sessionStorage.setItem('ptx_admin_expires_at', String(exp)); } catch (e) { }
       }
 
       // ONLY Condition 2: 5 hours fully elapsed
@@ -234,7 +234,7 @@
           else localStorage.removeItem('ptx_pending_server_orders');
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const qtRaw = localStorage.getItem('ptx_pending_server_quotations');
@@ -259,7 +259,7 @@
           else localStorage.removeItem('ptx_pending_server_quotations');
         }
       }
-    } catch (e) {}
+    } catch (e) { }
   }
 
   async function fetchCollection(name, fallbackKey) {
@@ -293,11 +293,11 @@
               // Remove any stale local-only cache so Single Source of Truth is always the Central Server
               try {
                 localStorage.removeItem(STORAGE_KEY_PREFIX + name);
-              } catch (e) {}
+              } catch (e) { }
               return wrapData({ items: data.items });
             }
           }
-        } catch (e) {}
+        } catch (e) { }
       }
     }
 
@@ -311,12 +311,12 @@
         const data = await res.json();
         if (data && typeof data === 'object') {
           if (!isTransactional) {
-            try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) {}
+            try { localStorage.setItem(STORAGE_KEY_PREFIX + name, JSON.stringify(data)); } catch (e) { }
           }
           return wrapData(data);
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     // 2. Fallback to static JSON file in backend/data/ or frontend data/
     try {
@@ -327,7 +327,7 @@
           return wrapData(data);
         }
       }
-    } catch (e2) {}
+    } catch (e2) { }
     try {
       const staticRes = await fetch(`data/${name}.json?t=${Date.now()}`, { cache: 'no-store' });
       if (staticRes.ok) {
@@ -336,7 +336,7 @@
           return wrapData(data);
         }
       }
-    } catch (e3) {}
+    } catch (e3) { }
 
     // 3. Fallback to client localStorage only if network/server is completely unavailable (Offline mode)
     if (!isTransactional) {
@@ -346,7 +346,7 @@
           const parsed = JSON.parse(storedRaw);
           if (parsed && typeof parsed === 'object') return wrapData(parsed);
         }
-      } catch (e) {}
+      } catch (e) { }
     }
 
     return wrapData(state.data[fallbackKey] || {});
@@ -397,7 +397,7 @@
     // 4. Broadcast real-time update across all open browser tabs
     try {
       localStorage.setItem('ptx_cms_ping', String(Date.now()));
-    } catch (e) {}
+    } catch (e) { }
 
     updateSidebarBadges();
     showToast(saveMessage);
@@ -506,7 +506,7 @@
   function saveReadNotifSet(set) {
     try {
       localStorage.setItem(READ_NOTIF_STORAGE_KEY, JSON.stringify([...set]));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   function formatRelativeTime(isoStr) {
@@ -783,7 +783,7 @@
             if (Array.isArray(notifData.jobApplications)) nextApps = notifData.jobApplications;
           }
         }
-      } catch (e) {}
+      } catch (e) { }
 
       // Fallback individual endpoints if needed
       if (!nextQuotes || !nextOrders || !nextApps) {
@@ -831,7 +831,7 @@
           renderActiveTab();
         }
       }
-    } catch (err) {}
+    } catch (err) { }
   }
 
   function toggleNotificationPopover(forceState) {
@@ -1290,8 +1290,8 @@
 
         <div class="adm-cards-grid">
           ${filtered
-            .map(
-              (m, idx) => `
+        .map(
+          (m, idx) => `
             <article class="adm-item-card">
               <div class="adm-item-card__media">
                 ${m.image ? `<img src="${esc(m.image)}" alt="${esc(m.name)}">` : ''}
@@ -1314,8 +1314,8 @@
                 </div>
               </div>
             </article>`
-            )
-            .join('')}
+        )
+        .join('')}
         </div>
       </section>
     `;
@@ -1376,47 +1376,47 @@
     const item = existing
       ? JSON.parse(JSON.stringify(existing))
       : {
-          id: `ptx-${Date.now().toString(36)}`,
-          category: state.plantsSubTab,
-          series: state.plantsSubTab === 'hot-re' ? 'RAP RECYCLE SERIES' : 'INDUSTRIAL BATCH MIX SERIES',
-          badge: 'NEW MODEL',
-          name: 'MODEL PT-NEW',
-          capacity: '150-180',
-          capacityUnit: state.plantsSubTab === 'hot-re' ? 't/h' : 'T/H',
-          basePrice: 42000000,
-          tagline: 'RAP 10-80% · High Efficiency',
-          description: 'แพล้นท์ผสมยางมะตอยประสิทธิภาพสูง ควบคุมความแม่นยำด้วยระบบ PLC & SCADA',
-          image: 'assets/images/image_plant1.jpg',
-          specs:
-            state.plantsSubTab === 'hot-re'
-              ? [
-                  { icon: 'capacity', label: 'Recycle Asphalt Output', value: '50-60 t/h' },
-                  { icon: 'fuel', label: 'Fuel Type', value: 'Diesel / Heavy oil' },
-                  { icon: 'power', label: 'Total Power', value: '185 kW' },
-                  { icon: 'hopper', label: 'Cold Aggregates', value: '8 m³' },
-                  { icon: 'drum', label: 'Drying Drum', value: 'Φ1.5x8.0 m.' },
-                  { icon: 'burner', label: 'Burner RAP', value: 'A-TECH South Korea' },
-                  { icon: 'silo', label: 'Storage Silo', value: '6 m³' },
-                ]
-              : [
-                  { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '130–150 T/H' },
-                  { icon: 'rap', label: 'RAP Capacity', value: '60–70 T/H' },
-                  { icon: 'mixer', label: 'Mixer Capacity', value: '2,000 kg' },
-                  { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
-                  { icon: 'power', label: 'Total Power', value: '550 kW' },
-                ],
-          process: [
-            { step: 'Cold Feed', th: 'ป้อนหินเย็น 4–6 ช่อง ชั่งตวงสายพานต่อเนื่อง' },
-            { step: 'Dryer Drum', th: 'อบแห้งที่ 160–180 °C เตาเผา High-Efficiency' },
-            { step: 'Screening', th: 'คัดขนาด 4–5 ชั้น ตะแกรงสั่นสะเทือนแบบเฉียง' },
-            { step: 'Weigh & Mix', th: 'ชั่งตวงแยกอิสระ ผสม Twin-shaft แม่นยำสูง' },
-            { step: 'Hot Storage', th: 'ไซโลเก็บร้อนพร้อมฉนวนกันความร้อน' },
-          ],
-          configurator: {
-            base: state.plantsSubTab === 'hot-re' ? 'assets/images/configurator/hot-re-base.svg' : 'assets/images/configurator/fully-hot-base.svg',
-            mask: state.plantsSubTab === 'hot-re' ? 'assets/images/configurator/hot-re-mask.svg' : 'assets/images/configurator/fully-hot-mask.svg',
-          },
-        };
+        id: `ptx-${Date.now().toString(36)}`,
+        category: state.plantsSubTab,
+        series: state.plantsSubTab === 'hot-re' ? 'RAP RECYCLE SERIES' : 'INDUSTRIAL BATCH MIX SERIES',
+        badge: 'NEW MODEL',
+        name: 'MODEL PT-NEW',
+        capacity: '150-180',
+        capacityUnit: state.plantsSubTab === 'hot-re' ? 't/h' : 'T/H',
+        basePrice: 42000000,
+        tagline: 'RAP 10-80% · High Efficiency',
+        description: 'แพล้นท์ผสมยางมะตอยประสิทธิภาพสูง ควบคุมความแม่นยำด้วยระบบ PLC & SCADA',
+        image: 'assets/images/image_plant1.jpg',
+        specs:
+          state.plantsSubTab === 'hot-re'
+            ? [
+              { icon: 'capacity', label: 'Recycle Asphalt Output', value: '50-60 t/h' },
+              { icon: 'fuel', label: 'Fuel Type', value: 'Diesel / Heavy oil' },
+              { icon: 'power', label: 'Total Power', value: '185 kW' },
+              { icon: 'hopper', label: 'Cold Aggregates', value: '8 m³' },
+              { icon: 'drum', label: 'Drying Drum', value: 'Φ1.5x8.0 m.' },
+              { icon: 'burner', label: 'Burner RAP', value: 'A-TECH South Korea' },
+              { icon: 'silo', label: 'Storage Silo', value: '6 m³' },
+            ]
+            : [
+              { icon: 'virgin', label: 'Virgin Capacity (Max)', value: '130–150 T/H' },
+              { icon: 'rap', label: 'RAP Capacity', value: '60–70 T/H' },
+              { icon: 'mixer', label: 'Mixer Capacity', value: '2,000 kg' },
+              { icon: 'ratio', label: 'RAP Ratio', value: '10–80%' },
+              { icon: 'power', label: 'Total Power', value: '550 kW' },
+            ],
+        process: [
+          { step: 'Cold Feed', th: 'ป้อนหินเย็น 4–6 ช่อง ชั่งตวงสายพานต่อเนื่อง' },
+          { step: 'Dryer Drum', th: 'อบแห้งที่ 160–180 °C เตาเผา High-Efficiency' },
+          { step: 'Screening', th: 'คัดขนาด 4–5 ชั้น ตะแกรงสั่นสะเทือนแบบเฉียง' },
+          { step: 'Weigh & Mix', th: 'ชั่งตวงแยกอิสระ ผสม Twin-shaft แม่นยำสูง' },
+          { step: 'Hot Storage', th: 'ไซโลเก็บร้อนพร้อมฉนวนกันความร้อน' },
+        ],
+        configurator: {
+          base: state.plantsSubTab === 'hot-re' ? 'assets/images/configurator/hot-re-base.svg' : 'assets/images/configurator/fully-hot-base.svg',
+          mask: state.plantsSubTab === 'hot-re' ? 'assets/images/configurator/hot-re-mask.svg' : 'assets/images/configurator/fully-hot-mask.svg',
+        },
+      };
 
     const specsRowsHTML = (item.specs || [])
       .map(
@@ -1479,15 +1479,14 @@
         <div class="adm-field adm-field--full adm-field--sapphire">
           <div id="fPlantSpecsList" style="display:grid;gap:8px;">${specsRowsHTML}</div>
         </div>
-        ${
-          item.category === 'fully-hot'
-            ? `
+        ${item.category === 'fully-hot'
+        ? `
               ${buildSectionHeader('emerald', 'ขั้นตอนการทำงาน 5 ขั้นตอน (5-Step Process Timeline)', 'แสดงในไทม์ไลน์การทำงานด้านล่างของสไลด์ Section 1', '5 STEPS')}
               <div class="adm-field adm-field--full adm-field--emerald">
                 <div id="fPlantProcList" style="display:grid;gap:8px;">${processRowsHTML}</div>
               </div>`
-            : ''
-        }
+        : ''
+      }
       </div>
     `;
 
@@ -1552,28 +1551,25 @@
           const hasPrice = Number(item.price || 0) > 0;
           return `
           <article class="adm-item-card">
-            ${
-              item.image
-                ? `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:auto;"><img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:100%;height:100%;object-fit:cover;"></div>`
-                : `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,0.6),rgba(241,245,249,0.5));border-radius:14px;">
+            ${item.image
+              ? `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:auto;"><img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:100%;height:100%;object-fit:cover;"></div>`
+              : `<div class="adm-item-card__media" style="aspect-ratio:4/3;height:140px;display:flex;align-items:center;justify-content:center;background:linear-gradient(145deg,rgba(255,255,255,0.6),rgba(241,245,249,0.5));border-radius:14px;">
                     <span style="font-size:0.78rem;font-weight:800;color:#DC2626;padding:6px 12px;border-radius:999px;background:rgba(254,226,226,0.65);border:1px solid rgba(220,38,38,0.25);">PROTEX OEM · ${esc(item.sku || item.category)}</span>
                   </div>`
             }
             <div class="adm-item-card__body">
               <div style="display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-bottom:4px;">
                 <span class="adm-item-card__meta">${esc(item.category)} ${item.sku ? `· SKU: ${esc(item.sku)}` : ''}</span>
-                <span style="padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;${
-                  isReady
-                    ? 'background:rgba(16,185,129,0.14);color:#065F46;border:1px solid rgba(16,185,129,0.3);'
-                    : 'background:rgba(100,116,139,0.14);color:#475569;border:1px solid rgba(100,116,139,0.25);'
-                }">${isReady ? '🟢 พร้อมสั่งซื้อบนเว็บ' : '⚪ ปิดการสั่งซื้อชั่วคราว'}</span>
+                <span style="padding:2px 9px;border-radius:999px;font-size:0.7rem;font-weight:800;${isReady
+              ? 'background:rgba(16,185,129,0.14);color:#065F46;border:1px solid rgba(16,185,129,0.3);'
+              : 'background:rgba(100,116,139,0.14);color:#475569;border:1px solid rgba(100,116,139,0.25);'
+            }">${isReady ? '🟢 พร้อมสั่งซื้อบนเว็บ' : '⚪ ปิดการสั่งซื้อชั่วคราว'}</span>
               </div>
               <h3 class="adm-item-card__title">${esc(item.name)}</h3>
               <p class="adm-item-card__desc" style="white-space:pre-line;">${esc(item.spec)}</p>
               <div style="display:flex;align-items:baseline;gap:8px;margin-top:4px;">
-                <strong style="font-size:0.95rem;color:#DC2626;font-variant-numeric:tabular-nums;">${
-                  hasPrice ? `${fmtTHB(item.price)} / ${esc(item.unit || 'ชุด')}` : `ประเมินราคาตามสเปก (${esc(item.unit || 'ชุด')})`
-                }</strong>
+                <strong style="font-size:0.95rem;color:#DC2626;font-variant-numeric:tabular-nums;">${hasPrice ? `${fmtTHB(item.price)} / ${esc(item.unit || 'ชุด')}` : `ประเมินราคาตามสเปก (${esc(item.unit || 'ชุด')})`
+            }</strong>
                 ${hasPrice && Number(item.originalPrice) > Number(item.price) ? `<del style="font-size:0.78rem;color:#94A3B8;">${fmtTHB(item.originalPrice)}</del>` : ''}
                 ${item.discount ? `<span style="font-size:0.72rem;font-weight:800;color:#B91C1C;background:rgba(220,38,38,0.1);padding:1px 7px;border-radius:999px;">${esc(item.discount)}</span>` : ''}
               </div>
@@ -1596,20 +1592,20 @@
 
       listHTML = orders.length
         ? orders
-            .map((ord) => {
-              const st = ORD_STATUS_MAP[ord.status || 'pending'] || ORD_STATUS_MAP.pending;
-              const emailSent = ord.emailStatus === 'sent';
-              const linesRows = (ord.lines || [])
-                .map(
-                  (l) => `
+          .map((ord) => {
+            const st = ORD_STATUS_MAP[ord.status || 'pending'] || ORD_STATUS_MAP.pending;
+            const emailSent = ord.emailStatus === 'sent';
+            const linesRows = (ord.lines || [])
+              .map(
+                (l) => `
                   <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:0.8rem;padding:4px 0;border-bottom:1px dashed rgba(15,23,42,0.08);">
                     <span><strong>${esc(l.name)}</strong> ${l.sku ? `<small style="color:#64748B;">(${esc(l.sku)})</small>` : ''} × ${l.qty} ${esc(l.unit || 'ชิ้น')}</span>
                     <strong style="font-variant-numeric:tabular-nums;">${fmtTHB(l.total)}</strong>
                   </div>`
-                )
-                .join('');
+              )
+              .join('');
 
-              return `
+            return `
               <article class="adm-quote-card adm-glass" style="grid-column: 1 / -1;">
                 <div class="adm-quote-card__top">
                   <div class="adm-quote-card__id-group">
@@ -1663,8 +1659,8 @@
                   </div>
                 </div>
               </article>`;
-            })
-            .join('')
+          })
+          .join('')
         : `<div class="adm-empty-state adm-glass" style="grid-column:1/-1;padding:32px;text-align:center;"><p>ยังไม่มีรายการคำสั่งซื้ออะไหล่เข้ามา</p></div>`;
     } else if (sub === 'marquee') {
       listHTML = marquee
@@ -1785,10 +1781,10 @@
             headers: authHeaders(),
             body: JSON.stringify({ status: nextStatus }),
           });
-        } catch (e) {}
+        } catch (e) { }
         try {
           localStorage.setItem('ptx_cms_ping', String(Date.now()));
-        } catch (e) {}
+        } catch (e) { }
         showToast('อัปเดตสถานะการจัดส่งอะไหล่เรียบร้อยแล้ว');
         renderSparePartsModule(container);
       })
@@ -1830,10 +1826,10 @@
               method: 'DELETE',
               headers: authHeaders(),
             });
-          } catch (e) {}
+          } catch (e) { }
           try {
             localStorage.setItem('ptx_cms_ping', String(Date.now()));
-          } catch (e) {}
+          } catch (e) { }
           showToast('ลบรายการคำสั่งซื้ออะไหล่เรียบร้อยแล้ว');
           renderSparePartsModule(container);
         });
@@ -1881,21 +1877,21 @@
     const item = existing
       ? { ...existing }
       : {
-          id: `sp-${Date.now().toString(36)}`,
-          sku: `PTX-OEM-${String(Math.floor(100 + Math.random() * 900))}`,
-          name: '',
-          category: 'ระบบดักฝุ่น',
-          spec: '',
-          price: 1500,
-          originalPrice: 0,
-          unit: 'ชิ้น',
-          discount: '-15%',
-          status: 'พร้อมส่ง 24 ชม.',
-          orderable: true,
-          inStock: true,
-          image: '',
-          icon: 'gear',
-        };
+        id: `sp-${Date.now().toString(36)}`,
+        sku: `PTX-OEM-${String(Math.floor(100 + Math.random() * 900))}`,
+        name: '',
+        category: 'ระบบดักฝุ่น',
+        spec: '',
+        price: 1500,
+        originalPrice: 0,
+        unit: 'ชิ้น',
+        discount: '-15%',
+        status: 'พร้อมส่ง 24 ชม.',
+        orderable: true,
+        inStock: true,
+        image: '',
+        icon: 'gear',
+      };
 
     const isReady = item.orderable !== false && item.inStock !== false;
 
@@ -2030,16 +2026,16 @@
     const item = existing
       ? { ...existing }
       : {
-          id: `r-${Date.now().toString(36)}`,
-          name: '',
-          role: 'ผู้จัดการโครงการ',
-          company: '',
-          project: '',
-          rating: 5,
-          date: new Date().toISOString().slice(0, 10),
-          text: '',
-          tags: ['อะไหล่แท้', 'บริการ 24/7'],
-        };
+        id: `r-${Date.now().toString(36)}`,
+        name: '',
+        role: 'ผู้จัดการโครงการ',
+        company: '',
+        project: '',
+        rating: 5,
+        date: new Date().toISOString().slice(0, 10),
+        text: '',
+        tags: ['อะไหล่แท้', 'บริการ 24/7'],
+      };
 
     const html = `
       <div class="adm-form-grid">
@@ -2270,34 +2266,34 @@
     const draftOrd = existingOrder
       ? JSON.parse(JSON.stringify(existingOrder))
       : {
-          id: `ord-${Date.now().toString(36)}`,
-          ref: `ORD-${ymd}-${String((state.data.orders?.items?.length || 0) + 1).padStart(3, '0')}`,
-          createdAt: new Date().toISOString(),
-          source: 'admin_keyin',
-          status: 'confirmed',
-          paymentStatus: 'unpaid',
-          carrier: 'รถขนส่งบริษัท PROTEX',
-          trackingNo: '',
-          taxInvoiceNo: '',
-          salesOwner: '',
-          internalNote: '',
-          discountAmount: 0,
-          shippingFee: 0,
-          customer: { name: '', phone: '', company: '', email: '', address: '', note: '' },
-          lines: catalog.length
-            ? [
-                {
-                  id: catalog[0].id,
-                  sku: catalog[0].sku || '',
-                  name: catalog[0].name,
-                  unit: catalog[0].unit || 'ชิ้น',
-                  qty: 1,
-                  unitPrice: Number(catalog[0].price) || 1500,
-                  total: Number(catalog[0].price) || 1500,
-                },
-              ]
-            : [],
-        };
+        id: `ord-${Date.now().toString(36)}`,
+        ref: `ORD-${ymd}-${String((state.data.orders?.items?.length || 0) + 1).padStart(3, '0')}`,
+        createdAt: new Date().toISOString(),
+        source: 'admin_keyin',
+        status: 'confirmed',
+        paymentStatus: 'unpaid',
+        carrier: 'รถขนส่งบริษัท PROTEX',
+        trackingNo: '',
+        taxInvoiceNo: '',
+        salesOwner: '',
+        internalNote: '',
+        discountAmount: 0,
+        shippingFee: 0,
+        customer: { name: '', phone: '', company: '', email: '', address: '', note: '' },
+        lines: catalog.length
+          ? [
+            {
+              id: catalog[0].id,
+              sku: catalog[0].sku || '',
+              name: catalog[0].name,
+              unit: catalog[0].unit || 'ชิ้น',
+              qty: 1,
+              unitPrice: Number(catalog[0].price) || 1500,
+              total: Number(catalog[0].price) || 1500,
+            },
+          ]
+          : [],
+      };
 
     if (!Array.isArray(draftOrd.lines)) draftOrd.lines = [];
 
@@ -2444,7 +2440,7 @@
           if (res.ok && out.ok && out.item) {
             Object.assign(snap, out.item);
           }
-        } catch (err) {}
+        } catch (err) { }
 
         if (isNew) {
           list.unshift(snap);
@@ -2455,7 +2451,7 @@
 
         try {
           localStorage.setItem('ptx_cms_ping', String(Date.now()));
-        } catch (e) {}
+        } catch (e) { }
 
         updateSidebarBadges();
         closeEditorModal();
@@ -2713,33 +2709,30 @@
             <div class="adm-ord-card__top">
               <div class="adm-ord-card__top-left">
                 <span class="adm-ord-ref">${esc(ord.ref)}</span>
-                ${
-                  ord.source === 'plant-configurator' || ord.plantInfo
-                    ? `<span class="adm-ord-ref-chip adm-ord-ref-chip--crimson" style="background:rgba(220,38,38,0.1);color:#DC2626;border:1px solid rgba(220,38,38,0.25);">
+                ${ord.source === 'plant-configurator' || ord.plantInfo
+              ? `<span class="adm-ord-ref-chip adm-ord-ref-chip--crimson" style="background:rgba(220,38,38,0.1);color:#DC2626;border:1px solid rgba(220,38,38,0.25);">
                         <span>สั่งซื้อแพล้นท์ &amp; ของแต่ง</span>
                       </span>`
-                    : ''
-                }
+              : ''
+            }
                 <span class="adm-ord-time">
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
                   <span>${esc(formatThaiOrderDateTime(ord.createdAt))}</span>
                 </span>
-                ${
-                  ord.trackingNo
-                    ? `<span class="adm-ord-ref-chip">
+                ${ord.trackingNo
+              ? `<span class="adm-ord-ref-chip">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"/><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"/><circle cx="5.5" cy="18.5" r="2.5"/><circle cx="18.5" cy="18.5" r="2.5"/></svg>
                         <span>พัสดุ: ${esc(ord.trackingNo)}</span>
                       </span>`
-                    : ''
-                }
-                ${
-                  ord.taxInvoiceNo
-                    ? `<span class="adm-ord-ref-chip adm-ord-ref-chip--violet">
+              : ''
+            }
+                ${ord.taxInvoiceNo
+              ? `<span class="adm-ord-ref-chip adm-ord-ref-chip--violet">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8M8 17h5"/></svg>
                         <span>บิล: ${esc(ord.taxInvoiceNo)}</span>
                       </span>`
-                    : ''
-                }
+              : ''
+            }
               </div>
 
               <div class="adm-ord-card__badges">
@@ -2763,14 +2756,13 @@
                     <h3 class="adm-ord-cust-name">${esc(ord.customer?.name || '-')}</h3>
                     ${ord.customer?.company ? `<p class="adm-ord-cust-comp">${esc(ord.customer.company)}</p>` : ''}
                   </div>
-                  ${
-                    phoneRaw
-                      ? `<a href="tel:${esc(phoneRaw)}" class="adm-ord-phone-pill" title="คลิกเพื่อโทรติดต่อลูกค้า">
+                  ${phoneRaw
+              ? `<a href="tel:${esc(phoneRaw)}" class="adm-ord-phone-pill" title="คลิกเพื่อโทรติดต่อลูกค้า">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.12.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.58 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
                           <span>${esc(phoneRaw)}</span>
                         </a>`
-                      : ''
-                  }
+              : ''
+            }
                 </div>
 
                 <div class="adm-ord-info-list">
@@ -2778,33 +2770,30 @@
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
                     <span>${esc(ord.customer?.address || 'ยังไม่ระบุที่อยู่จัดส่ง')}</span>
                   </div>
-                  ${
-                    ord.customer?.note
-                      ? `<div class="adm-ord-info-row">
+                  ${ord.customer?.note
+              ? `<div class="adm-ord-info-row">
                           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
                           <span>${esc(ord.customer.note)}</span>
                         </div>`
-                      : ''
-                  }
+              : ''
+            }
                 </div>
 
-                ${
-                  ord.carrier || ord.salesOwner
-                    ? `<div class="adm-ord-meta-tags">
+                ${ord.carrier || ord.salesOwner
+              ? `<div class="adm-ord-meta-tags">
                         ${ord.carrier ? `<span class="adm-ord-meta-tag">ขนส่ง: <strong>${esc(ord.carrier)}</strong></span>` : ''}
                         ${ord.salesOwner ? `<span class="adm-ord-meta-tag">ผู้ดูแล: <strong>${esc(ord.salesOwner)}</strong></span>` : ''}
                       </div>`
-                    : ''
-                }
+              : ''
+            }
 
-                ${
-                  ord.internalNote
-                    ? `<div class="adm-ord-team-note">
+                ${ord.internalNote
+              ? `<div class="adm-ord-team-note">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
                         <span><strong>บันทึกทีมงาน:</strong> ${esc(ord.internalNote)}</span>
                       </div>`
-                    : ''
-                }
+              : ''
+            }
               </div>
 
               <!-- Right Column: Parts Table & Clean Financial Footer Frosted Inset -->
@@ -3008,10 +2997,10 @@
               headers: authHeaders(),
               body: JSON.stringify({ status: nextStatus }),
             });
-          } catch (e) {}
+          } catch (e) { }
           try {
             localStorage.setItem('ptx_cms_ping', String(Date.now()));
-          } catch (e) {}
+          } catch (e) { }
           updateSidebarBadges();
           showToast('อัปเดตสถานะคำสั่งซื้อเรียบร้อยแล้ว');
           renderOrdersModule(container);
@@ -3028,10 +3017,10 @@
                 method: 'DELETE',
                 headers: authHeaders(),
               });
-            } catch (e) {}
+            } catch (e) { }
             try {
               localStorage.setItem('ptx_cms_ping', String(Date.now()));
-            } catch (e) {}
+            } catch (e) { }
             updateSidebarBadges();
             showToast('ลบรายการคำสั่งซื้ออะไหล่เรียบร้อยแล้ว');
             renderOrdersModule(container);
@@ -3268,10 +3257,9 @@
     return `
       <div class="adm-bento-preview-stage ${esc(slotMeta.ratioClass)}" style="--adm-promo-ratio: ${slotMeta.aspectRatio};">
         <div class="adm-bento-mock adm-bento-mock--${esc(tone)} ${hasImage ? 'has-bg-image' : ''} is-image-only ${isFeatured ? 'is-featured' : ''}">
-          ${
-            hasImage
-              ? `<img class="adm-bento-mock__img" src="${esc(imgSrc)}" alt="${esc(item.title || 'Promo Banner')}">`
-              : `<div class="adm-bento-mock__svg" aria-hidden="true">
+          ${hasImage
+        ? `<img class="adm-bento-mock__img" src="${esc(imgSrc)}" alt="${esc(item.title || 'Promo Banner')}">`
+        : `<div class="adm-bento-mock__svg" aria-hidden="true">
                   <svg viewBox="0 0 360 150" fill="none">
                     <g fill="currentColor" opacity="0.22">
                       <polygon points="18,86 42,86 38,112 22,112"/>
@@ -3283,7 +3271,7 @@
                     </g>
                   </svg>
                 </div>`
-          }
+      }
           <div class="adm-bento-mock__only-foot">
             <span class="adm-bento-mock__go">→</span>
           </div>
@@ -3545,21 +3533,21 @@
     const defaultSlotKey = PROMO_BENTO_SLOT_ORDER[slotIdx] || 'compact_top_right';
     const item = existing
       ? {
-          ...existing,
-          slot: existing.slot && PROMO_BENTO_SLOTS[existing.slot] ? existing.slot : defaultSlotKey,
-          title: existing.title || '',
-          link: existing.link || '',
-          image: existing.image || '',
-          displayMode: 'image_only',
-        }
+        ...existing,
+        slot: existing.slot && PROMO_BENTO_SLOTS[existing.slot] ? existing.slot : defaultSlotKey,
+        title: existing.title || '',
+        link: existing.link || '',
+        image: existing.image || '',
+        displayMode: 'image_only',
+      }
       : {
-          id: `bn-${Date.now().toString(36)}`,
-          slot: defaultSlotKey,
-          title: '',
-          link: 'design-plant.html',
-          image: '',
-          displayMode: 'image_only',
-        };
+        id: `bn-${Date.now().toString(36)}`,
+        slot: defaultSlotKey,
+        title: '',
+        link: 'design-plant.html',
+        image: '',
+        displayMode: 'image_only',
+      };
 
     const initialSlotMeta = getPromoSlotMeta(item, slotIdx);
 
@@ -3598,15 +3586,14 @@
             <!-- กล่องอัปโหลดรูปภาพ ล็อกความสูง 168px ขอบไม่ล้นเด็ดขาด -->
             <div class="bento-uploader-frame" id="fBnDropzone">
               <div class="bento-uploader-preview" id="fBnDropPreview">
-                ${
-                  item.image
-                    ? `<img src="${esc(item.image)}" alt="Preview">`
-                    : `<div class="bento-uploader-placeholder">
+                ${item.image
+        ? `<img src="${esc(item.image)}" alt="Preview">`
+        : `<div class="bento-uploader-placeholder">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                         <span>ใช้ลายกราฟิกมาตรฐาน (ยังไม่ได้อัปโหลดรูปภาพ)</span>
                         <small>ลากไฟล์รูปภาพมาวางที่นี่ หรือคลิกปุ่มเปลี่ยนรูปภาพด้านล่าง</small>
                       </div>`
-                }
+      }
               </div>
             </div>
 
@@ -4064,8 +4051,8 @@
 
         <div class="adm-cards-grid">
           ${installs
-            .map(
-              (inst) => `
+        .map(
+          (inst) => `
             <article class="adm-item-card">
               <div class="adm-item-card__media">
                 ${inst.image ? `<img src="${esc(inst.image)}" alt="${esc(inst.company)}">` : ''}
@@ -4085,8 +4072,8 @@
                 </div>
               </div>
             </article>`
-            )
-            .join('')}
+        )
+        .join('')}
         </div>
       </section>
     `;
@@ -4119,19 +4106,19 @@
     const item = existing
       ? { ...existing }
       : {
-          id: `inst-${Date.now().toString(36)}`,
-          company: '',
-          model: 'PT-2010RAP',
-          province: 'จ.',
-          region: 'central',
-          regionLabel: 'ภาคกลาง',
-          address: '',
-          lat: 13.7563,
-          lng: 100.5018,
-          image: 'assets/images/install-chumphon.jpg',
-          googleMapsUrl: '',
-          statusLabel: 'ติดตั้งแล้วเสร็จ · ส่งมอบงานเรียบร้อย',
-        };
+        id: `inst-${Date.now().toString(36)}`,
+        company: '',
+        model: 'PT-2010RAP',
+        province: 'จ.',
+        region: 'central',
+        regionLabel: 'ภาคกลาง',
+        address: '',
+        lat: 13.7563,
+        lng: 100.5018,
+        image: 'assets/images/install-chumphon.jpg',
+        googleMapsUrl: '',
+        statusLabel: 'ติดตั้งแล้วเสร็จ · ส่งมอบงานเรียบร้อย',
+      };
 
     const REGION_MAP = {
       central: 'ภาคกลาง',
@@ -4255,7 +4242,7 @@
               showToast(`ค้นพบพิกัด (${latInput.value}, ${lngInput.value}) สำเร็จ`);
               return;
             }
-          } catch (e) {}
+          } catch (e) { }
           showToast('สร้างลิงก์ Google Maps เรียบร้อยแล้ว');
         });
       }
@@ -4287,19 +4274,17 @@
         </div>
 
         <div class="adm-cards-grid">
-          ${
-            sub === 'items'
-              ? items
-                  .map(
-                    (item) => `
+          ${sub === 'items'
+        ? items
+          .map(
+            (item) => `
                   <article class="adm-item-card">
                     <div class="adm-item-card__body">
                       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
-                        ${
-                          item.image
-                            ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid rgba(15,23,42,0.1);background:#FFF;flex-shrink:0;">`
-                            : `<div style="width:52px;height:52px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;color:#94A3B8;flex-shrink:0;border:1px dashed #CBD5E1;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
-                        }
+                        ${item.image
+                ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" style="width:52px;height:52px;border-radius:12px;object-fit:cover;border:1px solid rgba(15,23,42,0.1);background:#FFF;flex-shrink:0;">`
+                : `<div style="width:52px;height:52px;border-radius:12px;background:#F1F5F9;display:flex;align-items:center;justify-content:center;color:#94A3B8;flex-shrink:0;border:1px dashed #CBD5E1;"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg></div>`
+              }
                         <div>
                           <span class="adm-item-card__meta">หมวด: ${esc(item.category)} · สูงสุด ${esc(item.maxQty)} ${esc(item.unit)}</span>
                           <h3 class="adm-item-card__title" style="margin:2px 0;">${esc(item.name)}</h3>
@@ -4314,11 +4299,11 @@
                       <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-acc-del="${esc(item.id)}">ลบ</button>
                     </div>
                   </article>`
-                  )
-                  .join('')
-              : colors
-                  .map(
-                    (c) => `
+          )
+          .join('')
+        : colors
+          .map(
+            (c) => `
                   <article class="adm-item-card">
                     <div class="adm-item-card__body">
                       <div style="display:flex;align-items:center;gap:10px;">
@@ -4334,9 +4319,9 @@
                       <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-col-del="${esc(c.id)}">ลบ</button>
                     </div>
                   </article>`
-                  )
-                  .join('')
-          }
+          )
+          .join('')
+      }
         </div>
       </section>
     `;
@@ -4562,11 +4547,10 @@
             </div>
 
             <div style="display:grid;gap:12px;" id="admPopupSlidesList">
-              ${
-                slides.length
-                  ? slides
-                      .map(
-                        (s, idx) => `
+              ${slides.length
+        ? slides
+          .map(
+            (s, idx) => `
                   <article class="adm-item-card" style="flex-direction:row;align-items:center;gap:14px;padding:14px;">
                     <div style="width:128px;height:82px;border-radius:14px;overflow:hidden;background:#0F172A;flex-shrink:0;position:relative;">
                       <img src="${esc(s.image)}" alt="Slide ${idx + 1}" style="width:100%;height:100%;object-fit:cover;display:block;">
@@ -4586,10 +4570,10 @@
                     </div>
                   </article>
                 `
-                      )
-                      .join('')
-                  : `<div class="adm-item-card" style="text-align:center;padding:28px;color:#475569;">ยังไม่มีรูปภาพโฆษณา คลิกปุ่ม <strong>+ เพิ่มรูปภาพโฆษณา</strong> ด้านบนเพื่อเพิ่มสไลด์แรก</div>`
-              }
+          )
+          .join('')
+        : `<div class="adm-item-card" style="text-align:center;padding:28px;color:#475569;">ยังไม่มีรูปภาพโฆษณา คลิกปุ่ม <strong>+ เพิ่มรูปภาพโฆษณา</strong> ด้านบนเพื่อเพิ่มสไลด์แรก</div>`
+      }
             </div>
           </div>
 
@@ -4632,9 +4616,8 @@
             <img src="${esc(current.image)}" alt="Slide Preview" style="width:100%;aspect-ratio:16/10;object-fit:cover;display:block;">
           </div>
 
-          ${
-            hasMulti
-              ? `
+          ${hasMulti
+          ? `
             <button type="button" id="admPreviewPrev" aria-label="ภาพก่อนหน้า" style="position:absolute;top:50%;left:18px;transform:translateY(-50%);z-index:5;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,0.84);background:linear-gradient(145deg,rgba(255,255,255,0.56),rgba(255,255,255,0.22));backdrop-filter:blur(20px);color:#0F172A;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:inset 0 1.5px 1px rgba(255,255,255,0.95),0 8px 22px rgba(15,23,42,0.2);">
               <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
             </button>
@@ -4643,15 +4626,15 @@
             </button>
             <div style="position:absolute;bottom:18px;left:50%;transform:translateX(-50%);z-index:5;display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;background:linear-gradient(145deg,rgba(255,255,255,0.48),rgba(255,255,255,0.18));backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,0.78);">
               ${slides
-                .map(
-                  (_, i) =>
-                    `<button type="button" data-prev-dot="${i}" style="width:${i === previewIndex ? '24px' : '8px'};height:8px;border-radius:999px;border:none;padding:0;cursor:pointer;background:${i === previewIndex ? 'linear-gradient(135deg,#DC2626,#EF4444)' : 'rgba(15,23,42,0.35)'};transition:width 0.3s;"></button>`
-                )
-                .join('')}
+            .map(
+              (_, i) =>
+                `<button type="button" data-prev-dot="${i}" style="width:${i === previewIndex ? '24px' : '8px'};height:8px;border-radius:999px;border:none;padding:0;cursor:pointer;background:${i === previewIndex ? 'linear-gradient(135deg,#DC2626,#EF4444)' : 'rgba(15,23,42,0.35)'};transition:width 0.3s;"></button>`
+            )
+            .join('')}
             </div>
           `
-              : ''
-          }
+          : ''
+        }
         </div>
       `;
 
@@ -4821,44 +4804,44 @@
     const baseDraft = existingQuote
       ? JSON.parse(JSON.stringify(existingQuote))
       : {
-          id: `qt-${Date.now().toString(36)}`,
-          ref: `QT-${ymd}-${seq}`,
-          docType: 'official',
-          revision: s.defaultRevision || 'RE.1',
-          attn: s.defaultAttn || 'กรรมการผู้จัดการ',
-          createdAt: new Date().toISOString(),
-          status: 'verified_sent',
-          contact: { name: '', phone: '', company: '', email: '', note: '' },
-          officialItems: [
-            {
-              title: 'แพล้นท์ผสมยางมะตอย MODEL PT-1510RAP',
-              bullets: [
-                'กำลังการผลิตมาตรฐาน 110-130 T/H',
-                'รวมงานออกแบบวิศวกรรม ประกอบติดตั้ง และทดสอบเดินเครื่อง (Commissioning)',
-              ],
-              qty: 1,
-              unit: 'ระบบ',
-              unitPrice: 36900000,
-              discount: 0,
-            },
+        id: `qt-${Date.now().toString(36)}`,
+        ref: `QT-${ymd}-${seq}`,
+        docType: 'official',
+        revision: s.defaultRevision || 'RE.1',
+        attn: s.defaultAttn || 'กรรมการผู้จัดการ',
+        createdAt: new Date().toISOString(),
+        status: 'verified_sent',
+        contact: { name: '', phone: '', company: '', email: '', note: '' },
+        officialItems: [
+          {
+            title: 'แพล้นท์ผสมยางมะตอย MODEL PT-1510RAP',
+            bullets: [
+              'กำลังการผลิตมาตรฐาน 110-130 T/H',
+              'รวมงานออกแบบวิศวกรรม ประกอบติดตั้ง และทดสอบเดินเครื่อง (Commissioning)',
+            ],
+            qty: 1,
+            unit: 'ระบบ',
+            unitPrice: 36900000,
+            discount: 0,
+          },
+        ],
+        specialDiscount: 0,
+        vatRate: 7,
+        deliveryTerm: s.defaultDeliveryTerm || 'ตามกำหนดการที่ตกลงร่วมกัน',
+        priceValidFor: s.defaultPriceValidFor || '30 วัน นับจากวันที่ออกเอกสาร',
+        paymentTerms: Array.isArray(s.defaultPaymentTerms) && s.defaultPaymentTerms.length
+          ? [...s.defaultPaymentTerms]
+          : [
+            'งวดที่ 1 ชำระเงินมัดจำ 30% พร้อมใบสั่งซื้อ เพื่อเริ่มดำเนินการผลิตและจัดเตรียมอุปกรณ์',
+            'งวดที่ 2 ชำระเงิน 50% ก่อนจัดส่งเครื่องจักรและอุปกรณ์เข้าพื้นที่ติดตั้งหน้างาน',
+            'งวดที่ 3 ชำระส่วนที่เหลือ 20% หลังติดตั้งและทดสอบเดินเครื่อง (Commissioning) เรียบร้อยแล้ว',
           ],
-          specialDiscount: 0,
-          vatRate: 7,
-          deliveryTerm: s.defaultDeliveryTerm || 'ตามกำหนดการที่ตกลงร่วมกัน',
-          priceValidFor: s.defaultPriceValidFor || '30 วัน นับจากวันที่ออกเอกสาร',
-          paymentTerms: Array.isArray(s.defaultPaymentTerms) && s.defaultPaymentTerms.length
-            ? [...s.defaultPaymentTerms]
-            : [
-                'งวดที่ 1 ชำระเงินมัดจำ 30% พร้อมใบสั่งซื้อ เพื่อเริ่มดำเนินการผลิตและจัดเตรียมอุปกรณ์',
-                'งวดที่ 2 ชำระเงิน 50% ก่อนจัดส่งเครื่องจักรและอุปกรณ์เข้าพื้นที่ติดตั้งหน้างาน',
-                'งวดที่ 3 ชำระส่วนที่เหลือ 20% หลังติดตั้งและทดสอบเดินเครื่อง (Commissioning) เรียบร้อยแล้ว',
-              ],
-          proposerName: defPropName,
-          proposerTitle: defPropTitle,
-          proposerTel: defPropTel,
-          approverName: defAppName,
-          approverTitle: defAppTitle,
-        };
+        proposerName: defPropName,
+        proposerTitle: defPropTitle,
+        proposerTel: defPropTel,
+        approverName: defAppName,
+        approverTitle: defAppTitle,
+      };
 
     // Keep preliminary status & blank signers intact when opening an unverified customer request
     const initPrelim = isQuotePreliminary(baseDraft);
@@ -4876,13 +4859,13 @@
     if (!Array.isArray(baseDraft.officialItems) || !baseDraft.officialItems.length) {
       baseDraft.officialItems = normInit
         ? normInit.items.map((it) => ({
-            title: it.title,
-            bullets: [...(it.bullets || [])],
-            qty: it.qty,
-            unit: it.unit,
-            unitPrice: it.unitPrice,
-            discount: it.discount || 0,
-          }))
+          title: it.title,
+          bullets: [...(it.bullets || [])],
+          qty: it.qty,
+          unit: it.unit,
+          unitPrice: it.unitPrice,
+          discount: it.discount || 0,
+        }))
         : [];
     }
     if (!baseDraft.issueDateDisplay && normInit) {
@@ -5067,7 +5050,7 @@
         if (res.ok && out.ok && out.item) {
           Object.assign(snap, out.item);
         }
-      } catch (e) {}
+      } catch (e) { }
 
       if (isNew) {
         list.unshift(snap);
@@ -5077,7 +5060,7 @@
       }
       try {
         localStorage.setItem('ptx_cms_ping', String(Date.now()));
-      } catch (e) {}
+      } catch (e) { }
       updateSidebarBadges();
     };
 
@@ -5176,11 +5159,10 @@
               <div class="qt-clean-item-card">
                 <div class="qt-clean-item-card__bar">
                   <span class="qt-clean-item-card__title">รายการที่ ${idx + 1}</span>
-                  ${
-                    baseDraft.officialItems.length > 1
-                      ? `<button type="button" class="qt-clean-item-card__rm" data-qti-rm="${idx}">ลบ</button>`
-                      : ''
-                  }
+                  ${baseDraft.officialItems.length > 1
+                  ? `<button type="button" class="qt-clean-item-card__rm" data-qti-rm="${idx}">ลบ</button>`
+                  : ''
+                }
                 </div>
                 <div class="qt-clean-field">
                   <label>ชื่อรายการสินค้า / รุ่นแพล้นท์</label>
@@ -5362,7 +5344,7 @@
               if (idx !== -1) list[idx] = snap;
               try {
                 localStorage.setItem('ptx_cms_ping', String(Date.now()));
-              } catch (err) {}
+              } catch (err) { }
             }
             refreshPreview();
             updateSidebarBadges();
@@ -5475,19 +5457,18 @@
           </div>
 
           <div class="adm-qt-list">
-            ${
-              filtered.length
-                ? filtered
-                    .map((q) => {
-                      const c = q.contact || {};
-                      const m = q.model || {};
-                      const col = q.color || {};
-                      const lines = Array.isArray(q.lines) ? q.lines : [];
-                      const prelim = isQuotePreliminary(q);
-                      const dt = formatThaiOrderDateTime(q.createdAt);
-                      const sentDt = q.lastEmailedAt ? formatThaiOrderDateTime(q.lastEmailedAt) : '';
-                      const custEmail = c.email || '-';
-                      return `
+            ${filtered.length
+        ? filtered
+          .map((q) => {
+            const c = q.contact || {};
+            const m = q.model || {};
+            const col = q.color || {};
+            const lines = Array.isArray(q.lines) ? q.lines : [];
+            const prelim = isQuotePreliminary(q);
+            const dt = formatThaiOrderDateTime(q.createdAt);
+            const sentDt = q.lastEmailedAt ? formatThaiOrderDateTime(q.lastEmailedAt) : '';
+            const custEmail = c.email || '-';
+            return `
                       <article class="adm-qt-card" data-qt-id="${esc(q.id || q.ref)}">
                         <div class="adm-qt-card__top">
                           <div class="adm-qt-card__ref-group">
@@ -5513,21 +5494,19 @@
                           <div class="adm-qt-col">
                             <span class="adm-qt-col__label">สเปกสินค้า &amp; ผู้ลงนามเอกสาร</span>
                             <strong class="adm-qt-col__title">${esc(m.name || q.officialItems?.[0]?.title || '-')} ${m.capacity ? `(${esc(m.capacity)} ${esc(m.capacityUnit || 'T/H')})` : ''}</strong>
-                            ${
-                              col.nameTh
-                                ? `<div class="adm-qt-col__sub" style="display:flex;align-items:center;gap:6px;">
+                            ${col.nameTh
+                ? `<div class="adm-qt-col__sub" style="display:flex;align-items:center;gap:6px;">
                                     <span style="width:11px;height:11px;border-radius:50%;background:${esc(col.hex || '#C8102E')};display:inline-block;"></span>
                                     <span>สีโครงสร้าง: <strong>${esc(col.nameTh)} (${esc(col.code || '')})</strong></span>
                                   </div>`
-                                : ''
-                            }
+                : ''
+              }
                             <div class="adm-qt-col__sub">อุปกรณ์เสริม: <strong>${lines.length} รายการ</strong></div>
                             <div class="adm-qt-col__sub" style="margin-top:4px;font-size:0.78rem;color:${prelim ? '#B45309' : '#047857'};font-weight:700;">
-                              ${
-                                prelim
-                                  ? 'ผู้เสนอราคา / ผู้อนุมัติ: เว้นว่าง (รอแอดมินตรวจสอบ)'
-                                  : `ผู้เสนอราคา: ${esc(q.proposerName || '-')} · ผู้อนุมัติ: ${esc(q.approverName || '-')}`
-                              }
+                              ${prelim
+                ? 'ผู้เสนอราคา / ผู้อนุมัติ: เว้นว่าง (รอแอดมินตรวจสอบ)'
+                : `ผู้เสนอราคา: ${esc(q.proposerName || '-')} · ผู้อนุมัติ: ${esc(q.approverName || '-')}`
+              }
                             </div>
                           </div>
 
@@ -5560,10 +5539,10 @@
                           </div>
                         </div>
                       </article>`;
-                    })
-                    .join('')
-                : `<div class="adm-item-card" style="text-align:center;padding:34px;color:#475569;">ไม่พบรายการใบเสนอราคาในหมวดหมู่นี้</div>`
-            }
+          })
+          .join('')
+        : `<div class="adm-item-card" style="text-align:center;padding:34px;color:#475569;">ไม่พบรายการใบเสนอราคาในหมวดหมู่นี้</div>`
+      }
           </div>
         </section>
       </div>
@@ -5624,10 +5603,10 @@
             headers: authHeaders(),
             body: JSON.stringify(patchBody),
           });
-        } catch (e) {}
+        } catch (e) { }
         try {
           localStorage.setItem('ptx_cms_ping', String(Date.now()));
-        } catch (e) {}
+        } catch (e) { }
         updateSidebarBadges();
         showToast('อัปเดตสถานะใบเสนอราคาแล้ว');
         renderQuotationsModule(container);
@@ -5674,7 +5653,7 @@
           if (out.item) Object.assign(found, out.item);
           try {
             localStorage.setItem('ptx_cms_ping', String(Date.now()));
-          } catch (err) {}
+          } catch (err) { }
           updateSidebarBadges();
           showToast(out.message || 'ยืนยันและส่งใบเสนอราคาฉบับทางการเข้าอีเมลลูกค้าแล้ว', out.emailStatus === 'failed');
           renderQuotationsModule(container);
@@ -5699,10 +5678,10 @@
               method: 'DELETE',
               headers: authHeaders(),
             });
-          } catch (e) {}
+          } catch (e) { }
           try {
             localStorage.setItem('ptx_cms_ping', String(Date.now()));
-          } catch (e) {}
+          } catch (e) { }
           updateSidebarBadges();
           showToast('ลบรายการใบเสนอราคาเรียบร้อยแล้ว');
           renderQuotationsModule(container);
@@ -5831,15 +5810,15 @@
             <div class="adm-field adm-field--full adm-field--emerald">
               <label for="fQdPayTerms">เงื่อนไขการชำระเงินเริ่มต้น (บรรทัดละ 1 ข้อ)</label>
               <textarea id="fQdPayTerms" class="adm-textarea" rows="3">${esc(
-                (Array.isArray(s.defaultPaymentTerms) && s.defaultPaymentTerms.length
-                  ? s.defaultPaymentTerms
-                  : [
-                      'งวดที่ 1 ชำระเงินมัดจำ 30% พร้อมใบสั่งซื้อ เพื่อเริ่มดำเนินการผลิตและจัดเตรียมอุปกรณ์',
-                      'งวดที่ 2 ชำระเงิน 50% ก่อนจัดส่งเครื่องจักรและอุปกรณ์เข้าพื้นที่ติดตั้งหน้างาน',
-                      'งวดที่ 3 ชำระส่วนที่เหลือ 20% หลังติดตั้งและทดสอบเดินเครื่อง (Commissioning) เรียบร้อยแล้ว',
-                    ]
-                ).join('\n')
-              )}</textarea>
+      (Array.isArray(s.defaultPaymentTerms) && s.defaultPaymentTerms.length
+        ? s.defaultPaymentTerms
+        : [
+          'งวดที่ 1 ชำระเงินมัดจำ 30% พร้อมใบสั่งซื้อ เพื่อเริ่มดำเนินการผลิตและจัดเตรียมอุปกรณ์',
+          'งวดที่ 2 ชำระเงิน 50% ก่อนจัดส่งเครื่องจักรและอุปกรณ์เข้าพื้นที่ติดตั้งหน้างาน',
+          'งวดที่ 3 ชำระส่วนที่เหลือ 20% หลังติดตั้งและทดสอบเดินเครื่อง (Commissioning) เรียบร้อยแล้ว',
+        ]
+      ).join('\n')
+    )}</textarea>
             </div>
             <div class="adm-field adm-field--full">
               <button type="submit" class="adm-btn adm-btn--red" style="align-self:start;">บันทึกค่าเริ่มต้นใบเสนอราคาทางการ</button>
@@ -6033,7 +6012,7 @@
             sessionStorage.setItem('ptx_admin_expires_at', String(state.expiresAt));
           }
           localStorage.setItem('ptx_cms_custom_pass', newPassword);
-        } catch (err) {}
+        } catch (err) { }
         container.querySelector('#admPasswordForm').reset();
         showToast('เปลี่ยนรหัสผ่านผู้ดูแลระบบเรียบร้อยแล้ว');
       } catch (err) {
@@ -6042,6 +6021,502 @@
         showToast('บันทึกรหัสผ่านใหม่เรียบร้อยแล้ว');
       }
     });
+  }
+
+  /* ============================================================================
+     MODULE 10: CAREERS & JOB APPLICATIONS (รับสมัครพนักงาน & รายชื่อผู้สมัคร)
+     ============================================================================ */
+  let editingJobId = '';
+  let pendingJobImageDataUrl = '';
+  let pendingJobImageFilename = '';
+
+  function openAdminImageLightbox(imgSrc, caption = 'ภาพผลงานผู้สมัคร') {
+    if (!imgSrc) return;
+    let overlay = document.getElementById('admCareerLightbox');
+    if (!overlay) {
+      overlay = document.createElement('div');
+      overlay.id = 'admCareerLightbox';
+      overlay.className = 'adm-career-lightbox';
+      overlay.innerHTML = `
+        <div class="adm-career-lightbox__backdrop" data-close-lb></div>
+        <div class="adm-career-lightbox__dialog adm-glass adm-glass--strong" role="dialog" aria-modal="true" aria-label="ดูภาพขยาย">
+          <div class="adm-career-lightbox__head">
+            <strong id="admCareerLbCaption"></strong>
+            <div class="adm-career-lightbox__actions">
+              <a id="admCareerLbDownload" class="adm-btn adm-btn--glass adm-btn--sm" download="portfolio-image.jpg">ดาวน์โหลดภาพ</a>
+              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-close-lb>ปิด</button>
+            </div>
+          </div>
+          <div class="adm-career-lightbox__body">
+            <img id="admCareerLbImg" alt="">
+          </div>
+        </div>`;
+      document.body.appendChild(overlay);
+      overlay.addEventListener('click', (e) => {
+        if (e.target.closest('[data-close-lb]')) overlay.hidden = true;
+      });
+    }
+    overlay.querySelector('#admCareerLbCaption').textContent = caption;
+    const imgEl = overlay.querySelector('#admCareerLbImg');
+    imgEl.src = imgSrc;
+    imgEl.alt = caption;
+    const dl = overlay.querySelector('#admCareerLbDownload');
+    dl.href = imgSrc;
+    overlay.hidden = false;
+  }
+
+  function renderCareersModule(container) {
+    const jobs = Array.isArray(state.data.jobs?.items) ? state.data.jobs.items : [];
+    const apps = Array.isArray(state.data.jobApplications?.items) ? state.data.jobApplications.items : [];
+    const activeJobsCount = jobs.filter((j) => (j.status || 'active') === 'active').length;
+    const newAppsCount = apps.filter((a) => (a.status || 'new') === 'new').length;
+    const subTab = state.careersSubTab || 'jobs';
+    const editingJob = editingJobId ? jobs.find((j) => j.id === editingJobId) : null;
+
+    const statusMeta = {
+      new: { label: 'ใบสมัครใหม่', cls: 'is-new' },
+      reviewing: { label: 'กำลังพิจารณา', cls: 'is-reviewing' },
+      interview: { label: 'นัดสัมภาษณ์', cls: 'is-interview' },
+      hired: { label: 'รับเข้าทำงาน', cls: 'is-hired' },
+      rejected: { label: 'ไม่ผ่านเกณฑ์', cls: 'is-rejected' },
+    };
+
+    const fmtDateTime = (iso) => {
+      if (!iso) return '—';
+      const d = new Date(iso);
+      if (Number.isNaN(d.getTime())) return String(iso).slice(0, 16);
+      return d.toLocaleString('th-TH', { dateStyle: 'medium', timeStyle: 'short' });
+    };
+
+    container.innerHTML = `
+      <div class="adm-subtabs" style="margin-bottom:18px;">
+        <button type="button" class="adm-subtab ${subTab === 'jobs' ? 'is-active' : ''}" data-career-sub="jobs">
+          <span>โพสต์และจัดการตำแหน่งงาน</span>
+          <span class="adm-nav__count">${activeJobsCount}/${jobs.length}</span>
+        </button>
+        <button type="button" class="adm-subtab ${subTab === 'applications' ? 'is-active' : ''}" data-career-sub="applications">
+          <span>กล่องรับใบสมัครงาน</span>
+          <span class="adm-nav__count ${newAppsCount > 0 ? 'adm-nav__count--alert' : ''}">${newAppsCount > 0 ? `NEW ${newAppsCount}` : apps.length}</span>
+        </button>
+        <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" id="admCareersRefreshBtn" style="margin-left:auto;">
+          <span>รีเฟรชข้อมูลล่าสุด</span>
+        </button>
+      </div>
+
+      ${subTab === 'jobs'
+        ? `
+        <div class="adm-careers-grid">
+          <!-- Part A1: Post / Edit Job Form -->
+          <section class="adm-glass adm-careers-form-card">
+            <div class="adm-careers-card-head">
+              <div>
+                <h2 class="adm-h3">${editingJob ? 'แก้ไขประกาศรับสมัครงาน' : 'โพสต์ประกาศรับสมัครงานใหม่'}</h2>
+                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">เมื่อบันทึกแล้วจะแสดงในส่วน "รับสมัครพนักงาน" หน้าติดต่อสอบถามทันที</p>
+              </div>
+              ${editingJob ? `<button type="button" class="adm-btn adm-btn--glass adm-btn--sm" id="admCancelEditJobBtn">ยกเลิกแก้ไข</button>` : ''}
+            </div>
+
+            <form id="admJobPostForm" class="adm-careers-form" novalidate>
+              <div class="adm-field">
+                <label for="admJobImageInput">รูปภาพโปสเตอร์ / ภาพตำแหน่งงาน</label>
+                <div class="adm-career-upload" id="admJobUploadBox">
+                  <input type="file" id="admJobImageInput" accept="image/*" hidden>
+                  <div class="adm-career-upload__preview" id="admJobPreviewWrap" ${(pendingJobImageDataUrl || editingJob?.image) ? '' : 'hidden'}>
+                    <img id="admJobPreviewImg" src="${esc(pendingJobImageDataUrl || editingJob?.image || '')}" alt="ตัวอย่างรูปตำแหน่งงาน">
+                    <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" id="admJobClearImgBtn">ลบรูปภาพ</button>
+                  </div>
+                  <button type="button" class="adm-btn adm-btn--glass" id="admJobPickImgBtn" style="width:100%;">
+                    <span>เลือกรูปภาพตำแหน่งงาน (PNG / JPG / WEBP)</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="adm-field">
+                <label for="admJobTitle">ชื่อตำแหน่งงาน *</label>
+                <input type="text" id="admJobTitle" class="adm-input" required placeholder="เช่น วิศวกรเครื่องกล / ช่างไฟฟ้าประจำแพล้นท์" value="${esc(editingJob?.title || '')}">
+              </div>
+
+              <div class="adm-careers-row-2">
+                <div class="adm-field">
+                  <label for="admJobDept">แผนก / ฝ่าย</label>
+                  <input type="text" id="admJobDept" class="adm-input" placeholder="เช่น ฝ่ายวิศวกรรมและติดตั้ง" value="${esc(editingJob?.department || '')}">
+                </div>
+                <div class="adm-field">
+                  <label for="admJobStatus">สถานะการรับสมัคร</label>
+                  <select id="admJobStatus" class="adm-input">
+                    <option value="active" ${(editingJob?.status || 'active') === 'active' ? 'selected' : ''}>เปิดรับสมัคร (แสดงหน้าเว็บ)</option>
+                    <option value="closed" ${editingJob?.status === 'closed' ? 'selected' : ''}>ปิดรับสมัครชั่วคราว (ซ่อนจากหน้าเว็บ)</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="adm-field">
+                <label for="admJobDesc">รายละเอียดงาน คุณสมบัติ และสวัสดิการ</label>
+                <textarea id="admJobDesc" class="adm-input" rows="5" placeholder="ระบุหน้าที่ความรับผิดชอบ คุณสมบัติผู้สมัคร สถานที่ปฏิบัติงาน และสวัสดิการ…">${esc(editingJob?.description || '')}</textarea>
+              </div>
+
+              <button type="submit" class="adm-btn adm-btn--red" id="admJobSubmitBtn" style="width:100%;padding:12px 18px;">
+                <span>${editingJob ? 'บันทึกการแก้ไขประกาศงาน' : 'โพสต์ประกาศรับสมัครงานขึ้นหน้าเว็บ'}</span>
+              </button>
+            </form>
+          </section>
+
+          <!-- Part A2: Posted Jobs List -->
+          <section class="adm-glass adm-careers-list-card">
+            <div class="adm-careers-card-head">
+              <div>
+                <h2 class="adm-h3">ประกาศรับสมัครงานทั้งหมด (${jobs.length})</h2>
+                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">${activeJobsCount > 0 ? `กำลังเปิดรับสมัคร ${activeJobsCount} ตำแหน่งบนหน้าติดต่อสอบถาม` : 'ยังไม่มีตำแหน่งที่เปิดรับ (หน้าเว็บจะแสดงแจ้งเตือน LINE @protex00)'}</p>
+              </div>
+            </div>
+
+            ${jobs.length === 0
+          ? `<div class="adm-careers-empty"><p>ยังไม่มีประกาศรับสมัครงานในระบบ</p><span>โพสต์ตำแหน่งงานใหม่จากฟอร์มด้านซ้ายเพื่อเปิดรับใบสมัครบนหน้าติดต่อสอบถามทันที</span></div>`
+          : `<div class="adm-jobs-list">
+                    ${jobs
+            .map((job) => {
+              const isActive = (job.status || 'active') === 'active';
+              return `
+                          <article class="adm-job-card ${isActive ? '' : 'is-closed'}">
+                            ${job.image
+                  ? `<div class="adm-job-card__media">
+                                     <img src="${esc(job.image)}" alt="${esc(job.title)}" loading="lazy" data-open-lb="${esc(job.image)}" data-lb-title="${esc(job.title)}">
+                                   </div>`
+                  : ''
+                }
+                            <div class="adm-job-card__body">
+                              <div class="adm-job-card__top">
+                                <span class="adm-job-status ${isActive ? 'is-active' : 'is-closed'}">${isActive ? 'เปิดรับสมัคร' : 'ปิดรับสมัคร'}</span>
+                                <span class="adm-muted" style="font-size:0.78rem;">${esc(fmtDateTime(job.createdAt))}</span>
+                              </div>
+                              <h3 class="adm-job-card__title">${esc(job.title)}</h3>
+                              ${job.department ? `<div class="adm-job-card__dept">${esc(job.department)}</div>` : ''}
+                              ${job.description ? `<p class="adm-job-card__desc">${esc(job.description)}</p>` : ''}
+                              <div class="adm-job-card__actions">
+                                <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-toggle-job="${esc(job.id)}">
+                                  ${isActive ? 'ปิดรับชั่วคราว' : 'เปิดรับสมัคร'}
+                                </button>
+                                <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-edit-job="${esc(job.id)}">แก้ไข</button>
+                                <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-job="${esc(job.id)}">ลบ</button>
+                              </div>
+                            </div>
+                          </article>`;
+            })
+            .join('')}
+                  </div>`
+        }
+          </section>
+        </div>`
+        : `
+        <!-- Part B: Job Applications Inbox -->
+        <section class="adm-glass adm-careers-list-card">
+          <div class="adm-careers-card-head">
+            <div>
+              <h2 class="adm-h3">รายชื่อผู้สมัครงานทั้งหมด (${apps.length})</h2>
+              <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">ซิงก์ข้อมูลและรูปภาพผลงานจากหน้าติดต่อสอบถามแบบเรียลไทม์ข้ามอุปกรณ์</p>
+            </div>
+          </div>
+
+          ${apps.length === 0
+          ? `<div class="adm-careers-empty"><p>ยังไม่มีใบสมัครงานส่งเข้ามาในขณะนี้</p><span>เมื่อมีผู้สนใจกรอกสมัครงานจากหน้า contact.html ข้อมูลและรูปภาพผลงานจะปรากฏที่นี่พร้อมแจ้งเตือนที่ปุ่มกระดิ่งทันที</span></div>`
+          : `<div class="adm-apps-list">
+                  ${apps
+            .map((app) => {
+              const st = statusMeta[app.status] || statusMeta.new;
+              return `
+                        <article class="adm-app-card">
+                          <div class="adm-app-card__head">
+                            <div>
+                              <div class="adm-app-card__badges">
+                                <span class="adm-app-status ${st.cls}">${st.label}</span>
+                                <span class="adm-app-ref">${esc(app.id)}</span>
+                                <span class="adm-muted" style="font-size:0.78rem;">${esc(fmtDateTime(app.submittedAt))}</span>
+                              </div>
+                              <h3 class="adm-app-card__name">${esc(app.fullName)}</h3>
+                              <div class="adm-app-card__job">ตำแหน่งที่สมัคร: <strong>${esc(app.jobTitle || '—')}</strong></div>
+                            </div>
+                            <div class="adm-app-card__ctrl">
+                              <select class="adm-input adm-app-status-select" data-app-status="${esc(app.id)}" aria-label="สถานะใบสมัคร">
+                                <option value="new" ${(app.status || 'new') === 'new' ? 'selected' : ''}>ใบสมัครใหม่</option>
+                                <option value="reviewing" ${app.status === 'reviewing' ? 'selected' : ''}>กำลังพิจารณา</option>
+                                <option value="interview" ${app.status === 'interview' ? 'selected' : ''}>นัดสัมภาษณ์</option>
+                                <option value="hired" ${app.status === 'hired' ? 'selected' : ''}>รับเข้าทำงาน</option>
+                                <option value="rejected" ${app.status === 'rejected' ? 'selected' : ''}>ไม่ผ่านเกณฑ์</option>
+                              </select>
+                              <button type="button" class="adm-btn adm-btn--danger adm-btn--sm" data-delete-app="${esc(app.id)}">ลบ</button>
+                            </div>
+                          </div>
+
+                          <div class="adm-app-card__grid">
+                            <div class="adm-app-meta"><span>อีเมล (Gmail)</span><strong><a href="mailto:${esc(app.email)}">${esc(app.email)}</a></strong></div>
+                            <div class="adm-app-meta"><span>เบอร์โทรศัพท์</span><strong><a href="tel:${esc(app.phone)}">${esc(app.phone)}</a></strong></div>
+                            <div class="adm-app-meta"><span>อายุ</span><strong>${esc(app.age)} ปี</strong></div>
+                            <div class="adm-app-meta"><span>เงินเดือนที่ต้องการ</span><strong>${esc(app.expectedSalary)}</strong></div>
+                          </div>
+
+                          ${app.portfolioImage
+                  ? `<div class="adm-app-portfolio">
+                                   <img src="${esc(app.portfolioImage)}" alt="ผลงานของ ${esc(app.fullName)}" loading="lazy" data-open-lb="${esc(app.portfolioImage)}" data-lb-title="ผลงานของ ${esc(app.fullName)} — ${esc(app.jobTitle)}">
+                                   <div class="adm-app-portfolio__actions">
+                                     <span class="adm-muted" style="font-size:0.8rem;">ไฟล์รูปภาพผลงานที่แนบมา</span>
+                                     <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                                       <button type="button" class="adm-btn adm-btn--glass adm-btn--sm" data-open-lb="${esc(app.portfolioImage)}" data-lb-title="ผลงานของ ${esc(app.fullName)} — ${esc(app.jobTitle)}">ดูรูปภาพขยาย</button>
+                                       <a href="${esc(app.portfolioImage)}" download="portfolio-${esc(app.id)}.jpg" class="adm-btn adm-btn--glass adm-btn--sm">ดาวน์โหลด</a>
+                                     </div>
+                                   </div>
+                                 </div>`
+                  : `<div class="adm-muted" style="font-size:0.82rem;margin-top:8px;">ผู้สมัครไม่ได้แนบไฟล์รูปภาพผลงาน</div>`
+                }
+                        </article>`;
+            })
+            .join('')}
+                </div>`
+        }
+        </section>`
+      }
+    `;
+
+    // Bind subtabs & refresh
+    container.querySelectorAll('[data-career-sub]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        state.careersSubTab = btn.getAttribute('data-career-sub') || 'jobs';
+        renderCareersModule(container);
+      });
+    });
+
+    container.querySelector('#admCareersRefreshBtn')?.addEventListener('click', async () => {
+      const apiBase = getApiBase();
+      try {
+        const [jRes, aRes] = await Promise.all([
+          fetch(`${apiBase}/api/admin/jobs?t=${Date.now()}`, { cache: 'no-store', headers: authHeaders() }),
+          fetch(`${apiBase}/api/admin/job-applications?t=${Date.now()}`, { cache: 'no-store', headers: authHeaders() }),
+        ]);
+        if (jRes.ok) {
+          const jd = await jRes.json();
+          if (Array.isArray(jd.items)) state.data.jobs = { items: jd.items };
+        }
+        if (aRes.ok) {
+          const ad = await aRes.json();
+          if (Array.isArray(ad.items)) state.data.jobApplications = { items: ad.items };
+        }
+        updateSidebarBadges();
+        renderCareersModule(container);
+        showToast('อัปเดตข้อมูลรับสมัครพนักงานล่าสุดแล้ว');
+      } catch (e) {
+        showToast('ไม่สามารถรีเฟรชข้อมูลได้ในขณะนี้', true);
+      }
+    });
+
+    // Lightbox clicks
+    container.querySelectorAll('[data-open-lb]').forEach((el) => {
+      el.addEventListener('click', () => {
+        openAdminImageLightbox(el.getAttribute('data-open-lb'), el.getAttribute('data-lb-title') || 'ภาพตัวอย่าง');
+      });
+    });
+
+    // Subtab A handlers (Jobs)
+    if (subTab === 'jobs') {
+      const fileInput = container.querySelector('#admJobImageInput');
+      const pickBtn = container.querySelector('#admJobPickImgBtn');
+      const clearBtn = container.querySelector('#admJobClearImgBtn');
+      const previewWrap = container.querySelector('#admJobPreviewWrap');
+      const previewImg = container.querySelector('#admJobPreviewImg');
+
+      pickBtn?.addEventListener('click', () => fileInput?.click());
+      clearBtn?.addEventListener('click', () => {
+        pendingJobImageDataUrl = '';
+        pendingJobImageFilename = '';
+        if (fileInput) fileInput.value = '';
+        if (previewWrap) previewWrap.hidden = true;
+        if (previewImg) previewImg.src = '';
+        if (editingJob) editingJob.image = '';
+      });
+
+      fileInput?.addEventListener('change', () => {
+        const file = fileInput.files?.[0];
+        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+          showToast('กรุณาเลือกไฟล์รูปภาพเท่านั้น (.png, .jpg, .webp)', true);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = () => {
+          pendingJobImageDataUrl = String(reader.result || '');
+          pendingJobImageFilename = file.name || 'job-poster.jpg';
+          if (previewImg) previewImg.src = pendingJobImageDataUrl;
+          if (previewWrap) previewWrap.hidden = false;
+        };
+        reader.readAsDataURL(file);
+      });
+
+      container.querySelector('#admCancelEditJobBtn')?.addEventListener('click', () => {
+        editingJobId = '';
+        pendingJobImageDataUrl = '';
+        pendingJobImageFilename = '';
+        renderCareersModule(container);
+      });
+
+      container.querySelector('#admJobPostForm')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const title = container.querySelector('#admJobTitle')?.value.trim() || '';
+        const department = container.querySelector('#admJobDept')?.value.trim() || '';
+        const status = container.querySelector('#admJobStatus')?.value || 'active';
+        const description = container.querySelector('#admJobDesc')?.value.trim() || '';
+        if (title.length < 2) {
+          showToast('กรุณาระบุชื่อตำแหน่งงาน', true);
+          return;
+        }
+
+        const submitBtn = container.querySelector('#admJobSubmitBtn');
+        if (submitBtn) submitBtn.disabled = true;
+
+        try {
+          const apiBase = getApiBase();
+          const imagePayload = pendingJobImageDataUrl || (editingJob ? editingJob.image || '' : '');
+          const url = editingJob ? `${apiBase}/api/admin/jobs/${encodeURIComponent(editingJob.id)}` : `${apiBase}/api/admin/jobs`;
+          const method = editingJob ? 'PUT' : 'POST';
+          const res = await fetch(url, {
+            method,
+            headers: authHeaders(),
+            body: JSON.stringify({
+              title,
+              department,
+              description,
+              status,
+              image: imagePayload,
+              imageFilename: pendingJobImageFilename || 'job-poster.jpg',
+            }),
+          });
+          const out = await res.json();
+          if (!res.ok || !out.ok) throw new Error(out.message || 'บันทึกประกาศงานไม่สำเร็จ');
+          state.data.jobs = { items: Array.isArray(out.items) ? out.items : state.data.jobs.items };
+          editingJobId = '';
+          pendingJobImageDataUrl = '';
+          pendingJobImageFilename = '';
+          try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) { }
+          updateSidebarBadges();
+          renderCareersModule(container);
+          showToast(method === 'POST' ? 'โพสต์ประกาศรับสมัครงานขึ้นหน้าเว็บเรียบร้อยแล้ว' : 'บันทึกการแก้ไขประกาศรับสมัครงานแล้ว');
+        } catch (err) {
+          showToast(err.message || 'เกิดข้อผิดพลาดในการบันทึก', true);
+          if (submitBtn) submitBtn.disabled = false;
+        }
+      });
+
+      container.querySelectorAll('[data-toggle-job]').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+          const id = btn.getAttribute('data-toggle-job');
+          const target = jobs.find((j) => j.id === id);
+          if (!target) return;
+          const nextStatus = (target.status || 'active') === 'active' ? 'closed' : 'active';
+          try {
+            const res = await fetch(`${getApiBase()}/api/admin/jobs/${encodeURIComponent(id)}`, {
+              method: 'PUT',
+              headers: authHeaders(),
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            const out = await res.json();
+            if (!res.ok || !out.ok) throw new Error(out.message || 'เปลี่ยนสถานะไม่สำเร็จ');
+            state.data.jobs = { items: Array.isArray(out.items) ? out.items : state.data.jobs.items };
+            try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) { }
+            updateSidebarBadges();
+            renderCareersModule(container);
+            showToast(nextStatus === 'active' ? 'เปิดรับสมัครตำแหน่งงานนี้แล้ว' : 'ปิดรับสมัครชั่วคราวแล้ว');
+          } catch (err) {
+            showToast(err.message || 'ไม่สามารถเปลี่ยนสถานะได้', true);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-edit-job]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          editingJobId = btn.getAttribute('data-edit-job') || '';
+          pendingJobImageDataUrl = '';
+          pendingJobImageFilename = '';
+          renderCareersModule(container);
+          container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        });
+      });
+
+      container.querySelectorAll('[data-delete-job]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-job');
+          const target = jobs.find((j) => j.id === id);
+          askConfirm(
+            'ลบประกาศรับสมัครงาน?',
+            `ต้องการลบตำแหน่ง “${target?.title || id}” ออกจากระบบและหน้าติดต่อสอบถามใช่หรือไม่?`,
+            async () => {
+              try {
+                const res = await fetch(`${getApiBase()}/api/admin/jobs/${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: authHeaders(),
+                });
+                const out = await res.json();
+                if (!res.ok || !out.ok) throw new Error(out.message || 'ลบประกาศไม่สำเร็จ');
+                state.data.jobs = { items: Array.isArray(out.items) ? out.items : jobs.filter((j) => j.id !== id) };
+                if (editingJobId === id) editingJobId = '';
+                try { localStorage.setItem('ptx_cms_ping', String(Date.now())); } catch (err) { }
+                updateSidebarBadges();
+                renderCareersModule(container);
+                showToast('ลบประกาศรับสมัครงานเรียบร้อยแล้ว');
+              } catch (err) {
+                showToast(err.message || 'ลบประกาศไม่สำเร็จ', true);
+              }
+            }
+          );
+        });
+      });
+    } else {
+      // Subtab B handlers (Applications)
+      container.querySelectorAll('[data-app-status]').forEach((sel) => {
+        sel.addEventListener('change', async () => {
+          const id = sel.getAttribute('data-app-status');
+          const nextStatus = sel.value;
+          try {
+            const res = await fetch(`${getApiBase()}/api/admin/job-applications/${encodeURIComponent(id)}`, {
+              method: 'PATCH',
+              headers: authHeaders(),
+              body: JSON.stringify({ status: nextStatus }),
+            });
+            const out = await res.json();
+            if (!res.ok || !out.ok) throw new Error(out.message || 'อัปเดตสถานะไม่สำเร็จ');
+            state.data.jobApplications = { items: Array.isArray(out.items) ? out.items : state.data.jobApplications.items };
+            updateSidebarBadges();
+            renderCareersModule(container);
+            showToast('อัปเดตสถานะใบสมัครงานเรียบร้อยแล้ว');
+          } catch (err) {
+            showToast(err.message || 'อัปเดตสถานะไม่สำเร็จ', true);
+          }
+        });
+      });
+
+      container.querySelectorAll('[data-delete-app]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.getAttribute('data-delete-app');
+          const target = apps.find((a) => a.id === id);
+          askConfirm(
+            'ลบใบสมัครงาน?',
+            `ต้องการลบใบสมัครของ “${target?.fullName || id}” พร้อมไฟล์รูปภาพผลงานใช่หรือไม่?`,
+            async () => {
+              try {
+                const res = await fetch(`${getApiBase()}/api/admin/job-applications/${encodeURIComponent(id)}`, {
+                  method: 'DELETE',
+                  headers: authHeaders(),
+                });
+                const out = await res.json();
+                if (!res.ok || !out.ok) throw new Error(out.message || 'ลบใบสมัครไม่สำเร็จ');
+                state.data.jobApplications = { items: Array.isArray(out.items) ? out.items : apps.filter((a) => a.id !== id) };
+                updateSidebarBadges();
+                renderCareersModule(container);
+                showToast('ลบใบสมัครงานเรียบร้อยแล้ว');
+              } catch (err) {
+                showToast(err.message || 'ลบใบสมัครไม่สำเร็จ', true);
+              }
+            }
+          );
+        });
+      });
+    }
   }
 
   /* ============================================================================
@@ -6624,7 +7099,7 @@
       sessionStorage.removeItem('ptx_admin_token');
       sessionStorage.removeItem('ptx_admin_expires_at');
       sessionStorage.removeItem('ptx_admin_auth');
-    } catch (e) {}
+    } catch (e) { }
     document.getElementById('admAppShell').hidden = true;
     document.getElementById('admAuthGate').hidden = false;
     document.getElementById('admGatePass').focus();
@@ -6651,7 +7126,7 @@
     try {
       sessionStorage.setItem('ptx_admin_expires_at', String(state.expiresAt));
       sessionStorage.setItem('ptx_admin_auth', '1');
-    } catch (e) {}
+    } catch (e) { }
 
     // Verify token with backend if live token exists
     if (state.token && state.token !== 'local-admin-token') {
@@ -6732,7 +7207,7 @@
           sessionStorage.setItem('ptx_admin_token', out.token);
           sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
           sessionStorage.setItem('ptx_admin_auth', '1');
-        } catch (err) {}
+        } catch (err) { }
         gatePass.value = '';
         showToast('ยินดีต้อนรับสู่ PROTEX Admin Dashboard (เซสชัน 5 ชั่วโมง)');
         unlockDashboard();
@@ -6747,7 +7222,7 @@
             sessionStorage.setItem('ptx_admin_token', state.token);
             sessionStorage.setItem('ptx_admin_expires_at', String(expiresAt));
             sessionStorage.setItem('ptx_admin_auth', '1');
-          } catch (err) {}
+          } catch (err) { }
           gatePass.value = '';
           showToast('ยินดีต้อนรับสู่ PROTEX Admin Dashboard (เซสชัน 5 ชั่วโมง)');
           unlockDashboard();
@@ -6787,7 +7262,7 @@
     const handleLogout = async () => {
       try {
         await fetch(`${getApiBase()}/api/admin/logout`, { method: 'POST', headers: authHeaders() });
-      } catch (e) {}
+      } catch (e) { }
       lockDashboard();
       showToast('ออกจากระบบผู้ดูแลเรียบร้อยแล้ว');
     };
