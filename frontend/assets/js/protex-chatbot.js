@@ -1093,7 +1093,7 @@
         <header class="ptx-chatbot__header">
           <div class="ptx-chatbot__brand">
             <div class="ptx-chatbot__avatar">
-              <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="ptx-chatbot__avatar-logo ptx-no-shield" width="32" height="12" decoding="async">
+              <img src="assets/images/chatbot/protex-mecha-blue.png" alt="PROTEX AI" class="ptx-chatbot__avatar-mecha ptx-no-shield" width="38" height="38" decoding="async">
               <span class="ptx-chatbot__avatar-dot" aria-hidden="true"></span>
             </div>
             <div class="ptx-chatbot__title-group">
@@ -1155,22 +1155,13 @@
         </div>
       </section>
 
-      <!-- Quiet Luxury Liquid Glass Concierge Launcher -->
+      <!-- Frameless Anime Mecha Launcher (Red Eyes Idle -> Blue Eyes Active) -->
       <div class="ptx-chatbot__launcher-wrap">
         <button type="button" class="ptx-chatbot__launcher" id="ptxChatLauncher" aria-expanded="false" aria-controls="ptxChatWindow" aria-label="เปิดผู้ช่วยอัจฉริยะ PROTEX AI">
-          <span class="ptx-concierge-icon ptx-concierge-icon--chat" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
-              <path d="M8.5 11.5h7" stroke-width="1.8"/>
-              <path d="M8.5 14.5h4.2" stroke-width="1.8"/>
-            </svg>
+          <span class="ptx-mecha-wrap" aria-hidden="true">
+            <img src="assets/images/chatbot/protex-mecha-red.png" alt="" class="ptx-mecha-img ptx-mecha-img--red ptx-no-shield" width="84" height="84" decoding="async">
+            <img src="assets/images/chatbot/protex-mecha-blue.png" alt="" class="ptx-mecha-img ptx-mecha-img--blue ptx-no-shield" width="84" height="84" decoding="async">
           </span>
-          <span class="ptx-concierge-icon ptx-concierge-icon--close" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M18 6 6 18M6 6l12 12"/>
-            </svg>
-          </span>
-          <span class="ptx-concierge-dot" aria-hidden="true"></span>
         </button>
       </div>
     `;
