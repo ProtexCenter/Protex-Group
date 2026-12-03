@@ -572,7 +572,6 @@
       </div>
       <div class="acc-preview-info">
         <div class="acc-preview-badges">
-          <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
           <span class="studio-acc-row__unit-pill ${isSel ? 'is-active' : ''}">${
             isSel ? `เลือกแล้ว ${qty} ${unitLabel}` : `หน่วย: ${unitLabel} · เลือกได้สูงสุด ${maxQty} ${unitLabel}`
           }</span>
@@ -709,7 +708,6 @@
           <div class="studio-acc-row__mid">
             <div class="studio-acc-row__head">
               <h3 class="studio-acc-row__name" title="${esc(item.name)}">${esc(item.name)}</h3>
-              <span class="studio-acc-row__cat">${esc(item.category || 'อุปกรณ์เสริม')}</span>
               ${
                 selected
                   ? `<span class="studio-acc-row__sel-pill">เลือก ${qty} ${unitLabel}</span>`
