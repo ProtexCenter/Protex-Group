@@ -70,11 +70,11 @@
 }
 
 .ptx-chatbot__launcher:hover {
-  transform: translateY(-4px) scale(1.07);
+  transform: scale(1.06);
 }
 
 .ptx-chatbot__launcher:active {
-  transform: translateY(-1px) scale(0.95);
+  transform: scale(0.95);
 }
 
 .ptx-chatbot__launcher:focus-visible {
@@ -85,16 +85,18 @@
 
 .ptx-mecha-wrap {
   position: relative;
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   width: 100%;
   height: 100%;
-  animation: ptxMechaFloat 3.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
+  animation: none;
   filter:
     drop-shadow(0 10px 18px rgba(15, 23, 42, 0.28))
     drop-shadow(0 0 10px rgba(220, 38, 38, 0.30));
   transition:
-    filter 360ms var(--ptx-bot-ease),
-    transform 320ms var(--ptx-bot-ease);
+    filter 320ms var(--ptx-bot-ease),
+    transform 260ms var(--ptx-bot-ease);
   will-change: transform, filter;
 }
 
@@ -104,12 +106,12 @@
     drop-shadow(0 0 16px rgba(239, 68, 68, 0.48));
 }
 
-/* Active Open Chat -> Anime Cyan-Blue Energy Aura */
+/* Active Open Chat -> Anime Cyan-Blue Energy Aura (Locked Center, No Bobbing) */
 .ptx-chatbot.is-open .ptx-mecha-wrap {
   filter:
     drop-shadow(0 12px 22px rgba(15, 23, 42, 0.28))
     drop-shadow(0 0 16px rgba(14, 165, 233, 0.55));
-  animation: ptxMechaAwaken 420ms var(--ptx-bot-ease) 1, ptxMechaFloat 3.1s cubic-bezier(0.45, 0.05, 0.55, 0.95) 420ms infinite;
+  animation: none;
 }
 
 .ptx-mecha-img {
