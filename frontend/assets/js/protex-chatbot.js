@@ -1093,13 +1093,13 @@
         <header class="ptx-chatbot__header">
           <div class="ptx-chatbot__brand">
             <div class="ptx-chatbot__avatar">
-              <img src="assets/images/chatbot/protex-mecha-blue.png" alt="PROTEX AI" class="ptx-chatbot__avatar-mecha ptx-no-shield" width="38" height="38" decoding="async">
+              <img src="assets/images/chatbot/plant-ai-logo.png" alt="Plant Ai" class="ptx-chatbot__avatar-mecha ptx-no-shield" width="38" height="38" decoding="async">
               <span class="ptx-chatbot__avatar-dot" aria-hidden="true"></span>
             </div>
             <div class="ptx-chatbot__title-group">
               <div class="ptx-chatbot__title-row">
-                <h2 class="ptx-chatbot__title" id="ptxChatTitle">PROTEX AI</h2>
-                <span class="ptx-chatbot__badge-ai">AI BOT</span>
+                <h2 class="ptx-chatbot__title" id="ptxChatTitle">Plant Ai</h2>
+                <span class="ptx-chatbot__badge-ai">PROTEX AI</span>
               </div>
               <div class="ptx-chatbot__status">
                 <span>ผู้ช่วยอัจฉริยะ · ตอบทันที 24 ชม.</span>
@@ -1155,12 +1155,15 @@
         </div>
       </section>
 
-      <!-- Frameless Anime Mecha Launcher (Red Eyes Idle -> Blue Eyes Active) -->
+      <!-- Plant Ai Official Logo Launcher + Periodic Invitation Nudge Bubble -->
       <div class="ptx-chatbot__launcher-wrap">
-        <button type="button" class="ptx-chatbot__launcher" id="ptxChatLauncher" aria-expanded="false" aria-controls="ptxChatWindow" aria-label="เปิดผู้ช่วยอัจฉริยะ PROTEX AI">
-          <span class="ptx-mecha-wrap" aria-hidden="true">
-            <img src="assets/images/chatbot/protex-mecha-red.png" alt="" class="ptx-mecha-img ptx-mecha-img--red ptx-no-shield" width="84" height="84" decoding="async">
-            <img src="assets/images/chatbot/protex-mecha-blue.png" alt="" class="ptx-mecha-img ptx-mecha-img--blue ptx-no-shield" width="84" height="84" decoding="async">
+        <button type="button" class="ptx-chatbot__nudge is-visible" id="ptxChatNudge" aria-label="สอบถามเพิ่มเติม Ai กับ Plant Ai ได้ครับ">
+          <span class="ptx-chatbot__nudge-dot" aria-hidden="true"></span>
+          <span class="ptx-chatbot__nudge-text">สอบถามเพิ่มเติม Ai กับ Plant Ai ได้ครับ</span>
+        </button>
+        <button type="button" class="ptx-chatbot__launcher" id="ptxChatLauncher" aria-expanded="false" aria-controls="ptxChatWindow" aria-label="เปิดผู้ช่วยอัจฉริยะ Plant Ai">
+          <span class="ptx-plant-ai-wrap" aria-hidden="true">
+            <img src="assets/images/chatbot/plant-ai-logo.png" alt="" class="ptx-plant-ai-img ptx-no-shield" width="76" height="76" decoding="async">
           </span>
         </button>
       </div>
@@ -1170,11 +1173,42 @@
 
     const windowEl = document.getElementById('ptxChatWindow');
     const launcherBtn = document.getElementById('ptxChatLauncher');
+    const nudgeBtn = document.getElementById('ptxChatNudge');
     const closeBtn = document.getElementById('ptxChatCloseBtn');
     const resetBtn = document.getElementById('ptxChatResetBtn');
     const feedEl = document.getElementById('ptxChatFeed');
     const formEl = document.getElementById('ptxChatForm');
     const inputEl = document.getElementById('ptxChatInput');
+
+    /* Periodic Invitation Nudge Controller:
+       - Shows immediately on load until first click
+       - Hides immediately on first click (opening chat)
+       - Re-appears periodically every 18s for 6.5s while chat is closed */
+    let nudgeShowTimer = null;
+    let nudgeHideTimer = null;
+    let hasInteractedOnce = false;
+
+    function clearNudgeTimers() {
+      if (nudgeShowTimer) { clearTimeout(nudgeShowTimer); nudgeShowTimer = null; }
+      if (nudgeHideTimer) { clearTimeout(nudgeHideTimer); nudgeHideTimer = null; }
+    }
+
+    function hideNudge() {
+      if (nudgeBtn) nudgeBtn.classList.remove('is-visible');
+    }
+
+    function schedulePeriodicNudge() {
+      clearNudgeTimers();
+      if (!nudgeBtn || !hasInteractedOnce || root.classList.contains('is-open')) return;
+      nudgeShowTimer = setTimeout(() => {
+        if (root.classList.contains('is-open')) return;
+        nudgeBtn.classList.add('is-visible');
+        nudgeHideTimer = setTimeout(() => {
+          hideNudge();
+          schedulePeriodicNudge();
+        }, 6500);
+      }, 18000);
+    }
 
     let history = loadHistory();
     let isBusy = false;
@@ -1405,6 +1439,9 @@
       windowEl.setAttribute('aria-hidden', String(!nextOpen));
 
       if (nextOpen) {
+        hasInteractedOnce = true;
+        clearNudgeTimers();
+        hideNudge();
         setMobileViewportZoomLock(true);
         syncVisualViewportMetrics();
         setRobotMood(isBusy ? 'thinking' : 'happy', true);
@@ -1420,6 +1457,7 @@
         }
         setMobileViewportZoomLock(false);
         setRobotMood('greeting', false);
+        schedulePeriodicNudge();
       }
     }
 
@@ -1457,6 +1495,7 @@
     }
 
     launcherBtn.addEventListener('click', () => toggleChat());
+    nudgeBtn?.addEventListener('click', () => toggleChat(true));
     closeBtn.addEventListener('click', () => toggleChat(false));
 
     resetBtn.addEventListener('click', () => {
