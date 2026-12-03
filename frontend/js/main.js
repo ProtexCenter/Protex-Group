@@ -1719,28 +1719,6 @@
           </article>`;
         });
 
-        if (deals.length) {
-          html += `<div class="deals">${deals
-            .map((d) => {
-              const save = d.price && d.dealPrice ? Math.round(((d.price - d.dealPrice) / d.price) * 100) : 0;
-              return `
-              <article class="deal-card glass glass-interactive">
-                <div class="deal-card__top">
-                  <span class="chip chip--soft">${esc(d.tag || 'ดีลพิเศษ')}</span>
-                  ${save > 0 ? `<span class="chip chip--red">ประหยัด ${save}%</span>` : ''}
-                </div>
-                <h3>${esc(d.title)}</h3>
-                <p>${esc(d.excerpt)}</p>
-                <div class="deal-card__price">
-                  <strong>${formatTHB(d.dealPrice || d.price)}</strong>
-                  ${d.price && d.dealPrice ? `<s>${formatTHB(d.price)}</s>` : ''}
-                </div>
-                <a href="${esc(d.link || 'design-plant.html')}" class="btn btn--sm btn--glass" style="align-self:start">เลือกในหน้าออกแบบแพล้นท์</a>
-              </article>`;
-            })
-            .join('')}</div>`;
-        }
-
         editorial.innerHTML = html;
       }
 
