@@ -27,7 +27,7 @@ const CSP_DIRECTIVES = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' https://unpkg.com https://cdnjs.cloudflare.com https://code.iconify.design",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://unpkg.com",
-  "img-src 'self' data: blob: https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com",
+  "img-src 'self' data: blob: https://*.appwrite.io https://tile.openstreetmap.org https://*.tile.openstreetmap.org https://unpkg.com https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://nominatim.openstreetmap.org https://api.iconify.design https://api.simplesvg.com https://api.unisvg.com",
   "media-src 'self' blob: data:",

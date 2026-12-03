@@ -32,6 +32,14 @@ const {
   serveProtectedImage,
   protectedImagesMiddleware,
 } = require('./security/watermark');
+const {
+  isAppwriteConfigured,
+  uploadImageToAppwrite,
+  deleteAppwriteImageIfOwned,
+  readCollectionFromAppwrite,
+  writeCollectionToAppwrite,
+  checkAppwriteHealth,
+} = require('./storage/appwrite');
 
 const MIME = {
   '.html': 'text/html; charset=utf-8',
@@ -345,24 +353,36 @@ async function readJSON(name) {
   const filePath = path.join(DATA_DIR, `${name}.json`);
   const tmpPath = path.join(TMP_DATA_DIR, `${name}.json`);
 
-  const [diskRes, tmpRes] = await Promise.all([
+  const [diskRes, tmpRes, appwriteData] = await Promise.all([
     readFileWithMtime(filePath),
     readFileWithMtime(tmpPath),
+    isAppwriteConfigured() ? readCollectionFromAppwrite(name).catch(() => null) : Promise.resolve(null),
   ]);
 
-  if (!diskRes && !tmpRes) {
+  // If Appwrite Free Storage has a newer snapshot, prefer it over ephemeral /tmp
+  const effectiveTmp = (() => {
+    if (appwriteData && tmpRes) {
+      const awStamp = Number(appwriteData._serverUpdatedAt || 0);
+      const tStamp = Number(tmpRes.data?._serverUpdatedAt || tmpRes.mtimeMs || 0);
+      return awStamp >= tStamp ? { data: appwriteData, mtimeMs: awStamp } : tmpRes;
+    }
+    if (appwriteData) return { data: appwriteData, mtimeMs: Number(appwriteData._serverUpdatedAt || Date.now()) };
+    return tmpRes;
+  })();
+
+  if (!diskRes && !effectiveTmp) {
     if (MEMORY_DATA_CACHE.has(name)) {
       return JSON.parse(JSON.stringify(MEMORY_DATA_CACHE.get(name)));
     }
     throw new Error(`Collection ${name}.json not found`);
   }
 
-  // For orders, quotations, jobs, and job-applications: prefer runtime tmpRes and merge non-deleted disk items
+  // For orders, quotations, jobs, and job-applications: prefer runtime effectiveTmp and merge non-deleted disk items
   if (name === 'orders' || name === 'quotations' || name === 'jobs' || name === 'job-applications') {
-    if (tmpRes && diskRes) {
-      const tmpData = tmpRes.data || {};
+    if (effectiveTmp && diskRes) {
+      const tmpData = effectiveTmp.data || {};
       const diskData = diskRes.data || {};
-      const tmpStamp = Number(tmpData._serverUpdatedAt || tmpRes.mtimeMs || 0);
+      const tmpStamp = Number(tmpData._serverUpdatedAt || effectiveTmp.mtimeMs || 0);
       const diskStamp = Number(diskData._serverUpdatedAt || diskRes.mtimeMs || 0);
       const primary = tmpStamp >= diskStamp ? tmpData : diskData;
       const secondary = tmpStamp >= diskStamp ? diskData : tmpData;
@@ -395,21 +415,21 @@ async function readJSON(name) {
       return result;
     }
 
-    const chosen = (tmpRes || diskRes).data;
+    const chosen = (effectiveTmp || diskRes).data;
     MEMORY_DATA_CACHE.set(name, chosen);
     return chosen;
   }
 
   // For all other collections: pick whichever file has the newer _serverUpdatedAt or mtimeMs
-  if (tmpRes && diskRes) {
-    const tmpStamp = Number(tmpRes.data?._serverUpdatedAt || tmpRes.mtimeMs || 0);
+  if (effectiveTmp && diskRes) {
+    const tmpStamp = Number(effectiveTmp.data?._serverUpdatedAt || effectiveTmp.mtimeMs || 0);
     const diskStamp = Number(diskRes.data?._serverUpdatedAt || diskRes.mtimeMs || 0);
-    const chosen = tmpStamp >= diskStamp ? tmpRes.data : diskRes.data;
+    const chosen = tmpStamp >= diskStamp ? effectiveTmp.data : diskRes.data;
     MEMORY_DATA_CACHE.set(name, chosen);
     return chosen;
   }
 
-  const chosen = (tmpRes || diskRes).data;
+  const chosen = (effectiveTmp || diskRes).data;
   MEMORY_DATA_CACHE.set(name, chosen);
   return chosen;
 }
@@ -425,7 +445,12 @@ async function writeJSON(name, data) {
   const frontFilePath = path.join(FRONTEND_DATA_DIR, `${name}.json`);
   const tmpPath = path.join(TMP_DATA_DIR, `${name}.json`);
 
-  // 1. Always write to TMP_DATA_DIR first (works in both local and read-only serverless environments)
+  // 1. Persist permanently to Appwrite Cloud Free Storage when configured (ideal for Vercel serverless)
+  if (isAppwriteConfigured()) {
+    await writeCollectionToAppwrite(name, data).catch(() => {});
+  }
+
+  // 2. Always write to TMP_DATA_DIR (works in both local and read-only serverless environments)
   try {
     await fs.mkdir(TMP_DATA_DIR, { recursive: true });
     const tmpTemp = `${tmpPath}.tmp.${Date.now()}`;
@@ -764,7 +789,12 @@ app.get('/api/admin/audit-logs', requireAdmin, asyncRoute(async (req, res) => {
   res.json({ ok: true, items });
 }));
 
-/* ---------------------------- Admin Image Upload API ---------------------------- */
+app.get('/api/admin/appwrite-status', requireAdmin, asyncRoute(async (req, res) => {
+  const status = await checkAppwriteHealth();
+  res.json({ ok: true, ...status });
+}));
+
+/* ---------------------------- Admin Image Upload API (Appwrite Free Storage + Local Fallback) ---------------------------- */
 app.post('/api/admin/upload', requireAdmin, asyncRoute(async (req, res) => {
   const { filename = 'image.png', dataUrl = '' } = req.body || {};
   const match = /^data:image\/(png|jpeg|jpg|webp|svg\+xml);base64,(.+)$/i.exec(String(dataUrl));
@@ -775,7 +805,9 @@ app.post('/api/admin/upload', requireAdmin, asyncRoute(async (req, res) => {
   const mimeSubtype = match[1].toLowerCase();
   const base64Data = match[2];
   const extMap = { png: '.png', jpeg: '.jpg', jpg: '.jpg', webp: '.webp', 'svg+xml': '.svg' };
+  const mimeMap = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp', 'svg+xml': 'image/svg+xml' };
   const ext = extMap[mimeSubtype] || '.png';
+  const mimeType = mimeMap[mimeSubtype] || 'image/png';
 
   const safeBase = path
     .basename(String(filename), path.extname(String(filename)))
@@ -785,14 +817,39 @@ app.post('/api/admin/upload', requireAdmin, asyncRoute(async (req, res) => {
 
   const finalName = `${safeBase}-${Date.now()}${ext}`;
   const fileBuffer = Buffer.from(base64Data, 'base64');
+
+  // 1. Primary: Appwrite Cloud Free Storage (permanent CDN URL across all devices & Vercel deploys)
+  if (isAppwriteConfigured()) {
+    try {
+      const uploaded = await uploadImageToAppwrite({
+        buffer: fileBuffer,
+        filename: finalName,
+        mimeType,
+        prefix: 'cms',
+      });
+      if (uploaded && uploaded.url) {
+        return res.json({
+          ok: true,
+          url: uploaded.url,
+          fileId: uploaded.fileId,
+          provider: 'appwrite',
+          filename: finalName,
+          size: fileBuffer.length,
+        });
+      }
+    } catch (awErr) {
+      // Fall through gracefully to local disk / dataUrl fallback if Appwrite temporarily unreachable
+    }
+  }
+
   try {
     await fs.mkdir(UPLOADS_DIR, { recursive: true });
     await fs.writeFile(path.join(UPLOADS_DIR, finalName), fileBuffer);
     const publicUrl = `assets/images/uploads/${finalName}`;
-    return res.json({ ok: true, url: publicUrl, filename: finalName, size: fileBuffer.length });
+    return res.json({ ok: true, url: publicUrl, provider: 'local', filename: finalName, size: fileBuffer.length });
   } catch (err) {
     // Serverless read-only filesystem fallback: persist as dataUrl directly in JSON
-    return res.json({ ok: true, url: dataUrl, filename: finalName, size: fileBuffer.length });
+    return res.json({ ok: true, url: dataUrl, provider: 'inline', filename: finalName, size: fileBuffer.length });
   }
 }));
 
@@ -2056,7 +2113,9 @@ async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job')
   const mimeSubtype = match[1].toLowerCase();
   const base64Data = match[2];
   const extMap = { png: '.png', jpeg: '.jpg', jpg: '.jpg', webp: '.webp', 'svg+xml': '.svg' };
+  const mimeMap = { png: 'image/png', jpeg: 'image/jpeg', jpg: 'image/jpeg', webp: 'image/webp', 'svg+xml': 'image/svg+xml' };
   const ext = extMap[mimeSubtype] || '.jpg';
+  const mimeType = mimeMap[mimeSubtype] || 'image/jpeg';
   const safeBase = path
     .basename(String(filename || prefix), path.extname(String(filename || prefix)))
     .replace(/[^a-zA-Z0-9_-]/g, '-')
@@ -2064,6 +2123,18 @@ async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job')
     .slice(0, 36) || prefix;
   const finalName = `${prefix}-${safeBase}-${Date.now()}${ext}`;
   const fileBuffer = Buffer.from(base64Data, 'base64');
+
+  if (isAppwriteConfigured()) {
+    try {
+      const uploaded = await uploadImageToAppwrite({
+        buffer: fileBuffer,
+        filename: finalName,
+        mimeType,
+        prefix,
+      });
+      if (uploaded && uploaded.url) return uploaded.url;
+    } catch (_) {}
+  }
 
   try {
     await fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true });
@@ -2077,6 +2148,10 @@ async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job')
 
 async function removeCareerImageIfLocal(imageUrl) {
   const rel = String(imageUrl || '').trim();
+  if (isAppwriteConfigured() && rel.includes('/storage/buckets/')) {
+    await deleteAppwriteImageIfOwned(rel).catch(() => {});
+    return;
+  }
   if (!rel.startsWith('assets/images/careers/')) return;
   const fileName = path.basename(rel);
   if (!fileName) return;
