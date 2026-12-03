@@ -1093,7 +1093,7 @@
         <header class="ptx-chatbot__header">
           <div class="ptx-chatbot__brand">
             <div class="ptx-chatbot__avatar">
-              ${getAeroAvatarSVG('header')}
+              <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="ptx-chatbot__avatar-logo ptx-no-shield" width="32" height="12" decoding="async">
               <span class="ptx-chatbot__avatar-dot" aria-hidden="true"></span>
             </div>
             <div class="ptx-chatbot__title-group">
@@ -1155,15 +1155,22 @@
         </div>
       </section>
 
-      <!-- Frameless 3D PROTEX Aero-AI Drone Launcher (Zero Hover Text) -->
+      <!-- Quiet Luxury Liquid Glass Concierge Launcher -->
       <div class="ptx-chatbot__launcher-wrap">
         <button type="button" class="ptx-chatbot__launcher" id="ptxChatLauncher" aria-expanded="false" aria-controls="ptxChatWindow" aria-label="เปิดผู้ช่วยอัจฉริยะ PROTEX AI">
-          <div class="ptx-robot-stage" id="ptxRobot3DStage">
-            <span class="ptx-robot-burst-ring" aria-hidden="true"></span>
-            <div class="ptx-aero-fallback" aria-hidden="true">
-              ${getWhiteCrimsonAeroSVG('launcher')}
-            </div>
-          </div>
+          <span class="ptx-concierge-icon ptx-concierge-icon--chat" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5Z"/>
+              <path d="M8.5 11.5h7" stroke-width="1.8"/>
+              <path d="M8.5 14.5h4.2" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <span class="ptx-concierge-icon ptx-concierge-icon--close" aria-hidden="true">
+            <svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6 6 18M6 6l12 12"/>
+            </svg>
+          </span>
+          <span class="ptx-concierge-dot" aria-hidden="true"></span>
         </button>
       </div>
     `;
@@ -1172,15 +1179,11 @@
 
     const windowEl = document.getElementById('ptxChatWindow');
     const launcherBtn = document.getElementById('ptxChatLauncher');
-    const stage3DEl = document.getElementById('ptxRobot3DStage');
     const closeBtn = document.getElementById('ptxChatCloseBtn');
     const resetBtn = document.getElementById('ptxChatResetBtn');
     const feedEl = document.getElementById('ptxChatFeed');
     const formEl = document.getElementById('ptxChatForm');
     const inputEl = document.getElementById('ptxChatInput');
-
-    // Boot Real-Time 3D WebGL (Three.js) Drone
-    initThreeJsAeroDrone(stage3DEl, root, launcherBtn);
 
     let history = loadHistory();
     let isBusy = false;

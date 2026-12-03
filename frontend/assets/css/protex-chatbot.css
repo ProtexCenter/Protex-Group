@@ -39,7 +39,7 @@
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ------------------------------ Frameless 3D Robot Launcher (No Hover Text) ------------------------------ */
+/* ------------------------------ Quiet Luxury Liquid Glass Concierge Launcher ------------------------------ */
 .ptx-chatbot__launcher-wrap {
   position: relative;
   display: flex;
@@ -48,53 +48,118 @@
   pointer-events: auto;
 }
 
-/* Frameless 3D Trigger Button (Desktop: 96px × 96px) */
 .ptx-chatbot__launcher {
   position: relative;
-  width: 96px;
-  height: 96px;
-  background: transparent !important;
-  border: none !important;
-  border-radius: 0 !important;
-  box-shadow: none !important;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.94) 0%, rgba(248, 249, 251, 0.82) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  backdrop-filter: blur(22px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 14px 32px -6px rgba(15, 23, 42, 0.16),
+    0 4px 12px -2px rgba(185, 28, 28, 0.12),
+    0 0 0 1px rgba(15, 23, 42, 0.05);
   padding: 0;
   margin: 0;
   cursor: pointer;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: #B91C1C;
   outline: none;
   -webkit-tap-highlight-color: transparent;
   user-select: none;
   touch-action: manipulation;
+  transition:
+    transform 260ms var(--ptx-bot-ease),
+    box-shadow 260ms var(--ptx-bot-ease),
+    background 260ms var(--ptx-bot-ease),
+    border-color 260ms var(--ptx-bot-ease);
 }
 
-.ptx-chatbot__launcher::before,
-.ptx-chatbot__launcher::after {
-  display: none !important;
+.ptx-chatbot__launcher:hover {
+  transform: translateY(-2.5px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.99) 0%, rgba(255, 255, 255, 0.9) 100%);
+  border-color: rgba(200, 30, 43, 0.24);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 1),
+    0 20px 40px -8px rgba(15, 23, 42, 0.2),
+    0 8px 18px -4px rgba(185, 28, 28, 0.18),
+    0 0 0 1px rgba(200, 30, 43, 0.12);
 }
 
-/* 3D Stage Container */
-.ptx-robot-stage {
-  position: relative;
-  width: 96px;
-  height: 96px;
-  display: flex;
+.ptx-chatbot__launcher:active {
+  transform: translateY(0) scale(0.95);
+}
+
+.ptx-chatbot__launcher:focus-visible {
+  outline: 2px solid rgba(200, 30, 43, 0.6);
+  outline-offset: 3px;
+}
+
+.ptx-concierge-icon {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   transition:
-    transform 0.42s var(--ptx-bot-ease),
-    filter 0.42s var(--ptx-bot-ease);
-  filter:
-    drop-shadow(0 12px 18px rgba(15, 23, 42, 0.22))
-    drop-shadow(0 0 12px rgba(220, 38, 38, 0.18));
-  will-change: transform, filter;
+    opacity 220ms var(--ptx-bot-ease),
+    transform 280ms var(--ptx-bot-ease);
 }
 
-.ptx-chatbot__launcher:hover .ptx-robot-stage {
-  filter:
-    drop-shadow(0 16px 24px rgba(15, 23, 42, 0.26))
-    drop-shadow(0 0 18px rgba(255, 42, 75, 0.38));
+.ptx-concierge-icon--chat {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+  color: #B91C1C;
+}
+
+.ptx-chatbot__launcher:hover .ptx-concierge-icon--chat {
+  transform: scale(1.06);
+}
+
+.ptx-concierge-icon--close {
+  opacity: 0;
+  transform: scale(0.65) rotate(-45deg);
+  color: #0F172A;
+}
+
+.ptx-chatbot.is-open .ptx-concierge-icon--chat {
+  opacity: 0;
+  transform: scale(0.65) rotate(45deg);
+}
+
+.ptx-chatbot.is-open .ptx-concierge-icon--close {
+  opacity: 1;
+  transform: scale(1) rotate(0deg);
+}
+
+.ptx-concierge-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #DC2626;
+  border: 2px solid #FFFFFF;
+  box-shadow: 0 2px 6px rgba(220, 38, 38, 0.45);
+  transition: opacity 200ms ease, transform 200ms ease;
+}
+
+.ptx-chatbot.is-open .ptx-concierge-dot {
+  opacity: 0;
+  transform: scale(0);
+}
+
+.ptx-chatbot__avatar-logo {
+  width: 30px;
+  height: auto;
+  display: block;
+  object-fit: contain;
 }
 
 /* Three.js WebGL 3D Canvas */
@@ -1046,11 +1111,10 @@
     right: 12px;
   }
 
-  /* Compact Mobile 3D Stage Size: 72px × 72px */
-  .ptx-chatbot__launcher,
-  .ptx-robot-stage {
-    width: 72px;
-    height: 72px;
+  /* Compact Mobile Concierge Medallion: 54px × 54px */
+  .ptx-chatbot__launcher {
+    width: 54px;
+    height: 54px;
   }
 
   .ptx-aero-fallback {
@@ -1095,10 +1159,9 @@
     right: 10px;
   }
 
-  .ptx-chatbot__launcher,
-  .ptx-robot-stage {
-    width: 64px;
-    height: 64px;
+  .ptx-chatbot__launcher {
+    width: 50px;
+    height: 50px;
   }
 
   .ptx-aero-fallback {
