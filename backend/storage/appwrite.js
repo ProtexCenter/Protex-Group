@@ -1,34 +1,19 @@
-/**
- * ============================================================================
- * PROTEX GROUP — APPWRITE CLOUD FREE-TIER STORAGE ADAPTER (`appwrite.js`)
- * ============================================================================
- * 100% Free-Tier compatible (Appwrite Cloud Free: 2 GB Storage, no credit card).
- * Uses Node.js built-in `fetch`, `FormData`, and `Blob` (zero extra dependencies).
- *
- * Required Environment Variables (set in `.env.local` or Vercel Project Settings):
- *   APPWRITE_ENDPOINT="https://sgp.cloud.appwrite.io/v1"   (or https://cloud.appwrite.io/v1)
- *   APPWRITE_PROJECT_ID="<your-project-id>"
- *   APPWRITE_BUCKET_ID="<your-bucket-id>"
- *   APPWRITE_API_KEY="<server-api-key-with-files.read-and-files.write>"
- *
- * Optional:
- *   APPWRITE_SYNC_DATA="true" (default true when configured — also persists CMS
- *                              JSON collections in the same free bucket so edits
- *                              on Vercel survive serverless cold starts!)
- * ============================================================================
- */
 'use strict';
 
 const crypto = require('crypto');
+const appwriteConfig = require('../config/appwrite.config');
 
 function getAppwriteConfig() {
-  const endpoint = String(process.env.APPWRITE_ENDPOINT || 'https://cloud.appwrite.io/v1')
+  const endpoint = String(process.env.APPWRITE_ENDPOINT || appwriteConfig.endpoint || 'https://cloud.appwrite.io/v1')
     .trim()
     .replace(/\/+$/, '');
-  const projectId = String(process.env.APPWRITE_PROJECT_ID || '').trim();
-  const bucketId = String(process.env.APPWRITE_BUCKET_ID || '').trim();
-  const apiKey = String(process.env.APPWRITE_API_KEY || '').trim();
-  const syncData = process.env.APPWRITE_SYNC_DATA !== 'false';
+  const projectId = String(process.env.APPWRITE_PROJECT_ID || appwriteConfig.projectId || '').trim();
+  const bucketId = String(process.env.APPWRITE_BUCKET_ID || appwriteConfig.bucketId || '').trim();
+  const apiKey = String(process.env.APPWRITE_API_KEY || appwriteConfig.apiKey || '').trim();
+  const syncData =
+    process.env.APPWRITE_SYNC_DATA !== undefined
+      ? process.env.APPWRITE_SYNC_DATA !== 'false'
+      : appwriteConfig.syncData !== false;
 
   const enabled = Boolean(endpoint && projectId && bucketId && apiKey);
   return { enabled, endpoint, projectId, bucketId, apiKey, syncData };
@@ -51,10 +36,6 @@ function buildPublicViewUrl(cfg, fileId) {
   return `${cfg.endpoint}/storage/buckets/${encodeURIComponent(cfg.bucketId)}/files/${encodeURIComponent(fileId)}/view?project=${encodeURIComponent(cfg.projectId)}`;
 }
 
-/**
- * Uploads an image Buffer to Appwrite Cloud Storage (Free Tier) and returns
- * its permanent public CDN view URL.
- */
 async function uploadImageToAppwrite({ buffer, filename = 'image.jpg', mimeType = 'image/jpeg', prefix = 'img' }) {
   const cfg = getAppwriteConfig();
   if (!cfg.enabled) return null;
@@ -177,7 +158,7 @@ async function writeCollectionToAppwrite(name, data) {
         'X-Appwrite-Key': cfg.apiKey,
       },
     }
-  ).catch(() => {});
+  ).catch(() => { });
 
   const form = new FormData();
   form.append('fileId', fileId);

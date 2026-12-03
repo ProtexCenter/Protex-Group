@@ -1,11 +1,3 @@
-/**
- * Protex Group — Express / Node.js Server (Full CMS & Admin Dashboard Edition)
- * - Uses Express when installed (`npm install`), or seamlessly runs on a built-in
- *   Node HTTP compatible layer when `node_modules` is not yet installed.
- * - Serves the static frontend (../frontend)
- * - Serves JSON data from ./data (re-read on every request so JSON edits appear immediately)
- * - Full Admin CMS REST API (`/api/admin/*`) + Base64/Binary Image Upload (`POST /api/admin/upload`)
- */
 const http = require('http');
 const tls = require('tls');
 const path = require('path');
@@ -163,7 +155,7 @@ function createFallbackExpress() {
     };
   };
 
-  app.disable = () => {};
+  app.disable = () => { };
   app.use = (a, ...rest) => {
     if (typeof a === 'string') routes.push({ type: 'mw', prefix: a, fn: composeHandlers(rest) });
     else routes.push({ type: 'mw', prefix: '', fn: composeHandlers([a, ...rest]) });
@@ -267,10 +259,10 @@ app.use(sanitizeInputMiddleware);
 const TMP_DATA_DIR = path.join('/tmp', 'protex-cms-data');
 
 // Ensure storage directories exist at startup
-fs.mkdir(DATA_DIR, { recursive: true }).catch(() => {});
-fs.mkdir(UPLOADS_DIR, { recursive: true }).catch(() => {});
-fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true }).catch(() => {});
-fs.mkdir(TMP_DATA_DIR, { recursive: true }).catch(() => {});
+fs.mkdir(DATA_DIR, { recursive: true }).catch(() => { });
+fs.mkdir(UPLOADS_DIR, { recursive: true }).catch(() => { });
+fs.mkdir(CAREERS_UPLOADS_DIR, { recursive: true }).catch(() => { });
+fs.mkdir(TMP_DATA_DIR, { recursive: true }).catch(() => { });
 
 /* Restricted CORS & Preflight Handling (Same-Origin, Local Dev, and Official Domains only) */
 const ALLOWED_ORIGIN_RE = /^https?:\/\/(localhost|127\.0\.0\.1|192\.168\.\d+\.\d+|10\.\d+\.\d+\.\d+)(:\d+)?$|^https:\/\/([a-z0-9-]+\.)?(protexgroup2002\.com|vercel\.app)$/i;
@@ -333,7 +325,7 @@ app.use('/api', (req, res, next) => {
 /* Audit all mutating Admin API requests */
 app.use('/api/admin', (req, res, next) => {
   if (['POST', 'PUT', 'PATCH', 'DELETE'].includes(req.method) && !req.path.endsWith('/login')) {
-    recordAdminAudit(req, 'admin_mutation', { route: req.path }).catch(() => {});
+    recordAdminAudit(req, 'admin_mutation', { route: req.path }).catch(() => { });
   }
   next();
 });
@@ -447,7 +439,7 @@ async function writeJSON(name, data) {
 
   // 1. Persist permanently to Appwrite Cloud Free Storage when configured (ideal for Vercel serverless)
   if (isAppwriteConfigured()) {
-    await writeCollectionToAppwrite(name, data).catch(() => {});
+    await writeCollectionToAppwrite(name, data).catch(() => { });
   }
 
   // 2. Always write to TMP_DATA_DIR (works in both local and read-only serverless environments)
@@ -459,7 +451,7 @@ async function writeJSON(name, data) {
   } catch (e) {
     try {
       await fs.writeFile(tmpPath, content, 'utf8');
-    } catch (e2) {}
+    } catch (e2) { }
   }
 
   // 2. Always attempt atomic write directly to backend/data/ on disk
@@ -468,7 +460,7 @@ async function writeJSON(name, data) {
     const tempFile = `${filePath}.tmp.${Date.now()}`;
     await fs.writeFile(tempFile, content, 'utf8');
     await fs.rename(tempFile, filePath);
-  } catch (diskErr) {}
+  } catch (diskErr) { }
 
   // 3. Mirror ONLY public collections to frontend/data/ (NEVER mirror private data or secrets)
   const PRIVATE_COLLECTIONS = new Set(['orders', 'quotations', 'job-applications', 'security-config']);
@@ -486,7 +478,7 @@ async function writeJSON(name, data) {
       const frontTemp = `${frontFilePath}.tmp.${Date.now()}`;
       await fs.writeFile(frontTemp, publicContent, 'utf8');
       await fs.rename(frontTemp, frontFilePath);
-    } catch (frontErr) {}
+    } catch (frontErr) { }
   }
 }
 
@@ -658,7 +650,7 @@ app.post('/api/admin/logout', (req, res) => {
   const token = bearer || cookies.ptx_admin_token || '';
   if (token) activeTokens.delete(token);
   res.set('Set-Cookie', buildCookieString('ptx_admin_token', '', { maxAge: 0, sameSite: 'Strict', req }));
-  recordAdminAudit(req, 'admin_logout').catch(() => {});
+  recordAdminAudit(req, 'admin_logout').catch(() => { });
   res.json({ ok: true });
 });
 
@@ -896,7 +888,7 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
         if (payload.googleMapsUrl) locations.headquarters.googleMapsUrl = payload.googleMapsUrl;
         await writeJSON('locations', locations);
       }
-    } catch (e) {}
+    } catch (e) { }
 
     try {
       const kb = await readJSON('chatbot-knowledge');
@@ -912,7 +904,7 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
         kb.contact.hours = payload.hours || kb.contact.hours;
         await writeJSON('chatbot-knowledge', kb);
       }
-    } catch (e) {}
+    } catch (e) { }
 
     return res.json({ ok: true, message: 'บันทึกการตั้งค่าเว็บไซต์และซิงก์ข้อมูลติดต่อเรียบร้อยแล้ว' });
   }
@@ -925,7 +917,7 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
         const promos = await readJSON('promotions');
         promos.partsMarquee = payload.partsMarquee;
         await writeJSON('promotions', promos);
-      } catch (e) {}
+      } catch (e) { }
     }
     return res.json({ ok: true, message: 'บันทึกข้อมูลสินค้าอะไหล่และโปรโมชั่นสไลด์เรียบร้อยแล้ว' });
   }
@@ -946,7 +938,7 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
         const sp = await readJSON('spare-parts');
         sp.partsMarquee = payload.partsMarquee;
         await writeJSON('spare-parts', sp);
-      } catch (e) {}
+      } catch (e) { }
     }
     return res.json({ ok: true, message: 'บันทึกข้อมูลโปรโมชั่น แคมเปญ และโซเชียลเรียบร้อยแล้ว' });
   }
@@ -965,7 +957,7 @@ app.put('/api/admin/collection/:collection', requireAdmin, asyncRoute(async (req
           googleMapsUrl: inst.googleMapsUrl,
         }));
         await writeJSON('chatbot-knowledge', kb);
-      } catch (e) {}
+      } catch (e) { }
     }
     return res.json({ ok: true, message: 'บันทึกข้อมูลผลงานติดตั้งและพิกัดแผนที่เรียบร้อยแล้ว' });
   }
@@ -1074,7 +1066,7 @@ function sendRawSmtpMail({ user, pass, from, to, replyTo, subject, html }) {
 
     const finish = (err, info) => {
       clearTimeout(timer);
-      try { socket.end(); } catch (e) {}
+      try { socket.end(); } catch (e) { }
       if (err) reject(err);
       else resolve(info);
     };
@@ -1176,7 +1168,7 @@ async function dispatchQuotationEmails(quotationRecord, options = {}) {
     let nodemailer = null;
     try {
       nodemailer = require('nodemailer');
-    } catch (e) {}
+    } catch (e) { }
 
     const internalSubject = `[PROTEX รอตรวจสอบใบเสนอราคาเบื้องต้น ${quotationRecord.ref}] ${quotationRecord.contact?.name || ''} - ${modelLabel}`;
 
@@ -1249,7 +1241,7 @@ async function dispatchQuotationEmails(quotationRecord, options = {}) {
   let nodemailer = null;
   try {
     nodemailer = require('nodemailer');
-  } catch (e) {}
+  } catch (e) { }
 
   const customerSubject = `ใบเสนอราคาฉบับทางการ PROTEX GROUP (${officialRecord.ref}) — ${modelLabel}`;
   const internalCopySubject = `[สำเนาส่งลูกค้าแล้ว ${officialRecord.ref}] ${officialRecord.contact?.name || ''} - ${modelLabel}`;
@@ -1427,7 +1419,7 @@ async function handleCreateQuotation(req, res) {
 
   existingList.unshift(quotationRecord);
   await writeJSON('quotations', { items: existingList });
-  await fs.appendFile(path.join(DATA_DIR, 'quote-requests.jsonl'), `${JSON.stringify(quotationRecord)}\n`, 'utf8').catch(() => {});
+  await fs.appendFile(path.join(DATA_DIR, 'quote-requests.jsonl'), `${JSON.stringify(quotationRecord)}\n`, 'utf8').catch(() => { });
 
   res.json({
     ok: true,
@@ -1522,32 +1514,32 @@ app.post('/api/admin/quotations', requireAdmin, asyncRoute(async (req, res) => {
       payload.proposerName !== undefined
         ? String(payload.proposerName).trim()
         : docType === 'preliminary'
-        ? ''
-        : String(settings.defaultProposerName || 'นายบุญรุ่ง หินดี').trim(),
+          ? ''
+          : String(settings.defaultProposerName || 'นายบุญรุ่ง หินดี').trim(),
     proposerTitle:
       payload.proposerTitle !== undefined
         ? String(payload.proposerTitle).trim()
         : docType === 'preliminary'
-        ? ''
-        : String(settings.defaultProposerTitle || 'Sale Engineer').trim(),
+          ? ''
+          : String(settings.defaultProposerTitle || 'Sale Engineer').trim(),
     proposerTel:
       payload.proposerTel !== undefined
         ? String(payload.proposerTel).trim()
         : docType === 'preliminary'
-        ? ''
-        : String(settings.defaultProposerTel || 'Tel. 065-241-5250').trim(),
+          ? ''
+          : String(settings.defaultProposerTel || 'Tel. 065-241-5250').trim(),
     approverName:
       payload.approverName !== undefined
         ? String(payload.approverName).trim()
         : docType === 'preliminary'
-        ? ''
-        : String(settings.defaultApproverName || 'คุณสมศักดิ์ ประคองศรี').trim(),
+          ? ''
+          : String(settings.defaultApproverName || 'คุณสมศักดิ์ ประคองศรี').trim(),
     approverTitle:
       payload.approverTitle !== undefined
         ? String(payload.approverTitle).trim()
         : docType === 'preliminary'
-        ? ''
-        : String(settings.defaultApproverTitle || 'Managing Director').trim(),
+          ? ''
+          : String(settings.defaultApproverTitle || 'Managing Director').trim(),
     vatRate: 7,
     currency: 'THB',
     emailStatus: 'pending_smtp',
@@ -2133,7 +2125,7 @@ async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job')
         prefix,
       });
       if (uploaded && uploaded.url) return uploaded.url;
-    } catch (_) {}
+    } catch (_) { }
   }
 
   try {
@@ -2149,13 +2141,13 @@ async function saveCareerImage(dataUrl, filename = 'career.jpg', prefix = 'job')
 async function removeCareerImageIfLocal(imageUrl) {
   const rel = String(imageUrl || '').trim();
   if (isAppwriteConfigured() && rel.includes('/storage/buckets/')) {
-    await deleteAppwriteImageIfOwned(rel).catch(() => {});
+    await deleteAppwriteImageIfOwned(rel).catch(() => { });
     return;
   }
   if (!rel.startsWith('assets/images/careers/')) return;
   const fileName = path.basename(rel);
   if (!fileName) return;
-  await fs.unlink(path.join(CAREERS_UPLOADS_DIR, fileName)).catch(() => {});
+  await fs.unlink(path.join(CAREERS_UPLOADS_DIR, fileName)).catch(() => { });
 }
 
 app.get('/api/jobs', asyncRoute(async (req, res) => {
@@ -2454,7 +2446,7 @@ app.post('/api/inquiry', publicFormLimiter, asyncRoute(async (req, res) => {
 
   const ref = `INQ-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}-${crypto.randomBytes(2).toString('hex').toUpperCase()}`;
   const record = { ref, createdAt: new Date().toISOString(), name, company, phone, email, topic, message };
-  await fs.appendFile(path.join(DATA_DIR, 'inquiries.jsonl'), `${JSON.stringify(record)}\n`, 'utf8').catch(() => {});
+  await fs.appendFile(path.join(DATA_DIR, 'inquiries.jsonl'), `${JSON.stringify(record)}\n`, 'utf8').catch(() => { });
   res.json({ ok: true, ref, message: 'ส่งข้อมูลเรียบร้อย ทีมวิศวกรจะติดต่อกลับโดยเร็วที่สุด' });
 }));
 
