@@ -1,18 +1,7 @@
-/**
- * ============================================================================
- * PROTEX GROUP — APPWRITE CONNECTION CONFIG (`backend/config/appwrite.config.js`)
- * ============================================================================
- * เชื่อมต่อ Appwrite Cloud (Free Tier 2 GB Storage):
- *  - บน Vercel Production: อ่านค่าจาก Vercel Environment Variables อัตโนมัติ
- *  - บนเครื่อง Localhost: อ่านค่า `APPWRITE_API_KEY` จาก `.env.local` อัตโนมัติ
- * ============================================================================
- */
 'use strict';
-
 const fs = require('fs');
 const path = require('path');
 
-// Auto-load `.env.local` in local dev when `APPWRITE_API_KEY` is not yet in process.env
 if (!process.env.APPWRITE_API_KEY) {
   try {
     const envPath = path.join(__dirname, '..', '..', '.env.local');
@@ -25,7 +14,7 @@ if (!process.env.APPWRITE_API_KEY) {
         }
       }
     }
-  } catch (_) {}
+  } catch (_) { }
 }
 
 module.exports = {
