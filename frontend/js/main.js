@@ -1676,13 +1676,16 @@
 
         let html = '';
         if (featured) {
+          const heroImg = featured.image || 'assets/images/protex-engineer-team-hero.jpg';
           html += `
-          <article class="feature-card glass glass-interactive">
-            <div class="feature-card__art ph ph--${esc(featured.tone || 'crimson')}">
-              ${featured.image ? `<img class="cover" src="${esc(featured.image)}" alt="${esc(featured.title)}">` : `<img class="feature-card__plant" src="assets/images/renders/plant-fully-hot.svg" alt="">`}
+          <article class="feature-card glass">
+            <div class="feature-card__art">
+              <div class="feature-card__media">
+                <img class="feature-card__img" src="${esc(heroImg)}" alt="${esc(featured.title)}" width="1024" height="691" decoding="async">
+              </div>
               <div class="feature-card__content glass glass--strong">
                 <div class="feature-card__meta">
-                  <span class="chip chip--red">${esc(featured.tag || 'Campaign')}</span>
+                  <span class="chip chip--red">${esc(featured.tag || 'แคมเปญหลัก')}</span>
                   <span>${esc(featured.date || '')}</span>
                   <span>อ่าน ${esc(featured.readTime || '4 นาที')}</span>
                 </div>

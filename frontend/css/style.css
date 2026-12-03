@@ -8863,29 +8863,39 @@ main>.section--tight:last-of-type {
 .feature-card {
   grid-column: span 7;
   grid-row: span 2;
-  border-radius: 36px;
+  border-radius: 32px;
   padding: 10px;
   display: flex;
-  min-height: 560px;
+  transform: none !important;
 }
 
 .feature-card__art {
   position: relative;
   flex: 1;
-  border-radius: 28px;
+  border-radius: 24px;
   overflow: hidden;
   display: flex;
   flex-direction: column;
-  justify-content: flex-end;
-  padding: clamp(14px, 2vw, 22px);
+  background: rgba(255, 255, 255, 0.92);
+  padding: 0;
 }
 
+.feature-card__media {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1024 / 691;
+  overflow: hidden;
+  background: #F8F9FB;
+  flex-shrink: 0;
+}
+
+.feature-card__img,
 .feature-card__art>img.cover {
-  position: absolute;
-  inset: 0;
+  display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 22%;
 }
 
 .feature-card__plant {
@@ -8897,28 +8907,51 @@ main>.section--tight:last-of-type {
   opacity: 0.35;
   filter: brightness(0) invert(1);
   pointer-events: none;
-  transition: transform 1400ms var(--ease);
-}
-
-.feature-card:hover .feature-card__plant {
-  transform: scale(1.04);
 }
 
 .feature-card__content {
   position: relative;
   z-index: 2;
-  border-radius: 26px;
-  padding: clamp(20px, 2.6vw, 30px);
+  border-radius: 0 0 24px 24px;
+  padding: clamp(18px, 2.2vw, 26px);
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  flex: 1;
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 249, 251, 0.92) 100%);
+  border: none;
+  border-top: 1px solid rgba(15, 23, 42, 0.06);
+  box-shadow: none;
 }
 
 .feature-card__content h3 {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2rem, 4vw, 3.2rem);
-  line-height: 1;
-  letter-spacing: -0.04em;
+  font-size: clamp(1.6rem, 2.8vw, 2.35rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: #0F172A !important;
+}
+
+.feature-card__content p {
+  color: #334155 !important;
+  line-height: 1.65;
+  margin: 0;
+}
+
+.feature-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: #475569;
+}
+
+.feature-card__meta .chip--red {
+  color: #FFFFFF;
+  background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
+  border-color: rgba(185, 28, 28, 0.3);
 }
 
 .feature-card__content p {
@@ -11004,7 +11037,7 @@ main>.section--tight:last-of-type {
   }
 
   .feature-card {
-    min-height: 440px;
+    min-height: auto;
     grid-row: auto;
   }
 
