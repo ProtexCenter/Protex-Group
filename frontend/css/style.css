@@ -8991,6 +8991,7 @@ main>.section--tight:last-of-type {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  object-position: center 48%;
 }
 
 .article-card__body {
