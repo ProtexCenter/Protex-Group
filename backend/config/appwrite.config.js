@@ -2,29 +2,36 @@
  * ============================================================================
  * PROTEX GROUP — APPWRITE CONNECTION CONFIG (`backend/config/appwrite.config.js`)
  * ============================================================================
- * ไฟล์แยกสำหรับตั้งค่าการเชื่อมต่อ Appwrite Cloud (แพ็กเกจ Free 2 GB Storage)
- *
- * วิธีใช้งาน (เลือกได้ 2 วิธี):
- *  1) แนะนำสำหรับ Production (Vercel): ตั้งค่าใน Vercel → Settings → Environment Variables
- *     หรือในไฟล์ `.env.local` ที่รูทโปรเจกต์ (ปลอดภัย ไม่ถูก push ขึ้น GitHub)
- *  2) สำหรับทดสอบบนเครื่อง: กรอกค่าตรงในช่อง fallback ด้านล่างได้เลย
+ * เชื่อมต่อ Appwrite Cloud (Free Tier 2 GB Storage):
+ *  - บน Vercel Production: อ่านค่าจาก Vercel Environment Variables อัตโนมัติ
+ *  - บนเครื่อง Localhost: อ่านค่า `APPWRITE_API_KEY` จาก `.env.local` อัตโนมัติ
  * ============================================================================
  */
 'use strict';
 
+const fs = require('fs');
+const path = require('path');
+
+// Auto-load `.env.local` in local dev when `APPWRITE_API_KEY` is not yet in process.env
+if (!process.env.APPWRITE_API_KEY) {
+  try {
+    const envPath = path.join(__dirname, '..', '..', '.env.local');
+    if (fs.existsSync(envPath)) {
+      const lines = fs.readFileSync(envPath, 'utf8').split('\n');
+      for (const line of lines) {
+        const m = /^\s*(APPWRITE_[A-Z0-9_]+)\s*=\s*(.+?)\s*$/.exec(line);
+        if (m && !process.env[m[1]]) {
+          process.env[m[1]] = m[2].replace(/^['"]|['"]$/g, '');
+        }
+      }
+    }
+  } catch (_) {}
+}
+
 module.exports = {
-  // 1. Endpoint ของ Appwrite (Singapore แนะนำสำหรับไทย: https://sgp.cloud.appwrite.io/v1)
   endpoint: process.env.APPWRITE_ENDPOINT || 'https://sgp.cloud.appwrite.io/v1',
-
-  // 2. Project ID (จาก Appwrite Console → Settings → Project ID)
-  projectId: process.env.APPWRITE_PROJECT_ID || '',
-
-  // 3. Storage Bucket ID (จาก Appwrite Console → Storage → Bucket ที่สร้างไว้)
-  bucketId: process.env.APPWRITE_BUCKET_ID || '',
-
-  // 4. Server API Key (Scope: files.read + files.write) — แนะนำใส่ผ่าน Env ไม่ commit ขึ้น GitHub
+  projectId: process.env.APPWRITE_PROJECT_ID || '6af2e5a000218106d920',
+  bucketId: process.env.APPWRITE_BUCKET_ID || '6b1122500039fbb54934',
   apiKey: process.env.APPWRITE_API_KEY || '',
-
-  // 5. ซิงก์ข้อมูล CMS (โปรโมชั่น/แพล้นท์/อะไหล่/งาน) ลง Bucket เดียวกันอัตโนมัติ (ฟรี 100%)
   syncData: process.env.APPWRITE_SYNC_DATA !== 'false',
 };
