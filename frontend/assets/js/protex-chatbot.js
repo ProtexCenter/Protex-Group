@@ -1087,13 +1087,46 @@
     root.setAttribute('data-robot-mood', 'greeting');
     root.setAttribute('aria-label', 'ผู้ช่วยอัจฉริยะ PROTEX AI');
 
+    function getCleanPlantAiHeadSVG(size = 30) {
+      return `
+        <svg viewBox="0 0 48 48" width="${size}" height="${size}" class="ptx-clean-bot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs>
+            <linearGradient id="ptxBotHelmet" x1="10" y1="6" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#FFFFFF"/>
+              <stop offset="100%" stop-color="#E2E8F0"/>
+            </linearGradient>
+            <linearGradient id="ptxBotRuby" x1="14" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
+              <stop offset="0%" stop-color="#EF4444"/>
+              <stop offset="100%" stop-color="#B91C1C"/>
+            </linearGradient>
+          </defs>
+          <!-- Ear Pods -->
+          <rect x="4" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby)"/>
+          <rect x="39" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby)"/>
+          <!-- Helmet Crest -->
+          <path d="M21 6.5C21 5.1 22.1 4 23.5 4H24.5C25.9 4 27 5.1 27 6.5V13H21V6.5Z" fill="url(#ptxBotRuby)"/>
+          <!-- Head Shell -->
+          <rect x="8" y="11" width="32" height="29" rx="13" fill="url(#ptxBotHelmet)" stroke="#CBD5E1" stroke-width="1.4"/>
+          <!-- Helmet Brim Accent -->
+          <path d="M12 18.5C15.5 16.5 32.5 16.5 36 18.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
+          <!-- Glossy Dark Visor -->
+          <rect x="12.5" y="21" width="23" height="13" rx="6.5" fill="#0F172A"/>
+          <!-- Friendly Glowing Ruby Eyes -->
+          <path d="M17.2 28.2C18.2 26.2 20.8 26.2 21.8 28.2" stroke="#FF4D6D" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M26.2 28.2C27.2 26.2 29.8 26.2 30.8 28.2" stroke="#FF4D6D" stroke-width="2.4" stroke-linecap="round"/>
+          <!-- Specular Highlight on Visor -->
+          <path d="M16 23.2H21" stroke="rgba(255,255,255,0.45)" stroke-width="1.3" stroke-linecap="round"/>
+        </svg>
+      `;
+    }
+
     root.innerHTML = `
       <!-- iOS 27 Liquid Glass Chat Window -->
       <section class="ptx-chatbot__window" id="ptxChatWindow" role="dialog" aria-modal="false" aria-labelledby="ptxChatTitle" aria-hidden="true">
         <header class="ptx-chatbot__header">
           <div class="ptx-chatbot__brand">
             <div class="ptx-chatbot__avatar">
-              <img src="assets/images/chatbot/plant-ai-logo.png" alt="Plant Ai" class="ptx-chatbot__avatar-mecha ptx-no-shield" width="38" height="38" decoding="async">
+              ${getCleanPlantAiHeadSVG(32)}
               <span class="ptx-chatbot__avatar-dot" aria-hidden="true"></span>
             </div>
             <div class="ptx-chatbot__title-group">
@@ -1241,10 +1274,10 @@
       return `
         <div class="ptx-welcome-card">
           <div class="ptx-welcome-card__head">
-            <span class="ptx-welcome-card__sparkle" aria-hidden="true">✨</span>
+            <span class="ptx-welcome-card__sparkle" aria-hidden="true">✦</span>
             <span>PROTEX AI Engineering Assistant</span>
           </div>
-          <p class="ptx-welcome-card__desc">เลือกหัวข้อที่คุณสนใจด้านล่าง หรือพิมพ์คำถามเพื่อให้ AI ช่วยค้นหาสเปกแพล้นท์และบริการได้ทันทีครับ</p>
+          <p class="ptx-welcome-card__desc">เลือกหัวข้อด่วนด้านล่าง หรือพิมพ์คำถามได้ทันทีครับ</p>
           <div class="ptx-welcome-card__chips">
             ${chips
               .map(
@@ -1262,7 +1295,7 @@
       row.className = `ptx-chat-msg ptx-chat-msg--${role}`;
       if (role === 'bot') {
         row.innerHTML = `
-          <div class="ptx-chat-msg__avatar" aria-hidden="true">${getAeroAvatarSVG('msg')}</div>
+          <div class="ptx-chat-msg__avatar" aria-hidden="true">${getCleanPlantAiHeadSVG(22)}</div>
           <div class="ptx-chat-msg__bubble">${htmlContent}</div>
         `;
       } else {
@@ -1276,9 +1309,8 @@
     function renderInitialFeed() {
       feedEl.innerHTML = buildWelcomeCardHTML();
       if (!history.length) {
-        const greetingHtml = `<p>${formatLiteMarkdown(
-          kb.botProfile?.greeting || FALLBACK_KNOWLEDGE.botProfile.greeting
-        )}</p>`;
+        const conciseGreeting = 'สวัสดีครับ! ผม **Plant Ai** ผู้ช่วยวิศวกรรม **PROTEX GROUP** สอบถามสเปกแพล้นท์ อะไหล่ หรือบริการได้เลยครับ';
+        const greetingHtml = `<p>${formatLiteMarkdown(conciseGreeting)}</p>`;
         history.push({ role: 'bot', html: greetingHtml });
         saveHistory(history);
       }

@@ -61,10 +61,11 @@ html.ptx-nav-loading body::before {
   width: 100%;
   height: auto;
   object-fit: contain;
+  image-rendering: -webkit-optimize-contrast;
   filter:
-    drop-shadow(0 14px 26px rgba(15, 23, 42, 0.14))
-    drop-shadow(0 4px 8px rgba(15, 23, 42, 0.09))
-    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.06));
+    drop-shadow(0 12px 22px rgba(15, 23, 42, 0.13))
+    drop-shadow(0 3px 6px rgba(15, 23, 42, 0.08))
+    drop-shadow(0 1px 1px rgba(15, 23, 42, 0.05));
 }
 
 /* Specular reflection masked STRICTLY to the logo letters themselves */
