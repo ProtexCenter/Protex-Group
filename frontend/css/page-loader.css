@@ -1,10 +1,11 @@
 /**
  * ============================================================================
- * PROTEX GROUP — SMART PAGE-TRANSITION PRELOADER (Pure White Glass + Shimmer)
+ * PROTEX GROUP — ULTRA-MINIMAL SMART PAGE-TRANSITION PRELOADER
  * ============================================================================
- * Shown ONLY when an internal page transition takes >= 250ms.
- * Pure white luxury glass canvas with PROTEX GROUP logo bisecting a sleek
- * dual-rail liquid progress track + 60fps specular metallic shimmer sweep.
+ * Pure white canvas with ONLY the PROTEX GROUP logo centered, featuring:
+ *  - Sculpted soft shadow hugging the exact logo typography (`drop-shadow`)
+ *  - Masked 60fps specular light sweep gliding strictly across the logo letters
+ *  - Zero boxes, zero rails, zero extra text
  * ============================================================================
  */
 
@@ -14,20 +15,14 @@
   z-index: 99980;
   display: grid;
   place-items: center;
-  padding: clamp(16px, 5vw, 40px);
-  background:
-    radial-gradient(52% 42% at 50% 42%, rgba(200, 30, 43, 0.045) 0%, rgba(200, 30, 43, 0) 70%),
-    radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FAFBFD 65%, #F4F6F9 100%);
-  -webkit-backdrop-filter: blur(22px) saturate(160%);
-  backdrop-filter: blur(22px) saturate(160%);
+  background: #FFFFFF;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
   transition:
     opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity, transform;
+    visibility 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: opacity;
 }
 
 .ptx-page-loader.is-visible {
@@ -38,188 +33,89 @@
 
 .ptx-page-loader.is-hiding {
   opacity: 0;
-  transform: scale(1.016);
   pointer-events: none;
 }
 
-/* Instant zero-flash white canvas when destination page receives an active slow-transition handoff */
+/* Zero-flash white canvas when destination page receives slow-transition handoff */
 html.ptx-nav-loading body::before {
   content: "";
   position: fixed;
   inset: 0;
   z-index: 99979;
-  background: radial-gradient(circle at 50% 45%, #FFFFFF 0%, #FAFBFD 65%, #F4F6F9 100%);
+  background: #FFFFFF;
   pointer-events: none;
 }
 
-.ptx-page-loader__stage {
-  width: min(100%, 440px);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  text-align: center;
-}
-
-/* Logo-Centered Progress Bar Row: [Left Rail] — [PROTEX GROUP Logo] — [Right Rail] */
-.ptx-page-loader__track-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: clamp(12px, 3vw, 22px);
-}
-
-.ptx-page-loader__rail {
+/* Pure Centered Logo — Sculpted Shadow on Logo Typography + Masked Specular Sheen */
+.ptx-page-loader__logo-mark {
   position: relative;
-  height: 3px;
-  border-radius: 999px;
-  background: rgba(15, 23, 42, 0.08);
-  overflow: hidden;
-  box-shadow: inset 0 1px 1px rgba(15, 23, 42, 0.05);
-}
-
-.ptx-page-loader__rail::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  background: linear-gradient(90deg, rgba(200, 30, 43, 0) 0%, #DC2626 48%, #991B1B 68%, rgba(200, 30, 43, 0) 100%);
-  transform: translateX(-110%);
-  animation: ptx-loader-rail-sweep 1.35s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  display: inline-block;
+  width: clamp(148px, 34vw, 236px);
+  line-height: 0;
+  animation: ptx-logo-breathe 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
   will-change: transform;
-}
-
-.ptx-page-loader__rail--right::after {
-  animation-delay: 0.22s;
-}
-
-/* Centerpiece Logo Capsule with Specular Glass Border */
-.ptx-page-loader__logo-wrap {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  padding: 12px 20px;
-  border-radius: 20px;
-  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 249, 251, 0.86) 100%);
-  border: 1px solid rgba(15, 23, 42, 0.07);
-  box-shadow:
-    inset 0 1px 0 rgba(255, 255, 255, 1),
-    0 14px 34px -10px rgba(15, 23, 42, 0.09),
-    0 4px 12px -4px rgba(200, 30, 43, 0.08);
-  overflow: hidden;
 }
 
 .ptx-page-loader__logo {
   display: block;
-  width: clamp(92px, 24vw, 128px);
+  width: 100%;
   height: auto;
   object-fit: contain;
-  position: relative;
-  z-index: 1;
+  filter:
+    drop-shadow(0 14px 26px rgba(15, 23, 42, 0.14))
+    drop-shadow(0 4px 8px rgba(15, 23, 42, 0.09))
+    drop-shadow(0 1px 2px rgba(15, 23, 42, 0.06));
 }
 
-/* Specular Light Sweep Gliding Across Logo */
-.ptx-page-loader__logo-wrap::after {
+/* Specular reflection masked STRICTLY to the logo letters themselves */
+.ptx-page-loader__logo-mark::after {
   content: "";
   position: absolute;
-  inset: -20% -60%;
-  z-index: 2;
+  inset: 0;
   background: linear-gradient(
     112deg,
-    rgba(255, 255, 255, 0) 36%,
-    rgba(255, 255, 255, 0.78) 49%,
-    rgba(255, 255, 255, 0) 62%
-  );
-  transform: translateX(-85%);
-  animation: ptx-loader-specular 1.9s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  pointer-events: none;
-  will-change: transform;
-}
-
-/* Brand Wordmark with Specular Metallic Light Reflection */
-.ptx-page-loader__brand {
-  margin: 0;
-  font-family: "Montserrat", "Outfit", "Plus Jakarta Sans", system-ui, sans-serif;
-  font-size: clamp(0.84rem, 2.4vw, 1.02rem);
-  font-weight: 800;
-  letter-spacing: 0.24em;
-  text-transform: uppercase;
-  background: linear-gradient(
-    110deg,
-    #0F172A 0%,
-    #1E293B 34%,
-    #C81E2B 46%,
-    #FFFFFF 51%,
-    #C81E2B 56%,
-    #1E293B 68%,
-    #0F172A 100%
+    rgba(255, 255, 255, 0) 34%,
+    rgba(255, 255, 255, 0.82) 50%,
+    rgba(255, 255, 255, 0) 66%
   );
   background-size: 240% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 6px rgba(15, 23, 42, 0.08));
-  animation: ptx-loader-text-shimmer 2.1s linear infinite;
+  -webkit-mask-image: url('../assets/logo/protex-logo.png');
+  mask-image: url('../assets/logo/protex-logo.png');
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  animation: ptx-logo-letter-sheen 1.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  pointer-events: none;
 }
 
-.ptx-page-loader__status {
-  margin: 0;
-  font-family: "IBM Plex Sans Thai", "Plus Jakarta Sans", sans-serif;
-  font-size: clamp(0.76rem, 2vw, 0.84rem);
-  font-weight: 500;
-  color: #64748B;
-  letter-spacing: 0.02em;
+@keyframes ptx-logo-breathe {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0) scale(1.015);
+  }
 }
 
-@keyframes ptx-loader-rail-sweep {
+@keyframes ptx-logo-letter-sheen {
   0% {
-    transform: translateX(-110%);
+    background-position: 145% 0;
   }
   100% {
-    transform: translateX(115%);
-  }
-}
-
-@keyframes ptx-loader-specular {
-  0% {
-    transform: translateX(-85%);
-  }
-  58%, 100% {
-    transform: translateX(95%);
-  }
-}
-
-@keyframes ptx-loader-text-shimmer {
-  0% {
-    background-position: 120% 0;
-  }
-  100% {
-    background-position: -120% 0;
-  }
-}
-
-@media (max-width: 360px) {
-  .ptx-page-loader__logo-wrap {
-    padding: 10px 14px;
-    border-radius: 16px;
-  }
-
-  .ptx-page-loader__brand {
-    letter-spacing: 0.16em;
+    background-position: -115% 0;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ptx-page-loader__rail::after,
-  .ptx-page-loader__logo-wrap::after,
-  .ptx-page-loader__brand {
+  .ptx-page-loader__logo-mark,
+  .ptx-page-loader__logo-mark::after {
     animation: none;
   }
 
-  .ptx-page-loader__brand {
-    background: none;
-    color: #0F172A;
+  .ptx-page-loader__logo-mark::after {
+    display: none;
   }
 }

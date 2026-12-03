@@ -54,16 +54,8 @@
     el.setAttribute('aria-live', 'polite');
     el.setAttribute('aria-label', 'กำลังโหลดหน้าถัดไป');
     el.innerHTML = `
-      <div class="ptx-page-loader__stage">
-        <div class="ptx-page-loader__track-row">
-          <div class="ptx-page-loader__rail ptx-page-loader__rail--left" aria-hidden="true"></div>
-          <div class="ptx-page-loader__logo-wrap">
-            <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="ptx-page-loader__logo ptx-no-shield" width="128" height="46" decoding="async">
-          </div>
-          <div class="ptx-page-loader__rail ptx-page-loader__rail--right" aria-hidden="true"></div>
-        </div>
-        <p class="ptx-page-loader__brand">PROTEX GROUP</p>
-        <p class="ptx-page-loader__status">กำลังเตรียมข้อมูลหน้าถัดไป…</p>
+      <div class="ptx-page-loader__logo-mark">
+        <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="ptx-page-loader__logo ptx-no-shield" width="236" height="84" decoding="async">
       </div>
     `;
     document.body.appendChild(el);
