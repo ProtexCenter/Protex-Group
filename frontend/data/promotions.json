@@ -89,69 +89,6 @@
       "image": "assets/images/protex-engineer-team-hero.jpg",
       "tone": "crimson",
       "link": "design-plant.html"
-    },
-    {
-      "id": "rap-guide",
-      "type": "article",
-      "tag": "บทความ",
-      "title": "PROTEX Grou",
-      "excerpt": "เราเป็นบริษัทจำหน่ายแพล้นท์ยางมะตอยในการทำถนน หรือโรงงานผสม แอสฟัลติกในการทำถนนพร้อมที่จะเคียงข้างคุณทุกเส้นทาง",
-      "date": "",
-      "readTime": "",
-      "image": "assets/images/promotions/article-rap-guide.jpg",
-      "tone": "pearl",
-      "link": "index.html#hot-re"
-    },
-    {
-      "id": "fuel-save",
-      "type": "article",
-      "tag": "บทความ",
-      "title": "แพล้นที่ดี ต้องมาจากแพล้นท์ที่ได้มาตฐานเพราะคุณภาพขึ้นอยู่กับเรา PROTEX Group",
-      "excerpt": "เราพร้อมใส่ใจทุกขั้นตอนเพื่อให้ได้แพล้นท์ที่ได้รับการรับรอง และพร้อมใช้งานได้อย่างเต็ฒประสิทธื์ภาพ",
-      "date": "2026-10-21",
-      "readTime": "5 นาที",
-      "image": "assets/images/promotions/article-fuel-save.jpg",
-      "tone": "silver",
-      "link": "spare-parts.html"
-    },
-    {
-      "id": "deal-silo",
-      "type": "deal",
-      "tag": "ดีลพิเศษ",
-      "title": "ไซโลเก็บร้อน 80 ตัน",
-      "excerpt": "เมื่อสั่งพร้อมแพล้นท์ใหม่ทุกรุ่น",
-      "price": 2900000,
-      "dealPrice": 2390000,
-      "date": "2026-11-10",
-      "image": "",
-      "tone": "deep",
-      "link": "design-plant.html"
-    },
-    {
-      "id": "deal-plc",
-      "type": "deal",
-      "tag": "ดีลพิเศษ",
-      "title": "อัปเกรด PLC + SCADA",
-      "excerpt": "สำหรับแพล้นท์ที่ใช้งานมากกว่า 5 ปี",
-      "price": 2250000,
-      "dealPrice": 1790000,
-      "date": "2026-11-10",
-      "image": "",
-      "tone": "crimson",
-      "link": "design-plant.html"
-    },
-    {
-      "id": "deal-burner",
-      "type": "deal",
-      "tag": "ดีลพิเศษ",
-      "title": "หัวเผาเชื้อเพลิงคู่",
-      "excerpt": "รวมค่าติดตั้งและจูนนิ่งหน้างาน",
-      "price": 1680000,
-      "dealPrice": 1450000,
-      "date": "2026-11-10",
-      "image": "",
-      "tone": "silver",
-      "link": "design-plant.html"
     }
   ],
   "videos": [

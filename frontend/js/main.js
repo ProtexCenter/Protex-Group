@@ -1702,26 +1702,6 @@
           </article>`;
         }
 
-        articles.forEach((a, i) => {
-          const artSvg = i % 2 === 0 ? 'assets/images/renders/plant-hot-re.svg' : 'assets/images/renders/plant-fully-hot.svg';
-          html += `
-          <article class="article-card glass glass-interactive">
-            <div class="article-card__media ph ph--${esc(a.tone || 'silver')}">
-              ${a.image ? `<img src="${esc(a.image)}" alt="${esc(a.title)}" loading="lazy">` : `<img src="${artSvg}" alt="" style="padding:14px;object-fit:contain" loading="lazy">`}
-            </div>
-            <div class="article-card__body">
-              <span class="chip chip--soft" style="align-self:start">${esc(a.tag || 'บทความ')}</span>
-              <h3><a href="${esc(a.link || 'index.html')}">${esc(a.title)}</a></h3>
-              <p>${esc(a.excerpt)}</p>
-              <div class="article-card__meta">
-                <span>${esc(a.date || '')}</span>
-                <span>·</span>
-                <span>อ่าน ${esc(a.readTime || '5 นาที')}</span>
-              </div>
-            </div>
-          </article>`;
-        });
-
         editorial.innerHTML = html;
       }
 
