@@ -1087,26 +1087,28 @@
     root.setAttribute('data-robot-mood', 'greeting');
     root.setAttribute('aria-label', 'ผู้ช่วยอัจฉริยะ PROTEX AI');
 
+    let botSvgUid = 0;
     function getCleanPlantAiHeadSVG(size = 30) {
+      const uid = ++botSvgUid;
       return `
         <svg viewBox="0 0 48 48" width="${size}" height="${size}" class="ptx-clean-bot-svg" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs>
-            <linearGradient id="ptxBotHelmet" x1="10" y1="6" x2="38" y2="34" gradientUnits="userSpaceOnUse">
+            <linearGradient id="ptxBotHelmet-${uid}" x1="10" y1="6" x2="38" y2="34" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#FFFFFF"/>
               <stop offset="100%" stop-color="#E2E8F0"/>
             </linearGradient>
-            <linearGradient id="ptxBotRuby" x1="14" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
+            <linearGradient id="ptxBotRuby-${uid}" x1="14" y1="6" x2="34" y2="40" gradientUnits="userSpaceOnUse">
               <stop offset="0%" stop-color="#EF4444"/>
               <stop offset="100%" stop-color="#B91C1C"/>
             </linearGradient>
           </defs>
           <!-- Ear Pods -->
-          <rect x="4" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby)"/>
-          <rect x="39" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby)"/>
+          <rect x="4" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby-${uid})"/>
+          <rect x="39" y="21" width="5" height="12" rx="2.5" fill="url(#ptxBotRuby-${uid})"/>
           <!-- Helmet Crest -->
-          <path d="M21 6.5C21 5.1 22.1 4 23.5 4H24.5C25.9 4 27 5.1 27 6.5V13H21V6.5Z" fill="url(#ptxBotRuby)"/>
+          <path d="M21 6.5C21 5.1 22.1 4 23.5 4H24.5C25.9 4 27 5.1 27 6.5V13H21V6.5Z" fill="url(#ptxBotRuby-${uid})"/>
           <!-- Head Shell -->
-          <rect x="8" y="11" width="32" height="29" rx="13" fill="url(#ptxBotHelmet)" stroke="#CBD5E1" stroke-width="1.4"/>
+          <rect x="8" y="11" width="32" height="29" rx="13" fill="url(#ptxBotHelmet-${uid})" stroke="#CBD5E1" stroke-width="1.4"/>
           <!-- Helmet Brim Accent -->
           <path d="M12 18.5C15.5 16.5 32.5 16.5 36 18.5" stroke="#DC2626" stroke-width="2" stroke-linecap="round"/>
           <!-- Glossy Dark Visor -->
@@ -1132,7 +1134,6 @@
             <div class="ptx-chatbot__title-group">
               <div class="ptx-chatbot__title-row">
                 <h2 class="ptx-chatbot__title" id="ptxChatTitle">Plant Ai</h2>
-                <span class="ptx-chatbot__badge-ai">PROTEX AI</span>
               </div>
               <div class="ptx-chatbot__status">
                 <span>ผู้ช่วยอัจฉริยะ · ตอบทันที 24 ชม.</span>
@@ -1270,26 +1271,6 @@
       });
     }
 
-    function buildWelcomeCardHTML() {
-      return `
-        <div class="ptx-welcome-card">
-          <div class="ptx-welcome-card__head">
-            <span class="ptx-welcome-card__sparkle" aria-hidden="true">✦</span>
-            <span>PROTEX AI Engineering Assistant</span>
-          </div>
-          <p class="ptx-welcome-card__desc">เลือกหัวข้อด่วนด้านล่าง หรือพิมพ์คำถามได้ทันทีครับ</p>
-          <div class="ptx-welcome-card__chips">
-            ${chips
-              .map(
-                (c) =>
-                  `<button type="button" class="ptx-welcome-chip" data-chip-query="${esc(c.query)}">${esc(c.label)}</button>`
-              )
-              .join('')}
-          </div>
-        </div>
-      `;
-    }
-
     function appendMessageDOM(role, htmlContent) {
       const row = document.createElement('div');
       row.className = `ptx-chat-msg ptx-chat-msg--${role}`;
@@ -1307,7 +1288,7 @@
     }
 
     function renderInitialFeed() {
-      feedEl.innerHTML = buildWelcomeCardHTML();
+      feedEl.innerHTML = '';
       if (!history.length) {
         const conciseGreeting = 'สวัสดีครับ! ผม **Plant Ai** ผู้ช่วยวิศวกรรม **PROTEX GROUP** สอบถามสเปกแพล้นท์ อะไหล่ หรือบริการได้เลยครับ';
         const greetingHtml = `<p>${formatLiteMarkdown(conciseGreeting)}</p>`;
