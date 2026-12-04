@@ -1112,7 +1112,6 @@
       }
     }
 
-    // Sync fresh server data to localStorage so every machine and future offline visit stays 100% identical
     if (plants && Array.isArray(plants.models) && plants.models.length) {
       try { localStorage.setItem(STORAGE_KEY_PREFIX + 'plants', JSON.stringify(plants)); } catch (e) { }
     } else {
@@ -1152,7 +1151,6 @@
         openModal(modal);
       };
 
-      /* Section 1 — Fully Hot In Plant (3-Slide Carousel & Morphing Process Timeline) */
       const SPEC_ICONS = {
         capacity:
           '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 14 16 10"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/><circle cx="12" cy="14" r="1.5"/></svg>',
@@ -1848,7 +1846,6 @@
     const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
     let locs = null;
 
-    // 1. Network-First: Always fetch latest locations from server API first
     try {
       const res = await fetch(`${apiBase}/api/locations?_t=${Date.now()}`, { cache: 'no-store' });
       if (res.ok) locs = await res.json();
