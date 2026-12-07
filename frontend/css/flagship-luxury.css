@@ -1,14 +1,3 @@
-/**
- * ============================================================================
- * PROTEX GROUP — FLAGSHIP LUXURY EDITORIAL & iOS 27 LIQUID GLASS LAYER
- * ============================================================================
- * Refines typography, contrast, visual hierarchy, multi-layer glass depth,
- * 60fps micro-interactions, and 320px+ fluid responsiveness across all 7
- * public pages WITHOUT altering brand identity, content, or locked behaviors.
- * ============================================================================
- */
-
-/* 1. Browser Surface Craft (Selection, Instant Focus Rings, Tabular Numerals) */
 ::selection {
   background: rgba(200, 30, 43, 0.16);
   color: #0F172A;
@@ -269,11 +258,11 @@ a {
 }
 
 /* 9. Grid Child & Media Overflow Protection Across All 7 Pages */
-.install-grid > *,
-.service-grid > *,
-.cases > *,
-.footer-top > *,
-.page-hero__grid > * {
+.install-grid>*,
+.service-grid>*,
+.cases>*,
+.footer-top>*,
+.page-hero__grid>* {
   min-width: 0;
 }
 
