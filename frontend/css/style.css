@@ -1590,9 +1590,7 @@ main>.section--tight:last-of-type {
 .hero-viewport {
   position: relative;
   width: 100%;
-  height: clamp(380px, 48vh, 480px);
-  display: flex;
-  align-items: center;
+  height: clamp(400px, 50vh, 520px);
   border-radius: 24px;
   overflow: hidden;
   background:
@@ -1600,13 +1598,38 @@ main>.section--tight:last-of-type {
     radial-gradient(50% 65% at 78% 78%, rgba(220, 38, 38, 0.06), transparent 70%),
     linear-gradient(135deg, #FFFFFF 0%, #F8FAFC 55%, #EEF1F6 100%);
   isolation: isolate;
+  touch-action: pan-y;
 }
 
+/* Layer 1 (z-index: 1): Multi-Slide Background Video Track */
 .hero-media {
   position: absolute;
   inset: 0;
+  z-index: 1;
   width: 100%;
   height: 100%;
+  overflow: hidden;
+}
+
+.hero-video-track {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  transform: translate3d(0, 0, 0);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.hero-video-track.is-dragging {
+  transition: none;
+}
+
+.hero-video-slide {
+  position: relative;
+  flex: 0 0 100%;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
 }
 
 .hero-video {
@@ -1615,30 +1638,55 @@ main>.section--tight:last-of-type {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center;
+  object-position: center 45%;
   opacity: 1;
   transition: opacity 600ms var(--ease);
+}
+
+.hero-video--angle-2 {
+  object-position: 78% 48%;
+  transform: scale(1.06);
+}
+
+.hero-video--angle-3 {
+  object-position: 22% 40%;
+  transform: scale(1.05);
+  filter: saturate(1.08) contrast(1.03);
 }
 
 .hero-frame.has-video .hero-video {
   opacity: 1;
 }
 
+/* Layer 2 (z-index: 2): Soft Light Radial Scrim for Centered Readability */
 .hero-scrim {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
-  background: linear-gradient(90deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(255, 255, 255, 0.5) 42%,
-      rgba(255, 255, 255, 0) 75%);
+  background:
+    radial-gradient(ellipse 68% 78% at 50% 50%,
+      rgba(255, 255, 255, 0.84) 0%,
+      rgba(255, 255, 255, 0.62) 48%,
+      rgba(255, 255, 255, 0.16) 100%),
+    linear-gradient(180deg,
+      rgba(255, 255, 255, 0.12) 0%,
+      rgba(255, 255, 255, 0.04) 55%,
+      rgba(15, 23, 42, 0.08) 100%);
 }
 
+/* Layer 3 (z-index: 3): Fixed Center Overlay (Locked & Independent of Video Track) */
 .hero-copy {
-  position: relative;
-  z-index: 2;
-  width: min(620px, 100%);
-  padding: 24px clamp(24px, 4.2vw, 56px);
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  pointer-events: none;
+  padding: 24px clamp(24px, 7vw, 88px);
   background: none;
   border: none;
   box-shadow: none;
@@ -1647,14 +1695,23 @@ main>.section--tight:last-of-type {
   border-radius: 0;
 }
 
+.hero-copy__inner {
+  width: min(760px, 100%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
 .hero-copy h1 {
   font-family: var(--font-display);
   font-weight: 800;
-  font-size: clamp(2.2rem, 3.6vw, 3.4rem);
-  line-height: 1.05;
+  font-size: clamp(2.1rem, 3.8vw, 3.55rem);
+  line-height: 1.06;
   letter-spacing: -0.02em;
   color: #0F172A;
   text-wrap: balance;
+  text-shadow: 0 2px 18px rgba(255, 255, 255, 0.72);
 }
 
 .hero-copy h1 span {
@@ -1663,22 +1720,33 @@ main>.section--tight:last-of-type {
 
 .hero-copy p {
   margin-top: 14px;
-  color: #334155;
+  color: #1E293B;
+  font-weight: 500;
   font-size: clamp(0.95rem, 1.15vw, 1.1rem);
   line-height: 1.65;
-  max-width: 480px;
+  max-width: 580px;
+  margin-inline: auto;
+  text-wrap: pretty;
+  text-shadow: 0 1px 12px rgba(255, 255, 255, 0.85);
 }
 
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
   gap: 12px;
-  margin-top: 22px;
+  margin-top: 24px;
+}
+
+.hero-actions a,
+.hero-actions button {
+  pointer-events: auto;
 }
 
 .hero-actions .btn--lg {
   --btn-h: 46px;
-  padding: 0 22px;
+  padding: 0 24px;
   font-size: 0.92rem;
 }
 
@@ -1686,6 +1754,135 @@ main>.section--tight:last-of-type {
   background: linear-gradient(135deg, #DC2626 0%, #B91C1C 100%);
   border: 1px solid rgba(255, 255, 255, 0.24);
   box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.42), 0 8px 20px rgba(220, 38, 38, 0.32);
+}
+
+.hero-actions .btn--glass {
+  background: rgba(255, 255, 255, 0.82);
+  -webkit-backdrop-filter: blur(16px) saturate(180%);
+  backdrop-filter: blur(16px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.94);
+  box-shadow: 0 6px 20px rgba(15, 23, 42, 0.1), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+/* Layer 4 (z-index: 4): Hover-Triggered Ultra-Clear iOS 27 Liquid Glass Arrows */
+.hero-nav-btn {
+  position: absolute;
+  top: 50%;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  -webkit-backdrop-filter: blur(18px) saturate(180%);
+  backdrop-filter: blur(18px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.92);
+  box-shadow: 0 8px 24px -4px rgba(15, 23, 42, 0.16), inset 0 1px 0 rgba(255, 255, 255, 1);
+  color: #0F172A;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-50%) scale(0.92);
+  pointer-events: none;
+  transition:
+    opacity 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.2s ease,
+    color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.hero-nav-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
+.hero-nav-btn--prev {
+  left: 20px;
+}
+
+.hero-nav-btn--next {
+  right: 20px;
+}
+
+.hero-frame:hover .hero-nav-btn,
+.hero-nav-btn:focus-visible {
+  opacity: 1;
+  transform: translateY(-50%) scale(1);
+  pointer-events: auto;
+}
+
+.hero-nav-btn:hover {
+  background: rgba(255, 255, 255, 0.95);
+  color: #DC2626;
+  transform: translateY(-50%) scale(1.06);
+  box-shadow: 0 12px 28px -4px rgba(220, 38, 38, 0.22), inset 0 1px 0 rgba(255, 255, 255, 1);
+}
+
+.hero-nav-btn:active {
+  transform: translateY(-50%) scale(0.96);
+}
+
+.hero-nav-btn:focus-visible {
+  outline: 2px solid #DC2626;
+  outline-offset: 2px;
+}
+
+/* Subtle Bottom-Center Slide Indicator Dots */
+.hero-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 16px;
+  z-index: 4;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(14px) saturate(160%);
+  backdrop-filter: blur(14px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+  opacity: 0.72;
+  transition: opacity 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.hero-frame:hover .hero-dots {
+  opacity: 1;
+}
+
+.hero-dot {
+  width: 8px;
+  height: 8px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.26);
+  cursor: pointer;
+  transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
+}
+
+.hero-dot.is-active {
+  width: 24px;
+  background: #DC2626;
+}
+
+@media (hover: none) {
+  .hero-nav-btn {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-video-track,
+  .hero-nav-btn,
+  .hero-dot {
+    transition: none;
+  }
 }
 
 /* =========================================================================
@@ -11113,21 +11310,21 @@ main>.section--tight:last-of-type {
   }
 
   .hero-viewport {
-    min-height: 340px;
-    height: clamp(340px, 50dvh, 430px);
+    min-height: 360px;
+    height: clamp(360px, 52dvh, 450px);
     border-radius: 18px;
   }
 
   .hero-scrim {
-    background: linear-gradient(90deg,
-        rgba(255, 255, 255, 0.92) 0%,
-        rgba(255, 255, 255, 0.72) 58%,
-        rgba(255, 255, 255, 0.25) 100%);
+    background:
+      radial-gradient(ellipse 92% 86% at 50% 50%,
+        rgba(255, 255, 255, 0.88) 0%,
+        rgba(255, 255, 255, 0.68) 62%,
+        rgba(255, 255, 255, 0.34) 100%);
   }
 
   .hero-copy {
-    width: 100%;
-    padding: 20px;
+    padding: 20px 20px 44px;
   }
 
   .hero-copy h1 {
@@ -11136,6 +11333,10 @@ main>.section--tight:last-of-type {
 
   .hero-copy p {
     font-size: 0.92rem;
+  }
+
+  .hero-dots {
+    bottom: 12px;
   }
 
   .stage-view {
@@ -11765,13 +11966,13 @@ main>.section--tight:last-of-type {
   }
 
   .hero-viewport {
-    min-height: 300px;
-    height: auto;
+    min-height: 330px;
+    height: clamp(330px, 54dvh, 400px);
     border-radius: 16px;
   }
 
   .hero-copy {
-    padding: 16px 14px;
+    padding: 16px 14px 40px;
   }
 
   .hero-copy h1 {

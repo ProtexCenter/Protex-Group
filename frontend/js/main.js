@@ -852,24 +852,219 @@
      ========================================================================= */
   function initHeroVideo() {
     const frame = document.getElementById('heroFrame');
-    const video = document.getElementById('heroVideo');
-    if (!frame || !video) return;
+    const viewport = document.getElementById('heroViewport');
+    const track = document.getElementById('heroVideoTrack');
+    const prevBtn = document.getElementById('heroPrevBtn');
+    const nextBtn = document.getElementById('heroNextBtn');
+    const dotsWrap = document.getElementById('heroDots');
+    if (!frame || !viewport || !track) return;
 
-    video.muted = true;
-    video.defaultMuted = true;
-    video.autoplay = true;
-    video.loop = true;
-    video.playsInline = true;
-    frame.classList.add('has-video');
+    let currentIndex = 0;
+    let slides = [];
+    let videos = [];
+    let dots = [];
 
-    const tryPlay = () => {
+    const setupVideoEl = (video, startTime) => {
+      video.muted = true;
+      video.defaultMuted = true;
+      video.autoplay = true;
+      video.loop = true;
+      video.playsInline = true;
+      const seekStart = Number(startTime || video.dataset.startTime || 0);
+      if (seekStart > 0) {
+        const applyStart = () => {
+          try {
+            if (Number.isFinite(video.duration) && video.duration > seekStart + 0.5) {
+              video.currentTime = seekStart;
+            }
+          } catch (e) { }
+        };
+        if (video.readyState >= 1) applyStart();
+        else video.addEventListener('loadedmetadata', applyStart, { once: true });
+      }
+    };
+
+    const safePlay = (video) => {
+      if (!video) return;
       const p = video.play();
       if (p && typeof p.catch === 'function') p.catch(() => { });
     };
 
-    tryPlay();
-    video.addEventListener('loadeddata', tryPlay, { once: true });
-    video.addEventListener('canplay', tryPlay, { once: true });
+    const syncCarouselDOM = () => {
+      slides = Array.from(track.querySelectorAll('.hero-video-slide'));
+      videos = slides.map((s) => s.querySelector('video')).filter(Boolean);
+      dots = dotsWrap ? Array.from(dotsWrap.querySelectorAll('.hero-dot')) : [];
+      videos.forEach((v) => setupVideoEl(v));
+      const multi = slides.length > 1;
+      if (prevBtn) prevBtn.hidden = !multi;
+      if (nextBtn) nextBtn.hidden = !multi;
+      if (dotsWrap) dotsWrap.hidden = !multi;
+    };
+
+    const goTo = (index, instant) => {
+      const total = slides.length;
+      if (!total) return;
+      currentIndex = ((index % total) + total) % total;
+
+      if (instant) track.classList.add('is-dragging');
+      track.style.transform = `translate3d(-${currentIndex * 100}%, 0, 0)`;
+      if (instant) {
+        void track.offsetWidth;
+        track.classList.remove('is-dragging');
+      }
+
+      slides.forEach((slide, i) => {
+        const active = i === currentIndex;
+        slide.classList.toggle('is-active', active);
+        const vid = slide.querySelector('video');
+        if (!vid) return;
+        if (active) {
+          safePlay(vid);
+        } else {
+          try { vid.pause(); } catch (e) { }
+        }
+      });
+
+      dots.forEach((dot, i) => {
+        const active = i === currentIndex;
+        dot.classList.toggle('is-active', active);
+        dot.setAttribute('aria-pressed', active ? 'true' : 'false');
+      });
+    };
+
+    frame.classList.add('has-video');
+    syncCarouselDOM();
+    goTo(0, true);
+
+    if (videos[0]) {
+      videos[0].addEventListener('loadeddata', () => {
+        if (currentIndex === 0) safePlay(videos[0]);
+      }, { once: true });
+      videos[0].addEventListener('canplay', () => {
+        if (currentIndex === 0) safePlay(videos[0]);
+      }, { once: true });
+    }
+
+    if (prevBtn) {
+      prevBtn.addEventListener('click', () => goTo(currentIndex - 1));
+    }
+    if (nextBtn) {
+      nextBtn.addEventListener('click', () => goTo(currentIndex + 1));
+    }
+    if (dotsWrap) {
+      dotsWrap.addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-hero-slide]');
+        if (!btn) return;
+        const idx = Number(btn.getAttribute('data-hero-slide'));
+        if (Number.isInteger(idx)) goTo(idx);
+      });
+    }
+
+    frame.addEventListener('keydown', (e) => {
+      if (slides.length <= 1) return;
+      if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goTo(currentIndex - 1);
+      } else if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goTo(currentIndex + 1);
+      }
+    });
+
+    // Touch Swipe support (mobile / tablet)
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchDeltaX = 0;
+    let isSwiping = false;
+    let swipeLocked = false;
+
+    viewport.addEventListener('touchstart', (e) => {
+      if (slides.length <= 1 || e.touches.length !== 1) return;
+      if (e.target.closest('a, button')) return;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      touchDeltaX = 0;
+      isSwiping = false;
+      swipeLocked = false;
+    }, { passive: true });
+
+    viewport.addEventListener('touchmove', (e) => {
+      if (slides.length <= 1 || e.touches.length !== 1 || !touchStartX) return;
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+
+      if (!swipeLocked) {
+        if (Math.abs(dx) < 8 && Math.abs(dy) < 8) return;
+        swipeLocked = true;
+        isSwiping = Math.abs(dx) > Math.abs(dy);
+        if (isSwiping) track.classList.add('is-dragging');
+      }
+
+      if (!isSwiping) return;
+      touchDeltaX = dx;
+      const width = viewport.clientWidth || 1;
+      const offsetPct = (dx / width) * 100;
+      track.style.transform = `translate3d(${-(currentIndex * 100) + offsetPct}%, 0, 0)`;
+    }, { passive: true });
+
+    const finishSwipe = () => {
+      if (!touchStartX) return;
+      track.classList.remove('is-dragging');
+      if (isSwiping) {
+        if (touchDeltaX <= -42) goTo(currentIndex + 1);
+        else if (touchDeltaX >= 42) goTo(currentIndex - 1);
+        else goTo(currentIndex);
+      }
+      touchStartX = 0;
+      touchStartY = 0;
+      touchDeltaX = 0;
+      isSwiping = false;
+      swipeLocked = false;
+    };
+
+    viewport.addEventListener('touchend', finishSwipe, { passive: true });
+    viewport.addEventListener('touchcancel', finishSwipe, { passive: true });
+
+    // Optional central config hydration (allows adding new hero videos from site-settings.json)
+    fetch('data/site-settings.json', { cache: 'no-store' })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((settings) => {
+        const list = settings && Array.isArray(settings.heroVideos)
+          ? settings.heroVideos.filter((v) => v && typeof v.src === 'string' && v.src.trim())
+          : [];
+        if (!list.length) return;
+
+        const currentSrcs = videos.map((v) => v.getAttribute('src') || '');
+        const incomingSrcs = list.map((v) => v.src.trim());
+        const sameConfig =
+          currentSrcs.length === incomingSrcs.length &&
+          currentSrcs.every((src, idx) => src === incomingSrcs[idx]);
+        if (sameConfig) return;
+
+        track.innerHTML = list.map((item, idx) => {
+          const styleParts = [];
+          if (item.objectPosition) styleParts.push(`object-position:${esc(item.objectPosition)}`);
+          if (item.scale && Number(item.scale) !== 1) styleParts.push(`transform:scale(${Number(item.scale)})`);
+          const styleAttr = styleParts.length ? ` style="${styleParts.join(';')}"` : '';
+          const startAttr = Number(item.startTime) > 0 ? ` data-start-time="${Number(item.startTime)}"` : '';
+          const posterAttr = item.poster ? ` poster="${esc(item.poster)}"` : '';
+          return `
+            <div class="hero-video-slide${idx === 0 ? ' is-active' : ''}" data-slide-index="${idx}">
+              <video class="hero-video" src="${esc(item.src.trim())}" autoplay muted loop playsinline
+                preload="${idx === 0 ? 'auto' : 'metadata'}"${posterAttr}${startAttr}${styleAttr}></video>
+            </div>`;
+        }).join('');
+
+        if (dotsWrap) {
+          dotsWrap.innerHTML = list.map((item, idx) => `
+            <button type="button" class="hero-dot${idx === 0 ? ' is-active' : ''}" data-hero-slide="${idx}"
+              aria-label="วิดีโอที่ ${idx + 1}" aria-pressed="${idx === 0 ? 'true' : 'false'}"></button>`).join('');
+        }
+
+        syncCarouselDOM();
+        goTo(0, true);
+      })
+      .catch(() => { });
   }
 
   const BENTO_SLOT_ORDER = [

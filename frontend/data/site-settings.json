@@ -37,6 +37,31 @@
   "facebookUrl": "https://www.facebook.com/PROTEXGroup2002",
   "tiktokUrl": "https://www.tiktok.com/@protexgroup",
   "instagramUrl": "https://www.instagram.com/protex.group/",
+  "heroVideos": [
+    {
+      "id": "hero-main",
+      "src": "assets/videos/protex-hero.mp4",
+      "label": "แพล้นท์ยางมะตอย PROTEX มุมมองหลัก",
+      "startTime": 0,
+      "objectPosition": "center 45%"
+    },
+    {
+      "id": "hero-silo",
+      "src": "assets/videos/protex-hero.mp4",
+      "label": "ระบบผลิตและไซโล PROTEX",
+      "startTime": 3.5,
+      "objectPosition": "78% 48%",
+      "scale": 1.06
+    },
+    {
+      "id": "hero-engineering",
+      "src": "assets/videos/protex-hero.mp4",
+      "label": "โครงสร้างวิศวกรรม PROTEX",
+      "startTime": 7,
+      "objectPosition": "22% 40%",
+      "scale": 1.05
+    }
+  ],
   "plantCareStandards": [
     {
       "step": 1,

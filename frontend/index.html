@@ -18,7 +18,7 @@
     rel="stylesheet">
   <link rel="stylesheet" href="css/glass-system.css?v=20261203pai3">
   <link rel="stylesheet" href="css/animations.css?v=20261203pai3">
-  <link rel="stylesheet" href="css/style.css?v=20261203pai3">
+  <link rel="stylesheet" href="css/style.css?v=20261207hv">
   <link rel="stylesheet" href="css/flagship-luxury.css?v=20261203pai3">
   <link rel="stylesheet" href="css/page-loader.css?v=20261203pai3">
   <link rel="stylesheet" href="assets/css/protex-chatbot.css?v=20261203pai3">
@@ -140,27 +140,69 @@
   <main id="main">
     <section class="hero" aria-label="โชว์เคสแพล้นท์ยางมะตอย Protex Group">
       <div class="hero-frame glass has-video" id="heroFrame">
-        <div class="hero-viewport">
+        <div class="hero-viewport" id="heroViewport">
+          <!-- Layer 1 (z-index: 1): Multi-Slide Background Video Track -->
           <div class="hero-media">
-            <video class="hero-video" id="heroVideo" src="assets/videos/protex-hero.mp4" muted loop playsinline
-              preload="auto"></video>
+            <div class="hero-video-track" id="heroVideoTrack">
+              <div class="hero-video-slide is-active" data-slide-index="0">
+                <video class="hero-video" src="assets/videos/protex-hero.mp4" muted loop playsinline preload="auto"
+                  data-start-time="0"></video>
+              </div>
+              <div class="hero-video-slide" data-slide-index="1">
+                <video class="hero-video hero-video--angle-2" src="assets/videos/protex-hero.mp4" muted loop playsinline
+                  preload="metadata" data-start-time="3.5"></video>
+              </div>
+              <div class="hero-video-slide" data-slide-index="2">
+                <video class="hero-video hero-video--angle-3" src="assets/videos/protex-hero.mp4" muted loop playsinline
+                  preload="metadata" data-start-time="7"></video>
+              </div>
+            </div>
+            <!-- Layer 2 (z-index: 2): Light Translucent Scrim for Crisp Centered Text -->
             <div class="hero-scrim" aria-hidden="true"></div>
           </div>
 
+          <!-- Layer 3 (z-index: 3): Fixed Center Content Overlay (Never Moves on Slide) -->
           <div class="hero-copy">
-            <h1>ASPHALT PLANT <span>ENGINEERING.</span></h1>
-            <p>ออกแบบ ผลิต และติดตั้งแพล้นท์ยางมะตอยเต็มระบบและแพล้นท์รีไซเคิล ควบคุมความแม่นยำทุกล็อต
-              พร้อมทีมวิศวกรดูแลทั่วประเทศตลอด 24 ชั่วโมง</p>
-            <div class="hero-actions">
-              <a href="design-plant.html" class="btn btn--lg btn--red">
-                <span>ออกแบบแพล้นท์ของคุณ</span>
-                <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round">
-                  <path d="M5 12h14m-6-6 6 6-6 6" />
-                </svg>
-              </a>
-              <a href="#fully-hot" class="btn btn--lg btn--glass">ดูรุ่นแพล้นท์ 3D 4K</a>
+            <div class="hero-copy__inner">
+              <h1>ASPHALT PLANT <span>ENGINEERING.</span></h1>
+              <p>ออกแบบ ผลิต และติดตั้งแพล้นท์ยางมะตอยเต็มระบบและแพล้นท์รีไซเคิล ควบคุมความแม่นยำทุกล็อต
+                พร้อมทีมวิศวกรดูแลทั่วประเทศตลอด 24 ชั่วโมง</p>
+              <div class="hero-actions">
+                <a href="design-plant.html" class="btn btn--lg btn--red">
+                  <span>ออกแบบแพล้นท์ของคุณ</span>
+                  <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </a>
+                <a href="#fully-hot" class="btn btn--lg btn--glass">ดูรุ่นแพล้นท์ 3D 4K</a>
+              </div>
             </div>
+          </div>
+
+          <!-- Layer 4 (z-index: 4): Hover-Triggered Liquid Glass Prev/Next Arrows -->
+          <button type="button" class="hero-nav-btn hero-nav-btn--prev" id="heroPrevBtn"
+            aria-label="เลื่อนไปยังวิดีโอก่อนหน้า">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button type="button" class="hero-nav-btn hero-nav-btn--next" id="heroNextBtn"
+            aria-label="เลื่อนไปยังวิดีโอถัดไป">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+
+          <div class="hero-dots" id="heroDots">
+            <button type="button" class="hero-dot is-active" data-hero-slide="0" aria-label="วิดีโอที่ 1"
+              aria-pressed="true"></button>
+            <button type="button" class="hero-dot" data-hero-slide="1" aria-label="วิดีโอที่ 2"
+              aria-pressed="false"></button>
+            <button type="button" class="hero-dot" data-hero-slide="2" aria-label="วิดีโอที่ 3"
+              aria-pressed="false"></button>
           </div>
         </div>
       </div>
@@ -1095,7 +1137,7 @@
   </div>
 
 
-  <script src="js/main.js?v=20261203pai3" defer></script>
+  <script src="js/main.js?v=20261207hv" defer></script>
   <script src="assets/js/site-audio.js?v=20261203pai3" defer></script>
   <script src="assets/js/promo-popup.js?v=20261203pai3" defer></script>
   <script src="assets/js/protex-chatbot.js?v=20261203pai3" defer></script>
