@@ -863,6 +863,7 @@
     let slides = [];
     let videos = [];
     let dots = [];
+    let heroInView = true;
 
     const setupVideoEl = (video, startTime) => {
       video.muted = true;
@@ -918,7 +919,7 @@
         slide.classList.toggle('is-active', active);
         const vid = slide.querySelector('video');
         if (!vid) return;
-        if (active) {
+        if (active && heroInView) {
           safePlay(vid);
         } else {
           try { vid.pause(); } catch (e) { }
@@ -944,6 +945,21 @@
         if (currentIndex === 0) safePlay(videos[0]);
       }, { once: true });
     }
+
+    // Pause decoding while the hero is scrolled out of view or the tab is hidden.
+    const syncPlayback = () => {
+      const active = videos[currentIndex];
+      if (!active) return;
+      if (heroInView && !document.hidden) safePlay(active);
+      else { try { active.pause(); } catch (e) { } }
+    };
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver((entries) => {
+        heroInView = entries[0] ? entries[0].isIntersecting : true;
+        syncPlayback();
+      }, { threshold: 0.05 }).observe(frame);
+    }
+    document.addEventListener('visibilitychange', syncPlayback);
 
     if (prevBtn) {
       prevBtn.addEventListener('click', () => goTo(currentIndex - 1));

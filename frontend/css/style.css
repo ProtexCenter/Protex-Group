@@ -1589,8 +1589,9 @@ main>.section--tight:last-of-type {
 
 .hero-viewport {
   position: relative;
+  display: grid;
   width: 100%;
-  height: clamp(400px, 50vh, 520px);
+  min-height: clamp(400px, 50vh, 520px);
   border-radius: 24px;
   overflow: hidden;
   background:
@@ -1675,10 +1676,11 @@ main>.section--tight:last-of-type {
       rgba(15, 23, 42, 0.08) 100%);
 }
 
-/* Layer 3 (z-index: 3): Fixed Center Overlay (Locked & Independent of Video Track) */
+/* Layer 3 (z-index: 3): Fixed Center Overlay (Locked & Independent of Video Track)
+   In-flow grid cell so the frame grows with content instead of clipping it on small screens. */
 .hero-copy {
-  position: absolute;
-  inset: 0;
+  position: relative;
+  grid-area: 1 / 1;
   z-index: 3;
   display: flex;
   flex-direction: column;
@@ -1686,7 +1688,7 @@ main>.section--tight:last-of-type {
   justify-content: center;
   text-align: center;
   pointer-events: none;
-  padding: 24px clamp(24px, 7vw, 88px);
+  padding: 40px clamp(76px, 8vw, 104px) 60px;
   background: none;
   border: none;
   box-shadow: none;
@@ -1806,8 +1808,13 @@ main>.section--tight:last-of-type {
   right: 20px;
 }
 
+.hero-nav-btn[hidden],
+.hero-dots[hidden] {
+  display: none;
+}
+
 .hero-frame:hover .hero-nav-btn,
-.hero-nav-btn:focus-visible {
+.hero-frame:focus-within .hero-nav-btn {
   opacity: 1;
   transform: translateY(-50%) scale(1);
   pointer-events: auto;
@@ -1838,8 +1845,8 @@ main>.section--tight:last-of-type {
   transform: translateX(-50%);
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 6px 10px;
+  gap: 0;
+  padding: 0 4px;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.62);
   -webkit-backdrop-filter: blur(14px) saturate(160%);
@@ -1854,20 +1861,42 @@ main>.section--tight:last-of-type {
   opacity: 1;
 }
 
+/* 24px hit area, 8px visual pill */
 .hero-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 4px;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.hero-dot::before {
+  content: "";
+  display: block;
   width: 8px;
   height: 8px;
-  padding: 0;
-  border: 0;
   border-radius: 999px;
   background: rgba(15, 23, 42, 0.26);
-  cursor: pointer;
   transition: width 0.28s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease;
 }
 
-.hero-dot.is-active {
-  width: 24px;
+.hero-dot:hover::before {
+  background: rgba(15, 23, 42, 0.45);
+}
+
+.hero-dot.is-active::before {
+  width: 22px;
   background: #DC2626;
+}
+
+.hero-dot:focus-visible {
+  outline: 2px solid #DC2626;
+  outline-offset: -2px;
+  border-radius: 999px;
 }
 
 @media (hover: none) {
@@ -1880,7 +1909,7 @@ main>.section--tight:last-of-type {
 @media (prefers-reduced-motion: reduce) {
   .hero-video-track,
   .hero-nav-btn,
-  .hero-dot {
+  .hero-dot::before {
     transition: none;
   }
 }
@@ -11310,8 +11339,7 @@ main>.section--tight:last-of-type {
   }
 
   .hero-viewport {
-    min-height: 360px;
-    height: clamp(360px, 52dvh, 450px);
+    min-height: clamp(360px, 52dvh, 450px);
     border-radius: 18px;
   }
 
@@ -11810,6 +11838,11 @@ main>.section--tight:last-of-type {
     align-items: stretch;
   }
 
+  .hero-actions {
+    width: min(100%, 300px);
+    margin-inline: auto;
+  }
+
   .hero-actions .btn,
   .plant-panel__actions .btn,
   .config-panel__actions .btn,
@@ -11966,8 +11999,7 @@ main>.section--tight:last-of-type {
   }
 
   .hero-viewport {
-    min-height: 330px;
-    height: clamp(330px, 54dvh, 400px);
+    min-height: 360px;
     border-radius: 16px;
   }
 
