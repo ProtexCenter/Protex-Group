@@ -4271,8 +4271,45 @@ main>.section--tight:last-of-type {
 }
 
 .case-card__media {
-  min-height: 200px;
+  position: relative;
+  min-height: 220px;
   border-radius: 22px;
+  overflow: hidden;
+  background: #F1F5F9;
+}
+
+.case-card__photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  transition: transform 520ms var(--ease);
+}
+
+.case-card__photo--team {
+  object-position: 82% center;
+}
+
+.case-card:hover .case-card__photo {
+  transform: scale(1.03);
+}
+
+.case-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--hairline);
+}
+
+.case-card__actions .btn--sm {
+  --btn-h: 38px;
+  padding: 0 16px;
+  font-size: 0.84rem;
 }
 
 .case-card__body {
