@@ -488,7 +488,7 @@ a {
   border: 1px dashed rgba(15, 23, 42, 0.14);
 }
 
-.tpl-card h3 {
+.tpl-card h2 {
   font-family: var(--font-th);
   font-size: 1.12rem;
   font-weight: 700;
