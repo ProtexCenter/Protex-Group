@@ -1,6 +1,5 @@
 <!DOCTYPE html>
 <html lang="th" data-page="parts">
-
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -10,14 +9,25 @@
   <link rel="icon" type="image/png" href="assets/logo/patriot-developer-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/glass-system.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/animations.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/style.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/page-loader.css?v=20261215tpl">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/glass-system.css?v=20261215clean">
+  <link rel="stylesheet" href="css/animations.css?v=20261215clean">
+  <link rel="stylesheet" href="css/style.css?v=20261215clean">
+  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215clean">
+  <link rel="stylesheet" href="css/page-loader.css?v=20261215clean">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var replay = /[?&]intro=1\b/.test(location.search);
+        if (replay) sessionStorage.removeItem('ptx_intro_seen');
+        if (!sessionStorage.getItem('ptx_intro_seen')) d.classList.add('intro-active');
+        if (sessionStorage.getItem('ptx_nav_loader_shown') === '1') d.classList.add('ptx-nav-loading');
+      } catch (e) {}
+    })();
+  </script>
 </head>
-
 <body class="page--parts">
   <a class="skip-link" href="#main">ข้ามไปยังเนื้อหาหลัก</a>
 
@@ -29,118 +39,366 @@
     <div class="ambient__grain"></div>
   </div>
 
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__veil"></div>
+  </div>
+
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <div class="header-pill glass">
-        <a href="index.html" class="brand" id="headerBrand" aria-label="หน้าหลัก">
+        <a href="index.html" class="brand" id="headerBrand" aria-label="PROTEX GROUP หน้าหลัก">
           <span class="tpl-brand-text">รอให้ข้อมูล</span>
         </a>
 
         <nav class="main-nav" id="mainNav" aria-label="เมนูหลัก">
+          <span class="nav-indicator nav-notch" id="navIndicator" data-nav-notch aria-hidden="true"><span
+              class="nav-notch__bar"></span></span>
           <a href="index.html" data-nav="home">หน้าหลัก</a>
-          <a href="design-plant.html" data-nav="design">ออกแบบ</a>
-          <a href="spare-parts.html" data-nav="parts" aria-current="page">รายการสินค้า</a>
+          <a href="design-plant.html" data-nav="design">ออกแบบแพล้นท์</a>
+          <a href="spare-parts.html" data-nav="parts" aria-current="page">อะไหล่</a>
           <a href="promotions.html" data-nav="promotions">โปรโมชั่น</a>
           <a href="contact.html" data-nav="contact">ติดต่อสอบถาม</a>
-          <a href="service-plants.html" data-nav="service-plants">ผลงาน</a>
+          <a href="service-plants.html" data-nav="service-plants">ผลงานติดตั้ง</a>
           <a href="after-sales.html" data-nav="after-sales">บริการหลังการขาย</a>
         </nav>
 
         <div class="header-actions">
+          <div class="search" id="searchBox" role="search">
+            <button type="button" class="search__btn" id="searchBtn" aria-label="ค้นหาแพล้นท์ อะไหล่ และโปรโมชั่น" aria-expanded="false" aria-controls="searchPanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            </button>
+            <input type="search" class="search__input" id="searchInput" placeholder="ค้นหาแพล้นท์, อะไหล่, โปรโมชั่น…" autocomplete="off" aria-label="คำค้นหา">
+            <button type="button" class="search__clear" id="searchClear" aria-label="ล้างคำค้นหา">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
           <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="mobileSheet">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-              <path d="M4 7h16M4 12h16M4 17h11"/>
-            </svg>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h11"/></svg>
           </button>
         </div>
       </div>
 
+      <div class="search-panel glass glass--strong" id="searchPanel"></div>
+
       <div class="mobile-sheet glass glass--strong" id="mobileSheet">
         <nav aria-label="เมนูหลักมือถือ">
-          <a href="index.html"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="design-plant.html"><span>ออกแบบ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="spare-parts.html" aria-current="page"><span>รายการสินค้า</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="contact.html"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="service-plants.html"><span>ผลงาน</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
+          <a href="index.html"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="design-plant.html"><span>ออกแบบแพล้นท์</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="spare-parts.html" aria-current="page"><span>อะไหล่</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="contact.html"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="service-plants.html"><span>ผลงานติดตั้ง</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
         </nav>
       </div>
     </div>
   </header>
 
   <main id="main">
+    <!-- Page Hero -->
     <section class="page-hero container">
-      <span class="tpl-pill">รอให้ข้อมูล</span>
-      <h1 class="h1">รอให้ข้อมูล</h1>
-      <p class="muted">รอให้ข้อมูล</p>
-    </section>
-    <section class="section container" aria-label="รายการสินค้า">
-      <div class="tpl-grid-4">
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
+      <div class="page-hero__grid">
+        <div>
+          <h1 class="display">รอให้ข้อมูล</h1>
+          <p class="display-th">รอให้ข้อมูล</p>
+        </div>
+        <div>
+          <p class="lead">รอให้ข้อมูล</p>
+          <div class="page-hero__meta">
+            <span class="chip">รอให้ข้อมูล</span>
+            <span class="chip">รอให้ข้อมูล</span>
+            <span class="chip">รอให้ข้อมูล</span>
+          </div>
+        </div>
       </div>
     </section>
+
+    <!-- ================================================================
+         SECTION 1: SPARE PARTS E-COMMERCE STOREFRONT (Orderable-Only Catalog)
+         ================================================================ -->
+    <section class="section container sp-store-section" id="partsCatalogSection" aria-label="ส่วนที่ 1">
+      <header class="sp-store-header glass reveal">
+        <div class="sp-store-header__top">
+          <div class="sp-store-header__titles">
+            <h2 class="sp-store-title" id="partsCatalogHeading">รอให้ข้อมูล</h2>
+            <p class="sp-store-subtitle">รอให้ข้อมูล</p>
+          </div>
+
+          <div class="sp-store-header__actions">
+            <div class="sp-store-search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+              <input type="search" id="spCatalogSearchInput" placeholder="ค้นหาชื่ออะไหล่ หรือรหัส SKU…" autocomplete="off" aria-label="ค้นหาสินค้าอะไหล่">
+            </div>
+
+            <button type="button" class="sp-cart-pill" id="spCartOpenBtn" aria-label="เปิดตะกร้าสั่งซื้ออะไหล่" aria-expanded="false" aria-controls="spCartDrawer">
+              <span class="sp-cart-pill__icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.4L23 6H6.2"/></svg>
+              </span>
+              <span class="sp-cart-pill__label">ตะกร้าสั่งซื้อ</span>
+              <span class="sp-cart-pill__badge" id="spCartCountBadge">0</span>
+              <span class="sp-cart-pill__total" id="spCartTotalText">เลือกสินค้า</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="sp-store-header__bar">
+          <div class="sp-filter-rail" id="partsCatalogFilters" role="toolbar" aria-label="กรองหมวดหมู่อะไหล่"></div>
+          <span class="sp-catalog-count" id="partsCatalogCountBadge">พร้อมสั่งซื้อ 8 รายการ</span>
+        </div>
+      </header>
+
+      <div class="sp-catalog-grid reveal" id="sparePartsCatalogGrid" aria-live="polite">
+        <div class="skeleton" style="min-height:360px;border-radius:22px;"></div>
+        <div class="skeleton" style="min-height:360px;border-radius:22px;"></div>
+        <div class="skeleton" style="min-height:360px;border-radius:22px;"></div>
+        <div class="skeleton" style="min-height:360px;border-radius:22px;"></div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SLIDE-OVER LIQUID GLASS CART & CHECKOUT DRAWER (z-index: 10050)
+         ================================================================ -->
+    <div class="sp-cart-drawer" id="spCartDrawer" role="dialog" aria-modal="true" aria-label="ส่วนที่ 2" hidden>
+      <div class="sp-cart-drawer__backdrop" data-sp-drawer-close></div>
+
+      <aside class="sp-cart-drawer__panel" aria-label="แถบรายการตะกร้าสินค้า">
+        <!-- Fixed Glass Header -->
+        <header class="sp-cart-drawer__head">
+          <div class="sp-cart-drawer__title-group">
+            <span class="sp-cart-drawer__squircle" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1.5"/><circle cx="19" cy="21" r="1.5"/><path d="M2.5 3h2.8l2.4 11.4a2 2 0 0 0 2 1.6h9.5a2 2 0 0 0 1.9-1.4L23 6H6.2"/></svg>
+            </span>
+            <div>
+              <div class="sp-cart-drawer__title-row">
+                <h2 id="spDrawerTitle">รอให้ข้อมูล</h2>
+                <span class="sp-cart-drawer__count-pill" id="spDrawerHeaderCount">0 ชิ้น</span>
+              </div>
+              <p class="sp-cart-drawer__sub">รอให้ข้อมูล</p>
+            </div>
+          </div>
+
+          <div class="sp-cart-drawer__head-actions">
+            <button type="button" class="sp-cart-drawer__clear" id="spDrawerClearBtn" title="ล้างรายการในตะกร้าทั้งหมด">ล้างตะกร้า</button>
+            <button type="button" class="sp-cart-drawer__close" data-sp-drawer-close aria-label="ปิดหน้าต่างตะกร้า">✕</button>
+          </div>
+        </header>
+
+        <!-- 2-Step Progress Indicator -->
+        <div class="sp-cart-steps" id="spDrawerStepsBar">
+          <button type="button" class="sp-cart-step is-active" id="spStepIndicator1">
+            <span class="sp-cart-step__num">1</span>
+            <span>ตรวจสอบตะกร้าสินค้า</span>
+          </button>
+          <span class="sp-cart-steps__sep" aria-hidden="true">→</span>
+          <button type="button" class="sp-cart-step" id="spStepIndicator2">
+            <span class="sp-cart-step__num">2</span>
+            <span>ข้อมูลจัดส่ง &amp; ยืนยันสั่งซื้อ</span>
+          </button>
+        </div>
+
+        <!-- STEP 1: Cart Items Review -->
+        <div class="sp-cart-drawer__view" id="spDrawerStep1">
+          <div class="sp-cart-drawer__body" id="spCartItemsList"></div>
+
+          <footer class="sp-cart-drawer__foot" id="spDrawerStep1Foot">
+            <div class="sp-cart-summary-box">
+              <div class="sp-cart-summary-row">
+                <span>ยอดรวมสินค้า (Subtotal)</span>
+                <strong id="spSumSubtotal">฿0</strong>
+              </div>
+              <div class="sp-cart-summary-row">
+                <span>ภาษีมูลค่าเพิ่ม VAT 7%</span>
+                <strong id="spSumVat">฿0</strong>
+              </div>
+              <div class="sp-cart-summary-row is-grand">
+                <span>ยอดรวมสุทธิ (Grand Total)</span>
+                <strong id="spSumGrandTotal">฿0</strong>
+              </div>
+            </div>
+
+            <button type="button" class="sp-drawer-cta" id="spProceedToStep2Btn">
+              <span>ดำเนินการกรอกข้อมูลสั่งซื้อ →</span>
+            </button>
+          </footer>
+        </div>
+
+        <!-- STEP 2: Shipping & Tax Invoice Form -->
+        <div class="sp-cart-drawer__view" id="spDrawerStep2" hidden>
+          <div class="sp-cart-drawer__body">
+            <button type="button" class="sp-back-step-btn" id="spBackToStep1Btn">
+              ← กลับไปแก้ไขรายการในตะกร้า
+            </button>
+
+            <div class="sp-step2-mini-summary">
+              <span>สรุปคำสั่งซื้อ (<strong id="spStep2Qty">0 ชิ้น</strong>)</span>
+              <strong class="sp-step2-mini-summary__total" id="spStep2GrandTotal">฿0</strong>
+            </div>
+
+            <form class="sp-checkout-form" id="spOrderForm" novalidate>
+              <div class="sp-glass-field sp-glass-field--crimson">
+                <label for="spOrdName"><span class="sp-field-dot"></span>ชื่อผู้สั่งซื้อ <span class="sp-req">*</span></label>
+                <input type="text" id="spOrdName" name="name" required autocomplete="name" placeholder="คุณวิชัย พัฒนกิจการทาง">
+                <span class="sp-field-err" data-sp-err="name"></span>
+              </div>
+
+              <div class="sp-glass-field sp-glass-field--crimson">
+                <label for="spOrdPhone"><span class="sp-field-dot"></span>เบอร์โทรศัพท์ <span class="sp-req">*</span></label>
+                <input type="tel" id="spOrdPhone" name="phone" required autocomplete="tel" placeholder="081-234-5678">
+                <span class="sp-field-err" data-sp-err="phone"></span>
+              </div>
+
+              <div class="sp-glass-field sp-glass-field--sapphire">
+                <label for="spOrdCompany"><span class="sp-field-dot"></span>บริษัท / หน่วยงาน</label>
+                <input type="text" id="spOrdCompany" name="company" autocomplete="organization" placeholder="บจก. ศิลาไทย คอนสตรัคชั่น">
+              </div>
+
+              <div class="sp-glass-field sp-glass-field--emerald">
+                <label for="spOrdEmail"><span class="sp-field-dot"></span>อีเมล (ไม่บังคับ)</label>
+                <input type="email" id="spOrdEmail" name="email" autocomplete="email" placeholder="purchasing@company.co.th">
+                <span class="sp-field-err" data-sp-err="email"></span>
+              </div>
+
+              <div class="sp-glass-field sp-glass-field--amber">
+                <label for="spOrdAddress"><span class="sp-field-dot"></span>ที่อยู่จัดส่ง / ไซต์งาน <span class="sp-req">*</span></label>
+                <textarea id="spOrdAddress" name="address" rows="2" required placeholder="ระบุเลขที่ ตำบล อำเภอ จังหวัด รหัสไปรษณีย์ หรือพิกัดไซต์งานแพล้นท์"></textarea>
+                <span class="sp-field-err" data-sp-err="address"></span>
+              </div>
+
+              <div class="sp-glass-field sp-glass-field--violet">
+                <label for="spOrdNote"><span class="sp-field-dot"></span>หมายเหตุเพิ่มเติม / ข้อมูลออกใบกำกับภาษี</label>
+                <textarea id="spOrdNote" name="note" rows="2" placeholder="ระบุเลขประจำตัวผู้เสียภาษี 13 หลัก หรือความต้องการจัดส่งด่วนพิเศษ"></textarea>
+              </div>
+
+              <button type="submit" class="sp-drawer-cta" id="spOrderSubmitBtn">
+                <span class="btn__text">ยืนยันคำสั่งซื้ออะไหล่ →</span>
+                <span class="spinner" hidden aria-hidden="true"></span>
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <!-- SUCCESS STATE: Order Confirmed -->
+        <div class="sp-cart-drawer__view" id="spDrawerSuccess" hidden>
+          <div class="sp-cart-drawer__body sp-order-success-card">
+            <div class="sp-order-success-card__icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+            </div>
+            <h3>รอให้ข้อมูล</h3>
+            <div class="sp-order-success-card__ref-box">
+              <span>เลขที่คำสั่งซื้อของคุณ</span>
+              <strong id="spOrderSuccessRef">-</strong>
+            </div>
+            <div class="sp-order-success-card__total-row">
+              <span>ยอดรวมสุทธิ (รวม VAT 7%)</span>
+              <strong id="spOrderSuccessTotal">฿0</strong>
+            </div>
+            <p class="sp-order-success-card__note" id="spOrderSuccessMailNote">รอให้ข้อมูล</p>
+            <button type="button" class="sp-drawer-cta" data-sp-drawer-close>
+              <span>กลับสู่หน้ารายการอะไหล่</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+    </div>
   </main>
 
-  <footer class="site-footer">
+  <!-- Floating Red Liquid Glass Footer -->
+      <footer class="site-footer">
     <div class="footer-glass glass--red">
-      <div class="footer-top footer-top--clean">
+      <div class="footer-top">
         <div class="footer-brand">
+          <a href="index.html" class="brand brand--footer" aria-label="รอให้ข้อมูล">
+            <div class="footer-brand__badge">
+              <span class="tpl-brand-text">รอให้ข้อมูล</span>
+            </div>
+          </a>
           <p class="footer-statement">รอให้ข้อมูล</p>
           <p>รอให้ข้อมูล</p>
         </div>
 
         <div class="footer-col">
-          <h3>เมนู</h3>
+          <h3>Navigation</h3>
           <ul class="footer-nav-list footer-nav-list--2col">
             <li><a href="index.html">หน้าหลัก</a></li>
-            <li><a href="design-plant.html">ออกแบบ</a></li>
-            <li><a href="spare-parts.html">รายการสินค้า</a></li>
+            <li><a href="design-plant.html">ออกแบบแพล้นท์</a></li>
+            <li><a href="spare-parts.html">อะไหล่</a></li>
             <li><a href="promotions.html">โปรโมชั่น</a></li>
             <li><a href="contact.html">ติดต่อสอบถาม</a></li>
-            <li><a href="service-plants.html">ผลงาน</a></li>
+            <li><a href="service-plants.html">ผลงานติดตั้ง</a></li>
             <li><a href="after-sales.html">บริการหลังการขาย</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h3>โซเชียล</h3>
+          <h3>Plant Series</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html#fully-hot">รอให้ข้อมูล</a></li>
+            <li><a href="index.html#hot-re">รอให้ข้อมูล</a></li>
+            <li><a href="design-plant.html#accessoriesSection">รอให้ข้อมูล</a></li>
+            <li><a href="after-sales.html">รอให้ข้อมูล</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul class="footer-nav-list">
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="contact.html#office-map">รอให้ข้อมูล</a></li>
+          </ul>
           <div class="footer-social">
-            <a href="#" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z"/></svg></a>
-            <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z"/></svg></a>
-            <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-            <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z"/></svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"
+                stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg></a>
           </div>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>รอให้ข้อมูล</span>
-      </div>
+      <div class="footer-bottom"><span>รอให้ข้อมูล</span></div>
     </div>
   </footer>
 
-  <script src="assets/js/template-ui.js?v=20261215tpl" defer></script>
-  <script src="assets/js/page-loader.js?v=20261215tpl" defer></script>
-</body>
 
+  <script src="js/main.js?v=20261215clean" defer></script>
+  <script src="js/marquee.js?v=20261215clean" defer></script>
+  <script src="assets/js/protex-security.js?v=20261215clean" defer></script>
+  <script src="assets/js/page-loader.js?v=20261215clean" defer></script>
+</body>
 </html>

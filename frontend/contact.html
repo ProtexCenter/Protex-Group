@@ -10,12 +10,28 @@
   <link rel="icon" type="image/png" href="assets/logo/patriot-developer-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/glass-system.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/animations.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/style.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/page-loader.css?v=20261215tpl">
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
+  <link rel="stylesheet" href="css/glass-system.css?v=20261215clean">
+  <link rel="stylesheet" href="css/animations.css?v=20261215clean">
+  <link rel="stylesheet" href="css/style.css?v=20261215clean">
+  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215clean">
+  <link rel="stylesheet" href="css/page-loader.css?v=20261215clean">
+  <script src="https://code.iconify.design/iconify-icon/2.3.0/iconify-icon.min.js" defer></script>
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var replay = /[?&]intro=1\b/.test(location.search);
+        if (replay) sessionStorage.removeItem('ptx_intro_seen');
+        if (!sessionStorage.getItem('ptx_intro_seen')) d.classList.add('intro-active');
+        if (sessionStorage.getItem('ptx_nav_loader_shown') === '1') d.classList.add('ptx-nav-loading');
+      } catch (e) { }
+    })();
+  </script>
 </head>
 
 <body class="page--contact">
@@ -29,41 +45,89 @@
     <div class="ambient__grain"></div>
   </div>
 
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__veil"></div>
+  </div>
+
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <div class="header-pill glass">
-        <a href="index.html" class="brand" id="headerBrand" aria-label="หน้าหลัก">
+        <a href="index.html" class="brand" id="headerBrand" aria-label="PROTEX GROUP หน้าหลัก">
           <span class="tpl-brand-text">รอให้ข้อมูล</span>
         </a>
 
         <nav class="main-nav" id="mainNav" aria-label="เมนูหลัก">
+          <span class="nav-indicator nav-notch" id="navIndicator" data-nav-notch aria-hidden="true"><span
+              class="nav-notch__bar"></span></span>
           <a href="index.html" data-nav="home">หน้าหลัก</a>
-          <a href="design-plant.html" data-nav="design">ออกแบบ</a>
-          <a href="spare-parts.html" data-nav="parts">รายการสินค้า</a>
+          <a href="design-plant.html" data-nav="design">ออกแบบแพล้นท์</a>
+          <a href="spare-parts.html" data-nav="parts">อะไหล่</a>
           <a href="promotions.html" data-nav="promotions">โปรโมชั่น</a>
           <a href="contact.html" data-nav="contact" aria-current="page">ติดต่อสอบถาม</a>
-          <a href="service-plants.html" data-nav="service-plants">ผลงาน</a>
+          <a href="service-plants.html" data-nav="service-plants">ผลงานติดตั้ง</a>
           <a href="after-sales.html" data-nav="after-sales">บริการหลังการขาย</a>
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="mobileSheet">
+          <div class="search" id="searchBox" role="search">
+            <button type="button" class="search__btn" id="searchBtn" aria-label="ค้นหาแพล้นท์ อะไหล่ และโปรโมชั่น"
+              aria-expanded="false" aria-controls="searchPanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+            <input type="search" class="search__input" id="searchInput" placeholder="ค้นหาแพล้นท์, อะไหล่, โปรโมชั่น…"
+              autocomplete="off" aria-label="คำค้นหา">
+            <button type="button" class="search__clear" id="searchClear" aria-label="ล้างคำค้นหา">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false"
+            aria-controls="mobileSheet">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-              <path d="M4 7h16M4 12h16M4 17h11"/>
+              <path d="M4 7h16M4 12h16M4 17h11" />
             </svg>
           </button>
         </div>
       </div>
 
+      <div class="search-panel glass glass--strong" id="searchPanel"></div>
+
       <div class="mobile-sheet glass glass--strong" id="mobileSheet">
         <nav aria-label="เมนูหลักมือถือ">
-          <a href="index.html"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="design-plant.html"><span>ออกแบบ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="spare-parts.html"><span>รายการสินค้า</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="contact.html" aria-current="page"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="service-plants.html"><span>ผลงาน</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
+          <a href="index.html"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="design-plant.html"><span>ออกแบบแพล้นท์</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="spare-parts.html"><span>อะไหล่</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="contact.html" aria-current="page"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="service-plants.html"><span>ผลงานติดตั้ง</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
         </nav>
       </div>
     </div>
@@ -71,71 +135,412 @@
 
   <main id="main">
     <section class="page-hero container">
-      <span class="tpl-pill">รอให้ข้อมูล</span>
-      <h1 class="h1">รอให้ข้อมูล</h1>
-      <p class="muted">รอให้ข้อมูล</p>
-    </section>
-    <section class="section container" aria-label="ช่องทางติดต่อ">
-      <div class="tpl-grid-2">
-        <article class="tpl-card glass">
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-      <div class="tpl-social-row">
-        <a href="#" class="tpl-social-chip tpl-social-chip--line" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z"/></svg><span>LINE</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--fb" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z"/></svg><span>Facebook</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--ig" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--tt" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z"/></svg><span>TikTok</span></a>
+      <div class="page-hero__grid">
+        <div>
+          <h1 class="display display--flagship">รอให้ข้อมูล</h1>
+          <p class="display-th display-th--accent">รอให้ข้อมูล</p>
+        </div>
+        <div>
+          <p class="lead">รอให้ข้อมูล</p>
+          <div class="page-hero__meta">
+            <span class="chip chip--red">รอให้ข้อมูล</span>
+            <span class="chip">รอให้ข้อมูล</span>
+            <span class="chip">รอให้ข้อมูล</span>
+          </div>
+        </div>
       </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 1: QUICK CHANNELS & INQUIRY FORM
+         ================================================================ -->
+    <section class="section--tight container" aria-label="ส่วนที่ 1">
+      <div class="contact-layout">
+        <div class="contact-info">
+          <article class="contact-hq glass reveal">
+            <div class="contact-hq__top">
+              <div class="plant-panel__logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+              <span class="chip chip--red" id="hqStatusBadge">รอให้ข้อมูล</span>
+            </div>
+            <h2 class="h2" id="contactChannelsHeading">รอให้ข้อมูล</h2>
+            <p class="muted" id="hqAddressText">รอให้ข้อมูล</p>
+
+            <div class="contact-hq__meta">
+              <div class="contact-hq__meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10" />
+                  <path d="M12 6v6l4 2" />
+                </svg>
+                <span id="hqHoursText">จันทร์ – เสาร์ 08:00 – 17:30 น. (สายด่วนวิศวกร 19/7)</span>
+              </div>
+              <div class="contact-hq__meta-row">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+                  <circle cx="12" cy="10" r="3" />
+                </svg>
+                <span>พิกัด GPS: <strong id="hqCoordsText">13.63049, 100.59052</strong> (บางเมืองใหม่ ·
+                  สมุทรปราการ)</span>
+              </div>
+            </div>
+
+            <div class="contact-hq__actions">
+              <a href="#" target="_blank"
+                rel="noopener noreferrer" class="btn btn--red" id="hqNavBtn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                  stroke-linejoin="round">
+                  <polygon points="3 11 22 2 13 21 11 13 3 11" />
+                </svg>
+                <span>เปิดนำทางด้วย Google Maps</span>
+              </a>
+              <button type="button" class="btn btn--glass" id="hqCopyAddressBtn"
+                data-copy="56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270">
+                <span>คัดลอกที่อยู่</span>
+              </button>
+            </div>
+          </article>
+
+          <div class="contact-cards reveal">
+            <article class="contact-card glass glass-interactive">
+              <div class="contact-card__icon contact-card__icon--phone" aria-hidden="true">
+                <iconify-icon icon="solar:phone-calling-rounded-bold"></iconify-icon>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">สำนักงานใหญ่</span>
+                <strong class="contact-card__value">รอให้ข้อมูล</strong>
+                <div class="contact-card__btns">
+                  <a href="#" class="btn btn--sm btn--red">โทรออกทันที</a>
+                  <button type="button" class="btn btn--sm btn--glass" data-copy="0853924448">คัดลอก</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="contact-card glass glass-interactive">
+              <div class="contact-card__icon contact-card__icon--service" aria-hidden="true">
+                <iconify-icon icon="ri:customer-service-2-fill"></iconify-icon>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">ฝ่ายขาย</span>
+                <strong class="contact-card__value">065&#8209;615&#8209;4950</strong>
+                <div class="contact-card__btns">
+                  <a href="#" class="btn btn--sm btn--red">ติดต่อ Service</a>
+                  <button type="button" class="btn btn--sm btn--glass" data-copy="0853924448">คัดลอก</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="contact-card glass glass-interactive">
+              <div class="contact-card__icon contact-card__icon--line" aria-hidden="true">
+                <iconify-icon icon="simple-icons:line"></iconify-icon>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">LINE Official Account</span>
+                <strong class="contact-card__value">protex000</strong>
+                <div class="contact-card__btns">
+                  <a href="#" target="_blank" rel="noopener noreferrer"
+                    class="btn btn--sm btn--red">แอดไลน์</a>
+                  <button type="button" class="btn btn--sm btn--glass" data-copy="protex000">คัดลอกไอดี</button>
+                </div>
+              </div>
+            </article>
+
+            <article class="contact-card glass glass-interactive">
+              <div class="contact-card__icon contact-card__icon--email" aria-hidden="true">
+                <iconify-icon icon="logos:google-gmail"></iconify-icon>
+              </div>
+              <div class="contact-card__body">
+                <span class="contact-card__label">ติดต่ออีเมลบริษัท</span>
+                <strong class="contact-card__value">รอให้ข้อมูล</strong>
+                <div class="contact-card__btns">
+                  <a href="#" class="btn btn--sm btn--red">ส่งอีเมล</a>
+                  <button type="button" class="btn btn--sm btn--glass"
+                    data-copy="รอให้ข้อมูล">คัดลอก</button>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+
+        <!-- Right Column: Interactive Inquiry Form -->
+        <article class="inquiry-panel glass reveal">
+          <div class="inquiry-panel__head">
+            <span class="chip chip--red">รอให้ข้อมูล</span>
+            <h2 class="h2">รอให้ข้อมูล</h2>
+            <p class="muted">รอให้ข้อมูล</p>
+          </div>
+
+          <form class="inquiry-form" id="inquiryForm" novalidate>
+            <div class="inquiry-form__grid">
+              <div class="field">
+                <label for="inqName">ชื่อ – นามสกุล *</label>
+                <input class="input" id="inqName" name="name" type="text" placeholder="เช่น รอให้ข้อมูล"
+                  autocomplete="name" required>
+                <span class="field__error" data-err="name"></span>
+              </div>
+              <div class="field">
+                <label for="inqCompany">บริษัท / หน่วยงาน</label>
+                <input class="input" id="inqCompany" name="company" type="text"
+                  placeholder="เช่น รอให้ข้อมูล" autocomplete="organization">
+              </div>
+              <div class="field">
+                <label for="inqPhone">เบอร์โทรศัพท์ *</label>
+                <input class="input" id="inqPhone" name="phone" type="tel" placeholder="089-765-4321" autocomplete="tel"
+                  required>
+                <span class="field__error" data-err="phone"></span>
+              </div>
+              <div class="field">
+                <label for="inqEmail">อีเมล</label>
+                <input class="input" id="inqEmail" name="email" type="email" placeholder="protexgroup2002@gmail.com"
+                  autocomplete="email">
+                <span class="field__error" data-err="email"></span>
+              </div>
+            </div>
+
+            <div class="field field--custom-dropdown" id="inqTopicField">
+              <label id="inqTopicLabel" for="inqTopicTrigger">หัวข้อที่สนใจ *</label>
+              <div class="glass-select-wrapper" id="inqTopicWrap">
+                <select class="glass-select-native" id="inqTopic" name="topic" tabindex="-1" aria-hidden="true">
+                  <option value="new-plant" selected>ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL รอให้ข้อมูล / Batch Mix)
+                  </option>
+                  <option value="rap-upgrade">ออกแบบและติดตั้งแพล้นท์รีไซเคิล (Hot Re In Plant / RAP Upgrade)</option>
+                  <option value="spare-parts">สั่งซื้ออะไหล่แท้ / เทียบพาร์ทด่วน</option>
+                  <option value="after-sales">นัดหมายตรวจเช็ก PM / แจ้งซ่อมวิศวกร 19/7</option>
+                  <option value="service-plant">ติดต่อซื้อแอสฟัลต์จากแพล้นท์บริการใกล้ไซต์งาน</option>
+                  <option value="other">สอบถามข้อมูลทั่วไป / นัดชมโรงงาน</option>
+                </select>
+
+                <button type="button" class="glass-select-trigger" id="inqTopicTrigger" aria-haspopup="menu"
+                  aria-expanded="false" aria-controls="inqTopicPopover" aria-label="ส่วนที่ 2">
+                  <span class="glass-select-value" id="inqTopicValue">ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL รอให้ข้อมูล
+                    / Batch Mix)</span>
+                  <span class="glass-select-chevron" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"
+                      stroke-linejoin="round">
+                      <polyline points="6 9 12 15 18 9"></polyline>
+                    </svg>
+                  </span>
+                </button>
+
+                <div class="glass-select-popover" id="inqTopicPopover" role="menu" aria-label="ส่วนที่ 3"
+                  tabindex="-1">
+                  <div class="glass-select-list" id="inqTopicList">
+                    <div class="glass-select-option is-selected" role="menuitemradio" data-value="new-plant"
+                      aria-checked="true" tabindex="0">
+                      <span class="glass-select-option-text">ขอใบเสนอราคาแพล้นท์ยางมะตอยใหม่ (MODEL รอให้ข้อมูล / Batch
+                        Mix)</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div class="glass-select-option" role="menuitemradio" data-value="rap-upgrade" aria-checked="false"
+                      tabindex="0">
+                      <span class="glass-select-option-text">ออกแบบและติดตั้งแพล้นท์รีไซเคิล (Hot Re In Plant / RAP
+                        Upgrade)</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div class="glass-select-option" role="menuitemradio" data-value="spare-parts" aria-checked="false"
+                      tabindex="0">
+                      <span class="glass-select-option-text">สั่งซื้ออะไหล่แท้ / เทียบพาร์ทด่วน</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div class="glass-select-option" role="menuitemradio" data-value="after-sales" aria-checked="false"
+                      tabindex="0">
+                      <span class="glass-select-option-text">นัดหมายตรวจเช็ก PM / แจ้งซ่อมวิศวกร 19/7</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div class="glass-select-option" role="menuitemradio" data-value="service-plant"
+                      aria-checked="false" tabindex="0">
+                      <span class="glass-select-option-text">ติดต่อซื้อแอสฟัลต์จากแพล้นท์บริการใกล้ไซต์งาน</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                    <div class="glass-select-option" role="menuitemradio" data-value="other" aria-checked="false"
+                      tabindex="0">
+                      <span class="glass-select-option-text">สอบถามข้อมูลทั่วไป / นัดชมโรงงาน</span>
+                      <svg class="glass-select-check" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                        stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                        <polyline points="20 6 9 17 4 12"></polyline>
+                      </svg>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <span class="field__error" data-err="topic"></span>
+            </div>
+
+            <div class="field">
+              <label for="inqMessage">รายละเอียดโครงการ / ข้อความสอบถาม *</label>
+              <textarea class="input" id="inqMessage" name="message" rows="4"
+                placeholder="ระบุกำลังการผลิตที่ต้องการ จังหวัดที่จะติดตั้ง หรือรายละเอียดที่ต้องการให้ทีมวิศวกรเตรียมข้อมูล…"
+                required></textarea>
+              <span class="field__error" data-err="message"></span>
+            </div>
+
+            <div class="inquiry-form__foot">
+              <button type="submit" class="btn btn--red" id="inqSubmitBtn">
+                <span>ส่งข้อความถึงทีมวิศวกร</span>
+                <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M5 12h14m-6-6 6 6-6 6" />
+                </svg>
+              </button>
+              <a href="design-plant.html" class="btn btn--glass">จำลองสีและคำนวณราคาเอง</a>
+            </div>
+          </form>
         </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 2: OFFICE LOCATION MAP (Interactive Glass Map)
+         ================================================================ -->
+    <section class="section container" id="office-map" aria-label="ส่วนที่ 4">
+      <header class="section-head reveal">
+        <div class="section-title">
+          <h2 class="h1" id="officeMapHeading">รอให้ข้อมูล</h2>
+          <p class="display-th display-th--accent">รอให้ข้อมูล</p>
+        </div>
+      </header>
+
+      <div class="map-frame glass reveal">
+        <section class="map-canvas" id="contactMapCanvas" aria-label="แผนที่สำนักงานใหญ่และสาขา รอให้ข้อมูล">
+        </section>
+        <div class="map-floating-card glass glass--strong" id="contactMapCard">
+          <span class="chip chip--red" id="contactMapCardTag">รอให้ข้อมูล</span>
+          <h3 id="contactMapCardTitle">รอให้ข้อมูล</h3>
+          <p id="contactMapCardAddress">รอให้ข้อมูล</p>
+          <div class="map-floating-card__actions">
+            <a href="#" target="_blank"
+              rel="noopener noreferrer" class="btn btn--sm btn--red" id="contactMapCardNav">เปิดนำทาง Google Maps</a>
+            <a href="#" class="btn btn--sm btn--glass"
+              id="contactMapCardTel">โทร&nbsp;รอให้ข้อมูล</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================================================================
+         SECTION 3: CAREERS / RECRUITMENT (Synced Real-Time from Admin CMS)
+         ================================================================ -->
+    <section class="section container" id="careers" aria-label="ส่วนที่ 5">
+      <header class="section-head reveal">
+        <div class="section-title">
+          <h2 class="h1" id="careersHeading">รอให้ข้อมูล</h2>
+          <p class="display-th display-th--accent">รอให้ข้อมูล</p>
+        </div>
+      </header>
+
+      <div class="careers-shell reveal" id="careersContainer" aria-live="polite">
+        <!-- Default Empty State (Dynamically replaced when Active Jobs exist in /api/jobs) -->
+        <div class="careers-empty glass">
+          <h3 class="careers-empty__title">รอให้ข้อมูล</h3>
+          <p class="careers-empty__sub">รอให้ข้อมูล</p>
+          <div class="careers-empty__actions">
+            <a href="#" target="_blank" rel="noopener noreferrer" class="btn btn--red">
+              <span>เพิ่มเพื่อน LINE รอให้ข้อมูล</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+            <button type="button" class="btn btn--glass" data-copy="รอให้ข้อมูล">คัดลอกไอดี รอให้ข้อมูล</button>
+          </div>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-glass glass--red">
-      <div class="footer-top footer-top--clean">
+      <div class="footer-top">
         <div class="footer-brand">
+          <a href="index.html" class="brand brand--footer" aria-label="รอให้ข้อมูล">
+            <div class="footer-brand__badge">
+              <span class="tpl-brand-text">รอให้ข้อมูล</span>
+            </div>
+          </a>
           <p class="footer-statement">รอให้ข้อมูล</p>
           <p>รอให้ข้อมูล</p>
         </div>
 
         <div class="footer-col">
-          <h3>เมนู</h3>
+          <h3>Navigation</h3>
           <ul class="footer-nav-list footer-nav-list--2col">
             <li><a href="index.html">หน้าหลัก</a></li>
-            <li><a href="design-plant.html">ออกแบบ</a></li>
-            <li><a href="spare-parts.html">รายการสินค้า</a></li>
+            <li><a href="design-plant.html">ออกแบบแพล้นท์</a></li>
+            <li><a href="spare-parts.html">อะไหล่</a></li>
             <li><a href="promotions.html">โปรโมชั่น</a></li>
             <li><a href="contact.html">ติดต่อสอบถาม</a></li>
-            <li><a href="service-plants.html">ผลงาน</a></li>
+            <li><a href="service-plants.html">ผลงานติดตั้ง</a></li>
             <li><a href="after-sales.html">บริการหลังการขาย</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h3>โซเชียล</h3>
+          <h3>Plant Series</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html#fully-hot">รอให้ข้อมูล</a></li>
+            <li><a href="index.html#hot-re">รอให้ข้อมูล</a></li>
+            <li><a href="design-plant.html#accessoriesSection">รอให้ข้อมูล</a></li>
+            <li><a href="after-sales.html">รอให้ข้อมูล</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul class="footer-nav-list">
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="contact.html#office-map">รอให้ข้อมูล</a></li>
+          </ul>
           <div class="footer-social">
-            <a href="#" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z"/></svg></a>
-            <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z"/></svg></a>
-            <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-            <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z"/></svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LINE"><svg
+                viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg></a>
           </div>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>รอให้ข้อมูล</span>
-      </div>
+      <div class="footer-bottom"><span>รอให้ข้อมูล</span></div>
     </div>
   </footer>
 
-  <script src="assets/js/template-ui.js?v=20261215tpl" defer></script>
-  <script src="assets/js/page-loader.js?v=20261215tpl" defer></script>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="js/main.js?v=20261215clean" defer></script>
+  <script src="assets/js/protex-security.js?v=20261215clean" defer></script>
+  <script src="assets/js/page-loader.js?v=20261215clean" defer></script>
 </body>
 
 </html>

@@ -10,12 +10,26 @@
   <link rel="icon" type="image/png" href="assets/logo/patriot-developer-logo.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@500;600;700;800&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/glass-system.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/animations.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/style.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215tpl">
-  <link rel="stylesheet" href="css/page-loader.css?v=20261215tpl">
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Montserrat:wght@700;800;900&family=Outfit:wght@700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+    rel="stylesheet">
+  <link rel="stylesheet" href="css/glass-system.css?v=20261215clean">
+  <link rel="stylesheet" href="css/animations.css?v=20261215clean">
+  <link rel="stylesheet" href="css/style.css?v=20261215clean">
+  <link rel="stylesheet" href="css/flagship-luxury.css?v=20261215clean">
+  <link rel="stylesheet" href="css/page-loader.css?v=20261215clean">
+  <script>
+    (function () {
+      var d = document.documentElement;
+      d.classList.add('js');
+      try {
+        var replay = /[?&]intro=1\b/.test(location.search);
+        if (replay) sessionStorage.removeItem('ptx_intro_seen');
+        if (!sessionStorage.getItem('ptx_intro_seen')) d.classList.add('intro-active');
+        if (sessionStorage.getItem('ptx_nav_loader_shown') === '1') d.classList.add('ptx-nav-loading');
+      } catch (e) { }
+    })();
+  </script>
 </head>
 
 <body class="page--home">
@@ -29,141 +43,1019 @@
     <div class="ambient__grain"></div>
   </div>
 
+  <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__veil"></div>
+  </div>
+
   <header class="site-header" id="siteHeader">
     <div class="header-inner">
       <div class="header-pill glass">
-        <a href="index.html" class="brand" id="headerBrand" aria-label="หน้าหลัก">
+        <a href="index.html" class="brand" id="headerBrand" aria-label="PROTEX GROUP หน้าหลัก">
           <span class="tpl-brand-text">รอให้ข้อมูล</span>
         </a>
 
         <nav class="main-nav" id="mainNav" aria-label="เมนูหลัก">
+          <span class="nav-indicator nav-notch" id="navIndicator" data-nav-notch aria-hidden="true"><span
+              class="nav-notch__bar"></span></span>
           <a href="index.html" data-nav="home" aria-current="page">หน้าหลัก</a>
-          <a href="design-plant.html" data-nav="design">ออกแบบ</a>
-          <a href="spare-parts.html" data-nav="parts">รายการสินค้า</a>
+          <a href="design-plant.html" data-nav="design">ออกแบบแพล้นท์</a>
+          <a href="spare-parts.html" data-nav="parts">อะไหล่</a>
           <a href="promotions.html" data-nav="promotions">โปรโมชั่น</a>
           <a href="contact.html" data-nav="contact">ติดต่อสอบถาม</a>
-          <a href="service-plants.html" data-nav="service-plants">ผลงาน</a>
+          <a href="service-plants.html" data-nav="service-plants">ผลงานติดตั้ง</a>
           <a href="after-sales.html" data-nav="after-sales">บริการหลังการขาย</a>
         </nav>
 
         <div class="header-actions">
-          <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false" aria-controls="mobileSheet">
+          <!-- Interactive Expanding Search -->
+          <div class="search" id="searchBox" role="search">
+            <button type="button" class="search__btn" id="searchBtn" aria-label="ค้นหาแพล้นท์ อะไหล่ และโปรโมชั่น"
+              aria-expanded="false" aria-controls="searchPanel">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round"
+                stroke-linejoin="round">
+                <circle cx="11" cy="11" r="7" />
+                <path d="m20 20-3.5-3.5" />
+              </svg>
+            </button>
+            <input type="search" class="search__input" id="searchInput" placeholder="ค้นหาแพล้นท์, อะไหล่, โปรโมชั่น…"
+              autocomplete="off" aria-label="คำค้นหา">
+            <button type="button" class="search__clear" id="searchClear" aria-label="ล้างคำค้นหา">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+                <path d="M18 6 6 18M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <button type="button" class="icon-btn menu-btn" id="menuBtn" aria-label="เปิดเมนู" aria-expanded="false"
+            aria-controls="mobileSheet">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-              <path d="M4 7h16M4 12h16M4 17h11"/>
+              <path d="M4 7h16M4 12h16M4 17h11" />
             </svg>
           </button>
         </div>
       </div>
 
+      <div class="search-panel glass glass--strong" id="searchPanel"></div>
+
       <div class="mobile-sheet glass glass--strong" id="mobileSheet">
         <nav aria-label="เมนูหลักมือถือ">
-          <a href="index.html" aria-current="page"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="design-plant.html"><span>ออกแบบ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="spare-parts.html"><span>รายการสินค้า</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="contact.html"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="service-plants.html"><span>ผลงาน</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
-          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="m9 6 6 6-6 6"/></svg></a>
+          <a href="index.html" aria-current="page"><span>หน้าหลัก</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="design-plant.html"><span>ออกแบบแพล้นท์</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="spare-parts.html"><span>อะไหล่</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="promotions.html"><span>โปรโมชั่น</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="contact.html"><span>ติดต่อสอบถาม</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="service-plants.html"><span>ผลงานติดตั้ง</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
+          <a href="after-sales.html"><span>บริการหลังการขาย</span><svg viewBox="0 0 24 24" fill="none"
+              stroke="currentColor" stroke-width="2" stroke-linecap="round">
+              <path d="m9 6 6 6-6 6" />
+            </svg></a>
         </nav>
       </div>
     </div>
   </header>
 
   <main id="main">
-    <section class="hero" aria-label="ส่วนหลัก">
-      <div class="hero-frame glass">
-        <div class="tpl-hero-stage">
-          <div class="tpl-hero-inner">
-            <span class="tpl-pill">รอให้ข้อมูล</span>
-            <h1 class="h1">รอให้ข้อมูล</h1>
-            <p class="muted">รอให้ข้อมูล</p>
-      <div class="tpl-social-row">
-        <a href="#" class="tpl-social-chip tpl-social-chip--line" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z"/></svg><span>LINE</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--fb" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z"/></svg><span>Facebook</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--ig" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg><span>Instagram</span></a>
-        <a href="#" class="tpl-social-chip tpl-social-chip--tt" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z"/></svg><span>TikTok</span></a>
-      </div>
+    <section class="hero" aria-label="โชว์เคสแพล้นท์ยางมะตอย รอให้ข้อมูล">
+      <div class="hero-frame glass has-video" id="heroFrame">
+        <div class="hero-viewport" id="heroViewport">
+          <!-- Layer 1 (z-index: 1): Multi-Slide Background Video Track -->
+          <div class="hero-media">
+            <div class="hero-video-track" id="heroVideoTrack">
+              <div class="hero-video-slide is-active" data-slide-index="0">
+                <div class="tpl-video-slot"><span>รอให้ข้อมูล</span></div>
+              </div>
+              <div class="hero-video-slide" data-slide-index="1">
+                <div class="tpl-video-slot"><span>รอให้ข้อมูล</span></div>
+              </div>
+              <div class="hero-video-slide" data-slide-index="2">
+                <div class="tpl-video-slot"><span>รอให้ข้อมูล</span></div>
+              </div>
+            </div>
+            <!-- Layer 2 (z-index: 2): Light Translucent Scrim for Crisp Centered Text -->
+            <div class="hero-scrim" aria-hidden="true"></div>
+          </div>
+
+          <!-- Layer 3 (z-index: 3): Fixed Center Content Overlay (Never Moves on Slide) -->
+          <div class="hero-copy">
+            <div class="hero-copy__inner">
+              <h1>รอให้ข้อมูล</h1>
+              <p>รอให้ข้อมูล</p>
+              <div class="hero-actions">
+                <a href="design-plant.html" class="btn btn--lg btn--red">
+                  <span>ออกแบบแพล้นท์ของคุณ</span>
+                  <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                    stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M5 12h14m-6-6 6 6-6 6" />
+                  </svg>
+                </a>
+                <a href="#fully-hot" class="btn btn--lg btn--glass">ดูรุ่นแพล้นท์ 4K</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Layer 4 (z-index: 4): Hover-Triggered Liquid Glass Prev/Next Arrows -->
+          <button type="button" class="hero-nav-btn hero-nav-btn--prev" id="heroPrevBtn"
+            aria-label="เลื่อนไปยังวิดีโอก่อนหน้า">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6" />
+            </svg>
+          </button>
+          <button type="button" class="hero-nav-btn hero-nav-btn--next" id="heroNextBtn"
+            aria-label="เลื่อนไปยังวิดีโอถัดไป">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"
+              stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6" />
+            </svg>
+          </button>
+
+          <div class="hero-dots" id="heroDots">
+            <button type="button" class="hero-dot is-active" data-hero-slide="0" aria-label="วิดีโอที่ 1"
+              aria-pressed="true"></button>
+            <button type="button" class="hero-dot" data-hero-slide="1" aria-label="วิดีโอที่ 2"
+              aria-pressed="false"></button>
+            <button type="button" class="hero-dot" data-hero-slide="2" aria-label="วิดีโอที่ 3"
+              aria-pressed="false"></button>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section container" aria-label="ส่วนแสดงผลที่ 1">
-      <div class="tpl-grid-2">
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
+    <section class="section container" id="fully-hot" aria-label="ส่วนที่ 1">
+      <header class="section-head reveal">
+        <div class="section-title">
+          <h2 class="display display--flagship" id="fullyHotHeading">รอให้ข้อมูล</h2>
+          <p class="display-th display-th--accent">รอให้ข้อมูล</p>
+        </div>
+        <div class="section-head__aside section-head__aside--cta">
+          <a href="design-plant.html" class="btn btn--glass">
+            <span>ปรับแต่งสีโครงหลักและคำนวณราคา</span>
+            <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M5 12h14m-6-6 6 6-6 6" />
+            </svg>
+          </a>
+        </div>
+      </header>
+
+      <div class="showcase-slider-wrap reveal" id="fhSliderWrap">
+        <div class="showcase-viewport" id="fhSliderViewport">
+          <div class="showcase-track" id="fhSliderTrack">
+            <!-- Slide 0: MODEL รอให้ข้อมูล -->
+            <div class="showcase showcase-slide" id="fhSlide-0" data-index="0" data-model="ptx-160">
+              <div class="stage-card glass">
+                <div class="stage-view stage-view--photo" data-tilt>
+                  <div class="plant-corner-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                  <div id="fhImage" class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                </div>
+              </div>
+
+              <article class="plant-panel plant-panel--industrial glass" aria-live="polite">
+                <div class="plant-panel__gears" aria-hidden="true">
+                  <svg class="gear gear--lg" viewBox="0 0 200 200">
+                    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                      d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                      transform="translate(0 -8.5)" />
+                  </svg>
+                  <svg class="gear gear--sm" viewBox="0 0 200 200">
+                    <g transform="rotate(22.5 100 100)">
+                      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                        d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                        transform="translate(0 -8.5)" />
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="plant-panel__head">
+                  <div class="plant-panel__brand-bar">
+                    <div class="plant-panel__logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                    <span class="plant-panel__series">รอให้ข้อมูล</span>
+                  </div>
+                  <h3 id="fhName">รอให้ข้อมูล</h3>
+                  <p class="plant-panel__desc" id="fhDesc">รอให้ข้อมูล</p>
+                </div>
+
+                <div class="spec-sheet">
+                  <div class="spec-sheet__hero">
+                    <span class="spec-sheet__eyebrow">รอให้ข้อมูล</span>
+                    <div class="spec-sheet__primary">
+                      <span class="spec-sheet__num" id="fhCap">รอให้ข้อมูล</span>
+                      <span class="spec-sheet__unit" id="fhCapUnit">รอให้ข้อมูล</span>
+                    </div>
+                  </div>
+
+                  <dl class="spec-sheet__list" id="fhSpecs">
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+                            <path d="m3 12 9 4.5 9-4.5" />
+                            <path d="m3 16.5 9 4.5 9-4.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                            <path d="M21 3v5h-5" />
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                            <path d="M3 21v-5h5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 5h14v9a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V5Z" />
+                            <path d="M9 5v10m6-10v10" />
+                            <path d="M7 10h10" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="5" x2="5" y2="19" />
+                            <circle cx="6.5" cy="6.5" r="2.5" />
+                            <circle cx="17.5" cy="17.5" r="2.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="plant-panel__actions">
+                  <a href="design-plant.html?model=ptx-160" class="btn btn--red" id="fhConfigLink">
+                    <span>ออกแบบรุ่นนี้</span>
+                    <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            </div>
+
+            <div class="showcase showcase-slide" id="fhSlide-1" data-index="1" data-model="ptx-2010rap">
+              <div class="stage-card glass">
+                <div class="stage-view stage-view--photo" data-tilt>
+                  <div class="plant-corner-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                  <div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                </div>
+              </div>
+
+              <article class="plant-panel plant-panel--industrial glass" aria-live="polite">
+                <div class="plant-panel__gears" aria-hidden="true">
+                  <svg class="gear gear--lg" viewBox="0 0 200 200">
+                    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                      d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                      transform="translate(0 -8.5)" />
+                  </svg>
+                  <svg class="gear gear--sm" viewBox="0 0 200 200">
+                    <g transform="rotate(22.5 100 100)">
+                      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                        d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                        transform="translate(0 -8.5)" />
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="plant-panel__head">
+                  <div class="plant-panel__brand-bar">
+                    <div class="plant-panel__logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                    <span class="plant-panel__series">รอให้ข้อมูล</span>
+                  </div>
+                  <h3>รอให้ข้อมูล</h3>
+                  <p class="plant-panel__desc">รอให้ข้อมูล</p>
+                </div>
+
+                <div class="spec-sheet">
+                  <div class="spec-sheet__hero">
+                    <span class="spec-sheet__eyebrow">รอให้ข้อมูล</span>
+                    <div class="spec-sheet__primary">
+                      <span class="spec-sheet__num">รอให้ข้อมูล</span>
+                      <span class="spec-sheet__unit">รอให้ข้อมูล</span>
+                    </div>
+                  </div>
+
+                  <dl class="spec-sheet__list">
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+                            <path d="m3 12 9 4.5 9-4.5" />
+                            <path d="m3 16.5 9 4.5 9-4.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                            <path d="M21 3v5h-5" />
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                            <path d="M3 21v-5h5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 5h14v9a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V5Z" />
+                            <path d="M9 5v10m6-10v10" />
+                            <path d="M7 10h10" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="5" x2="5" y2="19" />
+                            <circle cx="6.5" cy="6.5" r="2.5" />
+                            <circle cx="17.5" cy="17.5" r="2.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="plant-panel__actions">
+                  <a href="design-plant.html?model=ptx-2010rap" class="btn btn--red">
+                    <span>ออกแบบรุ่นนี้</span>
+                    <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            </div>
+
+            <!-- Slide 2: MODEL รอให้ข้อมูล -->
+            <div class="showcase showcase-slide" id="fhSlide-2" data-index="2" data-model="ptx-3015rap">
+              <div class="stage-card glass">
+                <div class="stage-view stage-view--photo" data-tilt>
+                  <div class="plant-corner-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                  <div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                </div>
+              </div>
+
+              <article class="plant-panel plant-panel--industrial glass" aria-live="polite">
+                <div class="plant-panel__gears" aria-hidden="true">
+                  <svg class="gear gear--lg" viewBox="0 0 200 200">
+                    <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                      d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                      transform="translate(0 -8.5)" />
+                  </svg>
+                  <svg class="gear gear--sm" viewBox="0 0 200 200">
+                    <g transform="rotate(22.5 100 100)">
+                      <path fill="currentColor" fill-rule="evenodd" clip-rule="evenodd"
+                        d="M90 12 H110 L117 44.6 A58 58 0 0 1 133.4 51.4 L161.2 33.2 L175.3 47.3 L157.1 75.1 A58 58 0 0 1 163.9 91.5 L196.5 98.5 V118.5 L163.9 125.5 A58 58 0 0 1 157.1 141.9 L175.3 169.7 L161.2 183.8 L133.4 165.6 A58 58 0 0 1 117 172.4 L110 205 H90 L83 172.4 A58 58 0 0 1 66.6 165.6 L38.8 183.8 L24.7 169.7 L42.9 141.9 A58 58 0 0 1 36.1 125.5 L3.5 118.5 V98.5 L36.1 91.5 A58 58 0 0 1 42.9 75.1 L24.7 47.3 L38.8 33.2 L66.6 51.4 A58 58 0 0 1 83 44.6 Z M100 135 A26.5 26.5 0 1 0 100 82 A26.5 26.5 0 1 0 100 135 Z"
+                        transform="translate(0 -8.5)" />
+                    </g>
+                  </svg>
+                </div>
+
+                <div class="plant-panel__head">
+                  <div class="plant-panel__brand-bar">
+                    <div class="plant-panel__logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+                    <span class="plant-panel__series">รอให้ข้อมูล</span>
+                  </div>
+                  <h3>รอให้ข้อมูล</h3>
+                  <p class="plant-panel__desc">รอให้ข้อมูล</p>
+                </div>
+
+                <div class="spec-sheet">
+                  <div class="spec-sheet__hero">
+                    <span class="spec-sheet__eyebrow">รอให้ข้อมูล</span>
+                    <div class="spec-sheet__primary">
+                      <span class="spec-sheet__num">รอให้ข้อมูล</span>
+                      <span class="spec-sheet__unit">รอให้ข้อมูล</span>
+                    </div>
+                  </div>
+
+                  <dl class="spec-sheet__list">
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="m12 3 9 4.5-9 4.5-9-4.5L12 3Z" />
+                            <path d="m3 12 9 4.5 9-4.5" />
+                            <path d="m3 16.5 9 4.5 9-4.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M3 12a9 9 0 0 1 15-6.7L21 8" />
+                            <path d="M21 3v5h-5" />
+                            <path d="M21 12a9 9 0 0 1-15 6.7L3 16" />
+                            <path d="M3 21v-5h5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 5h14v9a5 5 0 0 1-5 5h-4a5 5 0 0 1-5-5V5Z" />
+                            <path d="M9 5v10m6-10v10" />
+                            <path d="M7 10h10" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="19" y1="5" x2="5" y2="19" />
+                            <circle cx="6.5" cy="6.5" r="2.5" />
+                            <circle cx="17.5" cy="17.5" r="2.5" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                    <div class="spec-sheet__row">
+                      <dt class="spec-sheet__term">
+                        <span class="spec-sheet__icon" aria-hidden="true">
+                          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                            stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                          </svg>
+                        </span>
+                        <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                      </dt>
+                      <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+                    </div>
+                  </dl>
+                </div>
+                <div class="plant-panel__actions">
+                  <a href="design-plant.html?model=ptx-3015rap" class="btn btn--red">
+                    <span>ออกแบบรุ่นนี้</span>
+                    <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M5 12h14m-6-6 6 6-6 6" />
+                    </svg>
+                  </a>
+                </div>
+              </article>
+            </div>
+          </div>
+        </div>
+
+        <div class="showcase-controls">
+          <button type="button" class="slider-btn slider-btn--prev" id="fhPrevBtn" aria-label="ดูแพล้นท์รุ่นก่อนหน้า">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 18l-6-6 6-6" />
+            </svg>
+          </button>
+          <div class="slider-dots" id="fhSliderDots" role="tablist" aria-label="สลับสไลด์แพล้นท์">
+            <button type="button" class="slider-dot is-active" data-index="0" aria-label="MODEL รอให้ข้อมูล"></button>
+            <button type="button" class="slider-dot" data-index="1" aria-label="MODEL รอให้ข้อมูล"></button>
+            <button type="button" class="slider-dot" data-index="2" aria-label="MODEL รอให้ข้อมูล"></button>
+          </div>
+          <button type="button" class="slider-btn slider-btn--next" id="fhNextBtn" aria-label="ดูแพล้นท์รุ่นถัดไป">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.1"
+              stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="model-rail reveal" id="fhModelRail" role="tablist" aria-label="เลือกรุ่น Fully Hot In Plant"></div>
+
+      <div class="process glass reveal" id="fhProcessBox">
+        <div class="process-pulse-line" id="fhProcessPulseLine" aria-hidden="true"></div>
+        <ol id="fhProcess">
+          <li>
+            <div class="step-content">
+              <strong>รอให้ข้อมูล</strong>
+              <span>เพิ่มกำลังผลิตอย่างต่อเนื่อง</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Dryer Drum</strong>
+              <span>อบแห้งที่ 160–180 °C เตาเผา High-Efficiency</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Screening</strong>
+              <span>คัดขนาด 4–5 ชั้น ตะแกรงสั่นสะเทือนแบบเฉียง</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Weigh &amp; Mix</strong>
+              <span>ชั่งตวงแยกอิสระ ผสม Twin-shaft 1,600 กก.</span>
+            </div>
+          </li>
+          <li>
+            <div class="step-content">
+              <strong>Hot Storage</strong>
+              <span>ไซโลเก็บร้อน 60–100 T พร้อมฉนวนกันความร้อน</span>
+            </div>
+          </li>
+        </ol>
       </div>
     </section>
 
-    <section class="section container" aria-label="ส่วนแสดงผลที่ 2">
-      <div class="tpl-grid-3">
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
+    <section class="section container" id="hot-re" aria-label="ส่วนที่ 2">
+      <header class="section-head section-head--single reveal">
+        <div class="section-title">
+          <h2 class="display display--flagship" id="hotReHeading">รอให้ข้อมูล</h2>
+          <p class="display-th display-th--accent">รอให้ข้อมูล</p>
+        </div>
+      </header>
+
+      <div class="re-layout reveal">
+        <article class="re-panel glass" aria-live="polite">
+          <div>
+            <span class="chip chip--soft">รอให้ข้อมูล</span>
+            <h3 class="h2" id="reName">รอให้ข้อมูล</h3>
+            <p class="muted" id="reDesc">รอให้ข้อมูล</p>
+          </div>
+
+          <div class="re-highlights" id="reHighlights">
+            <div><strong>รอให้ข้อมูล</strong><span>รอให้ข้อมูล</span></div>
+            <div><strong>รอให้ข้อมูล</strong><span>รอให้ข้อมูล</span></div>
+            <div><strong>รอให้ข้อมูล</strong><span>รอให้ข้อมูล</span></div>
+          </div>
+
+          <div class="re-models" id="reModelList" role="tablist" aria-label="เลือกรุ่น Hot Re In Plant"></div>
+
+          <div class="spec-sheet spec-sheet--compact">
+            <div class="spec-sheet__hero">
+              <span class="spec-sheet__eyebrow">รอให้ข้อมูล</span>
+              <div class="spec-sheet__primary">
+                <span class="spec-sheet__num" id="reCapNum">รอให้ข้อมูล</span>
+                <span class="spec-sheet__unit" id="reCapUnit">รอให้ข้อมูล</span>
+              </div>
+            </div>
+            <dl class="spec-sheet__list" id="reSpecs">
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2c-4 4-6 7.5-6 11a6 6 0 0 0 12 0c0-3.5-2-7-6-11Z" />
+                      <path d="M12 18a3 3 0 0 0 3-3c0-1.5-1-3-3-4.5-2 1.5-3 3-3 4.5a3 3 0 0 0 3 3Z" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="m2 5 4 14h12l4-14Z" />
+                      <path d="M6 10h12" />
+                      <path d="M9 19v3h6v-3" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <ellipse cx="12" cy="6" rx="9" ry="3" />
+                      <path d="M3 6v12c0 1.66 4 3 9 3s9-1.34 9-3V6" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path
+                        d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 3Z" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+              <div class="spec-sheet__row">
+                <dt class="spec-sheet__term">
+                  <span class="spec-sheet__icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65"
+                      stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M6 22V7a6 6 0 0 1 12 0v15" />
+                      <path d="M4 22h16" />
+                      <line x1="6" y1="12" x2="18" y2="12" />
+                    </svg>
+                  </span>
+                  <span class="spec-sheet__label">รอให้ข้อมูล</span>
+                </dt>
+                <dd class="spec-sheet__val">รอให้ข้อมูล</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="plant-panel__actions">
+            <a href="design-plant.html?model=model-rap50" class="btn btn--red" id="reConfigLink">
+              <span>ออกแบบแพล้นท์รีไซเคิล</span>
+              <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14m-6-6 6 6-6 6" />
+              </svg>
+            </a>
+          </div>
         </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
-        <article class="tpl-card glass">
-          <div class="tpl-media-box">รอให้ข้อมูล</div>
-          <h2>รอให้ข้อมูล</h2>
-          <p>รอให้ข้อมูล</p>
-        </article>
+
+        <div class="stage-card glass re-stage">
+          <div class="stage-view stage-view--photo" id="reStage" data-tilt>
+            <div class="plant-corner-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+            <div id="reImage" class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section container" id="promotions" aria-label="ส่วนที่ 3">
+      <header class="section-head reveal">
+        <div class="section-title">
+          <h2 class="h1" id="promoHeading">รอให้ข้อมูล</h2>
+          <p class="display-th">รอให้ข้อมูล</p>
+        </div>
+      </header>
+
+      <div class="promo-grid reveal" id="homePromoGrid" aria-live="polite">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+    </section>
+
+    <section class="section container" id="service" aria-label="ส่วนที่ 4">
+      <header class="section-head section-head--single reveal">
+        <div class="section-title">
+          <h2 class="h1" id="serviceHeading">รอให้ข้อมูล</h2>
+          <p class="display-th">รอให้ข้อมูล</p>
+        </div>
+      </header>
+
+      <div class="stats-band glass reveal">
+        <div class="stat">
+          <div class="stat__value tnum">รอให้ข้อมูล</div>
+          <p class="stat__label">รอให้ข้อมูล</p>
+        </div>
+        <div class="stat">
+          <div class="stat__value tnum">รอให้ข้อมูล</div>
+          <p class="stat__label">รอให้ข้อมูล</p>
+        </div>
+        <div class="stat">
+          <div class="stat__value tnum">รอให้ข้อมูล</div>
+          <p class="stat__label">รอให้ข้อมูล</p>
+        </div>
+        <div class="stat">
+          <div class="stat__value tnum">รอให้ข้อมูล</div>
+          <p class="stat__label">รอให้ข้อมูล</p>
+        </div>
+      </div>
+
+      <div class="service-grid">
+        <aside class="timeline glass reveal" id="plantCareTimeline" aria-label="มาตรฐานการดูแลตลอดอายุแพล้นท์">
+          <h3 class="h3">รอให้ข้อมูล</h3>
+          <ol class="timeline__list">
+            <li class="timeline__item" data-step="1">
+              <div class="timeline__icon-col">
+                <span class="timeline__node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path
+                      d="M12 2v4m0 12v4M4.93 4.93l2.83 2.83m8.48 8.48 2.83 2.83M2 12h4m12 0h4M4.93 19.07l2.83-2.83m8.48-8.48 2.83-2.83" />
+                  </svg>
+                </span>
+                <div class="timeline__connector" data-connector="1" aria-hidden="true">
+                  <span class="timeline__connector-base"></span>
+                  <span class="timeline__connector-fill"></span>
+                </div>
+              </div>
+              <div class="timeline__body">
+                <strong class="timeline__headline">รอให้ข้อมูล</strong>
+                <p>รอให้ข้อมูล</p>
+              </div>
+            </li>
+            <li class="timeline__item" data-step="2">
+              <div class="timeline__icon-col">
+                <span class="timeline__node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2" />
+                    <path d="M15 18H9m10 0h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14" />
+                    <circle cx="17" cy="18" r="2" />
+                    <circle cx="7" cy="18" r="2" />
+                  </svg>
+                </span>
+                <div class="timeline__connector" data-connector="2" aria-hidden="true">
+                  <span class="timeline__connector-base"></span>
+                  <span class="timeline__connector-fill"></span>
+                </div>
+              </div>
+              <div class="timeline__body">
+                <strong class="timeline__headline">รอให้ข้อมูล</strong>
+                <p>รอให้ข้อมูล</p>
+              </div>
+            </li>
+            <li class="timeline__item" data-step="3">
+              <div class="timeline__icon-col">
+                <span class="timeline__node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M9 11l3 3L22 4" />
+                    <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+                  </svg>
+                </span>
+                <div class="timeline__connector" data-connector="3" aria-hidden="true">
+                  <span class="timeline__connector-base"></span>
+                  <span class="timeline__connector-fill"></span>
+                </div>
+              </div>
+              <div class="timeline__body">
+                <strong class="timeline__headline">รอให้ข้อมูล</strong>
+                <p>รอให้ข้อมูล</p>
+              </div>
+            </li>
+            <li class="timeline__item" data-step="4">
+              <div class="timeline__icon-col">
+                <span class="timeline__node" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  </svg>
+                </span>
+              </div>
+              <!-- จุดที่ 4 จุดสิ้นสุดสมบูรณ์: ไม่มีเส้นเชื่อมโยงออกไปไหนเด็ดขาด -->
+              <div class="timeline__body">
+                <strong class="timeline__headline">รอให้ข้อมูล</strong>
+                <p>รอให้ข้อมูล</p>
+              </div>
+            </li>
+          </ol>
+        </aside>
+
+        <div class="cases">
+          <article class="case-card glass glass-interactive reveal">
+            <div class="case-card__media case-card__media--brand">
+              <div class="case-card__brand-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+            </div>
+            <div class="case-card__body">
+              <h4>รอให้ข้อมูล</h4>
+              <p>รอให้ข้อมูล</p>
+              <div class="case-card__actions">
+                <a href="contact.html" class="btn btn--red btn--sm">ติดต่อทีมวิศวกร</a>
+                <a href="#" class="btn btn--glass btn--sm">โทร รอให้ข้อมูล</a>
+              </div>
+            </div>
+          </article>
+
+          <article class="case-card glass glass-interactive reveal">
+            <div class="case-card__media case-card__media--brand">
+              <div class="case-card__brand-logo tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+            </div>
+            <div class="case-card__body">
+              <h4>รอให้ข้อมูล</h4>
+              <p>รอให้ข้อมูล</p>
+              <div class="case-card__actions">
+                <a href="spare-parts.html" class="btn btn--red btn--sm">ดูรายการอะไหล่ทั้งหมด</a>
+                <a href="service-plants.html" class="btn btn--glass btn--sm">ชมผลงานติดตั้งจริง</a>
+              </div>
+            </div>
+          </article>
+        </div>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div class="footer-glass glass--red">
-      <div class="footer-top footer-top--clean">
+      <div class="footer-top">
         <div class="footer-brand">
+          <a href="index.html" class="brand brand--footer" aria-label="รอให้ข้อมูล">
+            <div class="footer-brand__badge">
+              <span class="tpl-brand-text">รอให้ข้อมูล</span>
+            </div>
+          </a>
           <p class="footer-statement">รอให้ข้อมูล</p>
           <p>รอให้ข้อมูล</p>
         </div>
 
         <div class="footer-col">
-          <h3>เมนู</h3>
+          <h3>Navigation</h3>
           <ul class="footer-nav-list footer-nav-list--2col">
             <li><a href="index.html">หน้าหลัก</a></li>
-            <li><a href="design-plant.html">ออกแบบ</a></li>
-            <li><a href="spare-parts.html">รายการสินค้า</a></li>
+            <li><a href="design-plant.html">ออกแบบแพล้นท์</a></li>
+            <li><a href="spare-parts.html">อะไหล่</a></li>
             <li><a href="promotions.html">โปรโมชั่น</a></li>
             <li><a href="contact.html">ติดต่อสอบถาม</a></li>
-            <li><a href="service-plants.html">ผลงาน</a></li>
+            <li><a href="service-plants.html">ผลงานติดตั้ง</a></li>
             <li><a href="after-sales.html">บริการหลังการขาย</a></li>
           </ul>
         </div>
 
         <div class="footer-col">
-          <h3>โซเชียล</h3>
+          <h3>Plant Series</h3>
+          <ul class="footer-nav-list">
+            <li><a href="index.html#fully-hot">รอให้ข้อมูล</a></li>
+            <li><a href="index.html#hot-re">รอให้ข้อมูล</a></li>
+            <li><a href="design-plant.html#accessoriesSection">รอให้ข้อมูล</a></li>
+            <li><a href="after-sales.html">รอให้ข้อมูล</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h3>Connect</h3>
+          <ul class="footer-nav-list">
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="#">รอให้ข้อมูล</a></li>
+            <li><a href="contact.html#office-map">รอให้ข้อมูล</a></li>
+          </ul>
           <div class="footer-social">
-            <a href="#" aria-label="LINE"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z"/></svg></a>
-            <a href="#" aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z"/></svg></a>
-            <a href="#" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg></a>
-            <a href="#" aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z"/></svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Facebook"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M13.5 21v-7.5h2.6l.4-3h-3v-1.9c0-.9.3-1.5 1.5-1.5h1.6V4.4c-.3 0-1.2-.1-2.3-.1-2.3 0-3.8 1.4-3.8 4v2.2H8v3h2.5V21h3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer" aria-label="LINE"><svg
+                viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M19.6 10.6c0-3.8-3.8-6.9-8.5-6.9S2.6 6.8 2.6 10.6c0 3.4 3 6.3 7.1 6.8.3.1.7.2.8.5.1.2.1.6 0 .9l-.1.8c0 .2-.2.9.8.5s5.3-3.1 7.2-5.4c1.3-1.4 1.2-2.8 1.2-4.1Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="TikTok"><svg viewBox="0 0 24 24" fill="currentColor">
+                <path
+                  d="M16.6 5.8A4.3 4.3 0 0 1 15 2h-3.1v13.2a2.6 2.6 0 1 1-1.8-2.5V9.5a5.7 5.7 0 1 0 4.9 5.6V8.8a7.4 7.4 0 0 0 4.3 1.4V7.1c-.9 0-1.9-.5-2.7-1.3Z" />
+              </svg></a>
+            <a href="#" target="_blank" rel="noopener noreferrer"
+              aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="3" y="3" width="18" height="18" rx="5" />
+                <circle cx="12" cy="12" r="4" />
+                <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none" />
+              </svg></a>
           </div>
         </div>
       </div>
 
-      <div class="footer-bottom">
-        <span>รอให้ข้อมูล</span>
-      </div>
+      <div class="footer-bottom"><span>รอให้ข้อมูล</span></div>
     </div>
   </footer>
 
-  <script src="assets/js/template-ui.js?v=20261215tpl" defer></script>
-  <script src="assets/js/page-loader.js?v=20261215tpl" defer></script>
+  <div class="modal modal--wide" id="plantModal" role="dialog" aria-modal="true" aria-label="ส่วนที่ 5"
+    hidden>
+    <div class="modal__backdrop" data-modal-close></div>
+    <div class="modal__dialog glass glass--strong">
+      <button type="button" class="icon-btn modal__close" data-modal-close aria-label="ปิดหน้าต่าง">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+          <path d="M18 6 6 18M6 6l12 12" />
+        </svg>
+      </button>
+      <div class="showcase">
+        <div class="stage-view">
+          <div id="plantModalImg" class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+        </div>
+        <div class="plant-modal__info">
+          <span class="chip chip--soft" id="plantModalSeries">INDUSTRIAL BATCH MIX SERIES</span>
+          <h3 class="modal-title" id="plantModalTitle">MODEL PT-1510RAP</h3>
+          <p class="muted" id="plantModalDesc"></p>
+          <dl class="spec-list" id="plantModalSpecs"></dl>
+          <div class="plant-modal__actions">
+            <a href="design-plant.html" class="btn btn--red" id="plantModalConfig">ออกแบบและคำนวณราคารุ่นนี้</a>
+            <button type="button" class="btn btn--glass" data-modal-close>ปิด</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <script src="js/main.js?v=20261215clean" defer></script>
+  <script src="assets/js/protex-security.js?v=20261215clean" defer></script>
+  <script src="assets/js/page-loader.js?v=20261215clean" defer></script>
 </body>
 
 </html>

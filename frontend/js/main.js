@@ -1185,37 +1185,51 @@
 
   function renderPromotionsGrid(container, rawBanners) {
     if (!container) return;
-    const banners = normalizePromoBanners(rawBanners);
-
-    const spanFor = (b) => {
-      if (b && b.slot === 'featured_top_left') return 4;
-      if (b && (b.slot === 'compact_top_right' || b.slot === 'compact_mid_right')) return 2;
-      if (b && (b.slot === 'wide_bottom_left' || b.slot === 'wide_bottom_right')) return 3;
+    const list = Array.isArray(rawBanners) ? rawBanners.filter((b) => b && b.image) : [];
+    const spanFor = (slot) => {
+      if (slot === 'featured_top_left') return 4;
+      if (slot === 'compact_top_right' || slot === 'compact_mid_right') return 2;
+      if (slot === 'wide_bottom_left' || slot === 'wide_bottom_right') return 3;
       return 2;
     };
-
     const defaultRatioForSlot = (slot) => {
       if (slot === 'featured_top_left') return '3 / 2';
       if (slot === 'wide_bottom_left' || slot === 'wide_bottom_right') return '12 / 5';
       return '16 / 10';
     };
 
+    if (!list.length) {
+      container.innerHTML = BENTO_SLOT_ORDER.map((slotKey) => {
+        const span = spanFor(slotKey);
+        const hero = slotKey === 'featured_top_left';
+        const slotRatio = defaultRatioForSlot(slotKey);
+        return `
+        <article class="promo-card ${hero ? 'promo-card--hero' : ''} glass" style="--span:${span}" data-promo-slot="${esc(slotKey)}">
+          <div class="promo-art is-image-only" style="--promo-mobile-ratio:${slotRatio}">
+            <div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+          </div>
+        </article>`;
+      }).join('');
+      return;
+    }
+
+    const banners = normalizePromoBanners(rawBanners);
+
     container.innerHTML = banners
       .map((b, idx) => {
-        const span = spanFor(b);
+        const span = spanFor(b.slot);
         const hero = b.slot === 'featured_top_left';
         const tone = b.tone ? `ph--${esc(b.tone)}` : '';
         const hasImg = Boolean(b.image && String(b.image).trim());
-        const plantArt = idx % 2 === 0 ? 'assets/images/renders/plant-fully-hot.svg' : 'assets/images/renders/plant-hot-re.svg';
         const imgSrc = hasImg ? (b.image.startsWith('data:') ? b.image : `${esc(b.image)}${b.image.includes('?') ? '&' : '?'}v=${b._updatedAt || Date.now()}`) : '';
         const slotRatio = defaultRatioForSlot(b.slot);
 
         return `
         <article class="promo-card ${hero ? 'promo-card--hero' : ''} ${span === 6 ? 'is-full' : ''} glass" style="--span:${span}" data-promo-slot="${esc(b.slot || '')}">
-          <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" style="--promo-mobile-ratio:${slotRatio}" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'โปรโมชั่น PROTEX')}">
+          <a class="promo-art ph ${tone} ${hasImg ? 'has-bg-image' : ''} is-image-only" style="--promo-mobile-ratio:${slotRatio}" href="${esc(b.link || 'promotions.html')}" aria-label="${esc(b.title || 'รอให้ข้อมูล')}">
             ${hasImg
-            ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'โปรโมชั่น PROTEX')}" loading="lazy" decoding="async">`
-            : `<img class="promo-art__plant" src="${plantArt}" alt="" loading="lazy">`
+            ? `<img class="promo-art__img" src="${imgSrc}" alt="${esc(b.title || 'รอให้ข้อมูล')}" loading="lazy" decoding="async">`
+            : `<div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>`
           }
             <div class="promo-art__foot">
               <span class="promo-art__go" aria-hidden="true">
@@ -2815,7 +2829,7 @@
     const installations = data.installations || [];
 
     if (!installations.length) {
-      installGrid.innerHTML = `<div class="empty-state glass" style="grid-column: 1 / -1;"><p>ยังไม่มีข้อมูลผลงานติดตั้งในขณะนี้</p></div>`;
+      installGrid.innerHTML = `<div class="empty-state glass" style="grid-column: 1 / -1;"><p>รอให้ข้อมูล</p></div>`;
       return;
     }
 
