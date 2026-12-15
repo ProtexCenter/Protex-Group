@@ -1352,8 +1352,17 @@
     return { plants, promos };
   }
 
+  /* Clear any stale PROTEX CMS cache from localStorage */
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith('ptx_cms_collection_') || k === 'ptx_sp_cart_v1') localStorage.removeItem(k);
+    });
+  } catch (e) { }
+
   async function initHomePage() {
     initHeroVideo();
+    renderPromotionsGrid(document.getElementById('homePromoGrid'), []);
+    return;
 
     try {
       const { plants, promos } = await loadHomePageData();
@@ -1849,6 +1858,15 @@
      7. PROMOTIONS PAGE (Editorial Campaigns + Video Modal + Social Hub)
      ========================================================================= */
   async function initPromotionsPage() {
+    const campaignGrid = document.getElementById('campaignGrid');
+    const videoGrid = document.getElementById('videoGrid');
+    if (campaignGrid) {
+      campaignGrid.innerHTML = `<article class="feature-card glass" style="padding:36px;text-align:center;"><h3>รอให้ข้อมูล</h3><p class="muted">รอให้ข้อมูล</p></article>`;
+    }
+    if (videoGrid) {
+      videoGrid.innerHTML = `<article class="glass" style="padding:36px;text-align:center;border-radius:24px;"><h3>รอให้ข้อมูล</h3><p class="muted">รอให้ข้อมูล</p></article>`;
+    }
+    return;
     try {
       const apiBase = typeof getApiBase === 'function' ? getApiBase() : '';
       let data = null;
@@ -2824,6 +2842,21 @@
   async function initServicePlantsPage() {
     const installGrid = document.getElementById('installationsGrid');
     if (!installGrid) return;
+
+    installGrid.innerHTML = [1, 2, 3, 4].map(() => `
+      <article class="install-card">
+        <div class="install-card__media">
+          <div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div>
+        </div>
+        <div class="install-card__body">
+          <h3 class="install-card__title">รอให้ข้อมูล</h3>
+          <div class="install-card__location">
+            <span>รอให้ข้อมูล</span>
+          </div>
+        </div>
+      </article>
+    `).join('');
+    return;
 
     const data = await loadLocationsData();
     const installations = data.installations || [];

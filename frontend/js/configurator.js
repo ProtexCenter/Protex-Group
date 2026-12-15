@@ -1464,6 +1464,13 @@
   }
 
   async function init() {
+    const modelsBar = document.getElementById('modelSelectorBar');
+    const accGrid = document.getElementById('accessoriesGrid');
+    const specsBox = document.getElementById('studioPlantSpecs');
+    if (modelsBar) modelsBar.innerHTML = `<div class="glass" style="padding:14px 20px;border-radius:18px;text-align:center;">รอให้ข้อมูล</div>`;
+    if (accGrid) accGrid.innerHTML = `<div class="glass" style="padding:28px;border-radius:20px;text-align:center;">รอให้ข้อมูล</div>`;
+    if (specsBox) specsBox.innerHTML = `<div style="padding:12px;text-align:center;color:#64748B;">รอให้ข้อมูล</div>`;
+    return;
     const [plantsData, accData, siteSettingsData] = await Promise.all([
       loadCollectionWithFallback('/api/plants', '../backend/data/plants.json', { models: DEFAULT_MODELS }),
       loadCollectionWithFallback('/api/accessories', '../backend/data/accessories.json', DEFAULT_ACC),

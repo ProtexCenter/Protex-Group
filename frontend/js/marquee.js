@@ -118,6 +118,17 @@
 
     if (!grid) return;
 
+    grid.innerHTML = [1, 2, 3, 4].map(() => `
+      <article class="sp-order-card glass">
+        <div class="part-card-media"><div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div></div>
+        <div class="sp-order-card__body">
+          <h3 class="sp-order-card__name">รอให้ข้อมูล</h3>
+          <p class="muted">รอให้ข้อมูล</p>
+        </div>
+      </article>
+    `).join('');
+    return;
+
     let rawCatalog = [];
     const STORAGE_KEY_PREFIX = 'ptx_cms_collection_';
 
@@ -837,6 +848,17 @@
     const grid = document.getElementById('reviewGrid');
     const filterBar = document.getElementById('reviewFilters');
     if (!grid) return;
+
+    grid.innerHTML = [1, 2, 3, 4].map(() => `
+      <article class="sp-order-card glass">
+        <div class="part-card-media"><div class="tpl-img-slot"><span>รอให้ข้อมูล</span></div></div>
+        <div class="sp-order-card__body">
+          <h3 class="sp-order-card__name">รอให้ข้อมูล</h3>
+          <p class="muted">รอให้ข้อมูล</p>
+        </div>
+      </article>
+    `).join('');
+    return;
 
     let reviews = [];
     try {
