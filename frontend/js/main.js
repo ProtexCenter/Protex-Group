@@ -2372,7 +2372,7 @@
       container.innerHTML = `
         <div class="careers-empty glass">
           <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex00</h3>
-          <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
+          <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX Group ได้ทาง LINE Official Account</p>
           <div class="careers-empty__actions">
             <a href="https://line.me/R/ti/p/@protex00" target="_blank" rel="noopener noreferrer" class="btn btn--red">
               <span>เพิ่มเพื่อน LINE @protex00</span>
