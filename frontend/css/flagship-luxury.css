@@ -1,10 +1,10 @@
 ::selection {
-  background: rgba(184, 134, 11, 0.16);
+  background: rgba(4, 120, 87, 0.16);
   color: #0F172A;
 }
 
 :focus-visible {
-  outline: 2px solid rgba(184, 134, 11, 0.78);
+  outline: 2px solid rgba(4, 120, 87, 0.78);
   outline-offset: 3px;
 }
 
@@ -36,7 +36,7 @@ a {
   pointer-events: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #8A6207 0%, #B8860B 65%, #D4AF37 100%);
+  background: linear-gradient(90deg, #065F46 0%, #047857 65%, #10B981 100%);
   opacity: 0;
   transition: opacity 260ms var(--ease);
   will-change: transform;
@@ -71,7 +71,7 @@ a {
 }
 
 .main-nav a[aria-current="page"]:not(.is-lit) {
-  color: #996515;
+  color: #065F46;
 }
 
 /* 4. Editorial Typography, AA+ Contrast & Balanced Whitespace Rhythm */
@@ -105,7 +105,7 @@ a {
 }
 
 .qt-a4-docbadge {
-  color: #8A6207;
+  color: #065F46;
 }
 
 .career-success__icon {
@@ -137,12 +137,12 @@ a {
 .btn--red {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, #B8860B 0%, #996515 52%, #8A6207 100%);
+  background: linear-gradient(145deg, #047857 0%, #065F46 52%, #065F46 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(113, 78, 6, 0.28),
-    0 10px 24px -6px rgba(153, 101, 21, 0.36),
-    0 2px 6px -1px rgba(138, 98, 7, 0.2);
+    inset 0 -1px 0 rgba(4, 47, 46, 0.28),
+    0 10px 24px -6px rgba(6, 95, 70, 0.36),
+    0 2px 6px -1px rgba(6, 78, 59, 0.2);
 }
 
 .btn--red::after {
@@ -163,8 +163,8 @@ a {
   transform: translateY(-1.5px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.46),
-    0 16px 32px -8px rgba(153, 101, 21, 0.44),
-    0 4px 10px -2px rgba(138, 98, 7, 0.24);
+    0 16px 32px -8px rgba(6, 95, 70, 0.44),
+    0 4px 10px -2px rgba(6, 78, 59, 0.24);
 }
 
 .btn--red:active {
@@ -180,7 +180,7 @@ a {
 .btn--glass:hover {
   transform: translateY(-1px);
   background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(184, 134, 11, 0.26);
+  border-color: rgba(4, 120, 87, 0.26);
   color: #0F172A;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -210,7 +210,7 @@ a {
 }
 
 .spec-sheet__row:hover {
-  background-color: rgba(184, 134, 11, 0.035);
+  background-color: rgba(4, 120, 87, 0.035);
 }
 
 /* 7. Promotion Bento Grid — Strictly Image-Only, Zero Hover Lift/Bounce */
@@ -275,8 +275,8 @@ a {
 .swatch.is-active {
   box-shadow:
     0 0 0 2.5px #FFFFFF,
-    0 0 0 4.5px #996515,
-    0 8px 18px -4px rgba(153, 101, 21, 0.34);
+    0 0 0 4.5px #065F46,
+    0 8px 18px -4px rgba(6, 95, 70, 0.34);
 }
 
 /* 11. Fluid Responsive Hardening for Mobile (320px–480px) & Tablet */
@@ -435,7 +435,7 @@ a {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(55% 75% at 80% 25%, rgba(224, 242, 254, 0.45), transparent 70%),
+    radial-gradient(55% 75% at 80% 25%, rgba(209, 250, 229, 0.45), transparent 70%),
     linear-gradient(145deg, #F8FAFC 0%, #E2E8F0 100%);
 }
 
@@ -462,7 +462,7 @@ body {
   z-index: -1;
   pointer-events: none;
   background-color: #F8F9FB;
-  background-image: url('../assets/background/silk-gold-4k.svg?v=20261215zeus');
+  background-image: url('../assets/background/silk-emerald-4k.svg?v=20261215doom');
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -491,75 +491,75 @@ body {
    GLOBAL ZEUS IMPERIAL GOLD + CELESTIAL AZURE BLUE DESIGN SYSTEM (ALL 7 PAGES)
    ============================================================================ */
 :root {
-  --brand-gold-primary: linear-gradient(135deg, #D4AF37 0%, #B8860B 55%, #996515 100%);
-  --brand-gold-hover: linear-gradient(135deg, #E0BD49 0%, #C59B27 52%, #A67212 100%);
-  --brand-gold-solid: #B8860B;
-  --brand-gold-deep: #8A6207;
-  --brand-gold-soft: rgba(212, 175, 55, 0.14);
-  --brand-gold-border: rgba(212, 175, 55, 0.36);
-  --brand-blue-accent: #0EA5E9;
-  --brand-blue-light: #38BDF8;
-  --brand-blue-soft: rgba(56, 189, 248, 0.16);
+  --brand-gold-primary: linear-gradient(135deg, #10B981 0%, #047857 55%, #065F46 100%);
+  --brand-gold-hover: linear-gradient(135deg, #34D399 0%, #059669 52%, #047857 100%);
+  --brand-gold-solid: #047857;
+  --brand-gold-deep: #065F46;
+  --brand-gold-soft: rgba(16, 185, 129, 0.14);
+  --brand-gold-border: rgba(16, 185, 129, 0.36);
+  --brand-blue-accent: #10B981;
+  --brand-blue-light: #34D399;
+  --brand-blue-soft: rgba(52, 211, 153, 0.16);
 
   /* Override legacy red tokens globally */
-  --red: #B8860B;
-  --red-deep: #8A6207;
-  --red-bright: #D4AF37;
-  --red-ink: #8A6207;
-  --red-tint: rgba(212, 175, 55, 0.14);
-  --red-tint-2: rgba(212, 175, 55, 0.22);
+  --red: #047857;
+  --red-deep: #065F46;
+  --red-bright: #10B981;
+  --red-ink: #065F46;
+  --red-tint: rgba(16, 185, 129, 0.14);
+  --red-tint-2: rgba(16, 185, 129, 0.22);
 }
 
 html {
-  scrollbar-color: rgba(184, 134, 11, 0.48) transparent;
+  scrollbar-color: rgba(4, 120, 87, 0.48) transparent;
 }
 
 body {
-  caret-color: #B8860B;
+  caret-color: #047857;
 }
 
 ::selection {
-  background: rgba(212, 175, 55, 0.22);
+  background: rgba(16, 185, 129, 0.22);
   color: #0F172A;
 }
 
 :focus-visible {
-  outline: 2px solid rgba(184, 134, 11, 0.82);
+  outline: 2px solid rgba(4, 120, 87, 0.82);
   outline-offset: 3px;
 }
 
 /* Top Scroll Progress Bar — Zeus Gold to Celestial Azure */
 .ptx-scroll-progress {
-  background: linear-gradient(90deg, #996515 0%, #D4AF37 64%, #38BDF8 100%) !important;
+  background: linear-gradient(90deg, #065F46 0%, #10B981 64%, #34D399 100%) !important;
 }
 
 /* Header Hanging Active Tab Notch + Concave Horns (All 7 Pages) */
 .nav-indicator,
 #nav-notch {
-  background: linear-gradient(180deg, #B8860B 0%, #C89B22 52%, #996515 100%) !important;
+  background: linear-gradient(180deg, #047857 0%, #059669 52%, #065F46 100%) !important;
   box-shadow:
-    0 10px 24px -4px rgba(184, 134, 11, 0.42),
-    0 4px 14px -2px rgba(56, 189, 248, 0.22),
-    inset 0 -1px 0 rgba(255, 248, 220, 0.32) !important;
+    0 10px 24px -4px rgba(4, 120, 87, 0.42),
+    0 4px 14px -2px rgba(52, 211, 153, 0.22),
+    inset 0 -1px 0 rgba(209, 250, 229, 0.32) !important;
 }
 
 .nav-indicator::before,
 #nav-notch::before {
-  background: radial-gradient(circle at 0% 100%, transparent 13.5px, #B8860B 14px) !important;
+  background: radial-gradient(circle at 0% 100%, transparent 13.5px, #047857 14px) !important;
 }
 
 .nav-indicator::after,
 #nav-notch::after {
-  background: radial-gradient(circle at 100% 100%, transparent 13.5px, #B8860B 14px) !important;
+  background: radial-gradient(circle at 100% 100%, transparent 13.5px, #047857 14px) !important;
 }
 
 .nav-notch__bar {
-  background: linear-gradient(90deg, rgba(255, 250, 224, 0.7), rgba(186, 230, 253, 0.85), rgba(255, 250, 224, 0.7)) !important;
+  background: linear-gradient(90deg, rgba(236, 253, 245, 0.7), rgba(167, 243, 208, 0.85), rgba(236, 253, 245, 0.7)) !important;
 }
 
 .main-nav a.is-lit {
   color: #FFFFFF !important;
-  text-shadow: 0 1px 2px rgba(102, 68, 5, 0.42) !important;
+  text-shadow: 0 1px 2px rgba(2, 44, 34, 0.42) !important;
 }
 
 .main-nav a[aria-current="page"]:not(.is-lit) {
@@ -568,7 +568,7 @@ body {
 
 /* Hero Accents, Carousel Arrows & Dots */
 .hero-copy h1 span {
-  background: linear-gradient(135deg, #B8860B 0%, #D4AF37 58%, #0EA5E9 100%);
+  background: linear-gradient(135deg, #047857 0%, #10B981 58%, #10B981 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -576,7 +576,7 @@ body {
 
 .hero-nav-btn:hover {
   color: var(--brand-gold-solid) !important;
-  box-shadow: 0 12px 28px -4px rgba(184, 134, 11, 0.28), 0 4px 14px -2px rgba(56, 189, 248, 0.2), inset 0 1px 0 #FFFFFF !important;
+  box-shadow: 0 12px 28px -4px rgba(4, 120, 87, 0.28), 0 4px 14px -2px rgba(52, 211, 153, 0.2), inset 0 1px 0 #FFFFFF !important;
 }
 
 .hero-nav-btn:focus-visible {
@@ -584,67 +584,67 @@ body {
 }
 
 .hero-dot.is-active::before {
-  background: linear-gradient(90deg, #B8860B 0%, #38BDF8 100%) !important;
+  background: linear-gradient(90deg, #047857 0%, #34D399 100%) !important;
 }
 
 /* Display Heading Accents & Leading Subheading Line */
 .display__gradient,
 .display .outline {
-  background: linear-gradient(135deg, #996515 0%, #D4AF37 56%, #0EA5E9 100%) !important;
+  background: linear-gradient(135deg, #065F46 0%, #10B981 56%, #10B981 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
 }
 
 .display-th--accent::before {
-  background: linear-gradient(90deg, #C59B27 0%, #38BDF8 100%) !important;
-  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28) !important;
+  background: linear-gradient(90deg, #059669 0%, #34D399 100%) !important;
+  box-shadow: 0 0 10px rgba(52, 211, 153, 0.28) !important;
 }
 
 /* Primary Buttons (All CTA Buttons Site-Wide) */
 .btn--red,
 .hero-actions .btn--red {
   background: var(--brand-gold-primary) !important;
-  border: 1px solid rgba(255, 248, 220, 0.42) !important;
+  border: 1px solid rgba(209, 250, 229, 0.42) !important;
   color: #FFFFFF !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 224, 0.48),
-    0 10px 24px -6px rgba(184, 134, 11, 0.42),
-    0 4px 16px -4px rgba(56, 189, 248, 0.22) !important;
+    inset 0 1px 0 rgba(236, 253, 245, 0.48),
+    0 10px 24px -6px rgba(4, 120, 87, 0.42),
+    0 4px 16px -4px rgba(52, 211, 153, 0.22) !important;
 }
 
 .btn--red:hover,
 .hero-actions .btn--red:hover {
   background: var(--brand-gold-hover) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 255, 240, 0.62),
-    0 16px 32px -8px rgba(184, 134, 11, 0.5),
-    0 6px 20px -4px rgba(14, 165, 233, 0.26) !important;
+    inset 0 1px 0 rgba(236, 253, 245, 0.62),
+    0 16px 32px -8px rgba(4, 120, 87, 0.5),
+    0 6px 20px -4px rgba(16, 185, 129, 0.26) !important;
 }
 
 .btn--glass:hover {
-  border-color: rgba(212, 175, 55, 0.45) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
   box-shadow:
     inset 0 1px 0 #FFFFFF,
-    0 12px 24px -8px rgba(184, 134, 11, 0.16),
-    0 4px 14px -4px rgba(56, 189, 248, 0.14) !important;
+    0 12px 24px -8px rgba(4, 120, 87, 0.16),
+    0 4px 14px -4px rgba(52, 211, 153, 0.14) !important;
 }
 
 /* Chips & Badges (All Pages) */
 .chip--red {
   background: var(--brand-gold-primary) !important;
   color: #FFFFFF !important;
-  border: 1px solid rgba(255, 248, 220, 0.45) !important;
+  border: 1px solid rgba(209, 250, 229, 0.45) !important;
   box-shadow:
-    inset 0 1px 0 rgba(255, 250, 224, 0.45),
-    0 6px 16px -4px rgba(184, 134, 11, 0.36),
-    0 2px 10px -2px rgba(56, 189, 248, 0.2) !important;
+    inset 0 1px 0 rgba(236, 253, 245, 0.45),
+    0 6px 16px -4px rgba(4, 120, 87, 0.36),
+    0 2px 10px -2px rgba(52, 211, 153, 0.2) !important;
 }
 
 .chip--soft {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, rgba(56, 189, 248, 0.11) 100%) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.14) 0%, rgba(52, 211, 153, 0.11) 100%) !important;
   color: var(--brand-gold-deep) !important;
-  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  border: 1px solid rgba(16, 185, 129, 0.34) !important;
 }
 
 /* Spec Sheets, Stats, Process 5-Step Pulse & 4-Step Timeline */
@@ -657,70 +657,70 @@ body {
 }
 
 .spec-sheet__row:hover {
-  background-color: rgba(212, 175, 55, 0.05) !important;
+  background-color: rgba(16, 185, 129, 0.05) !important;
 }
 
 .process li::before {
   border-color: var(--brand-gold-solid) !important;
-  box-shadow: 0 0 0 4px rgba(212, 175, 55, 0.18), 0 0 10px rgba(56, 189, 248, 0.24) !important;
+  box-shadow: 0 0 0 4px rgba(16, 185, 129, 0.18), 0 0 10px rgba(52, 211, 153, 0.24) !important;
 }
 
 .process-pulse-line {
-  background: rgba(212, 175, 55, 0.22) !important;
+  background: rgba(16, 185, 129, 0.22) !important;
 }
 
 .process-pulse-line::before,
 .process-pulse-line.is-pulsing::after {
-  background: linear-gradient(90deg, transparent 0%, #D4AF37 45%, #38BDF8 85%, transparent 100%) !important;
+  background: linear-gradient(90deg, transparent 0%, #10B981 45%, #34D399 85%, transparent 100%) !important;
 }
 
 .timeline__node {
-  border-color: rgba(212, 175, 55, 0.45) !important;
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(255, 248, 224, 0.86) 100%) !important;
+  border-color: rgba(16, 185, 129, 0.45) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.96) 0%, rgba(209, 250, 229, 0.86) 100%) !important;
   color: var(--brand-gold-deep) !important;
-  box-shadow: 0 6px 16px -4px rgba(184, 134, 11, 0.22), 0 2px 10px -2px rgba(56, 189, 248, 0.16) !important;
+  box-shadow: 0 6px 16px -4px rgba(4, 120, 87, 0.22), 0 2px 10px -2px rgba(52, 211, 153, 0.16) !important;
 }
 
 .timeline__connector-fill {
-  background: linear-gradient(180deg, #D4AF37 0%, #B8860B 60%, #38BDF8 100%) !important;
+  background: linear-gradient(180deg, #10B981 0%, #047857 60%, #34D399 100%) !important;
 }
 
 /* After-Sales 4 Cards & Steps */
 .as-card__icon {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
-  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.15) 0%, rgba(52, 211, 153, 0.12) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.36) !important;
   color: var(--brand-gold-deep) !important;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    0 6px 16px -4px rgba(56, 189, 248, 0.16) !important;
+    0 6px 16px -4px rgba(52, 211, 153, 0.16) !important;
 }
 
 .as-card:hover .as-card__icon {
-  border-color: rgba(14, 165, 233, 0.42) !important;
-  color: #996515 !important;
+  border-color: rgba(16, 185, 129, 0.42) !important;
+  color: #065F46 !important;
 }
 
 .as-card__list li::before {
-  background: linear-gradient(135deg, #C59B27 0%, #0EA5E9 100%) !important;
-  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14) !important;
+  background: linear-gradient(135deg, #059669 0%, #10B981 100%) !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.14) !important;
 }
 
 .as-step__num {
   color: var(--brand-gold-deep) !important;
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
-  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(52, 211, 153, 0.12) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.34) !important;
 }
 
 /* Contact Form, Dropdown, Design Plant & Spare Parts Active Accents */
 .contact-card__icon--phone,
 .contact-card__icon--service {
-  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.16) 0%, rgba(52, 211, 153, 0.12) 100%) !important;
   color: var(--brand-gold-deep) !important;
-  border: 1px solid rgba(212, 175, 55, 0.32) !important;
+  border: 1px solid rgba(16, 185, 129, 0.32) !important;
 }
 
 .glass-select-option.is-selected {
-  background: rgba(212, 175, 55, 0.12) !important;
+  background: rgba(16, 185, 129, 0.12) !important;
   color: var(--brand-gold-deep) !important;
 }
 
@@ -733,29 +733,29 @@ body {
 .swatch.is-active {
   box-shadow:
     0 0 0 2.5px #FFFFFF,
-    0 0 0 4.5px #B8860B,
-    0 8px 18px -4px rgba(184, 134, 11, 0.38) !important;
+    0 0 0 4.5px #047857,
+    0 8px 18px -4px rgba(4, 120, 87, 0.38) !important;
 }
 
 .sp-cart-pill,
 .studio-model-pill.is-active {
-  border-color: rgba(212, 175, 55, 0.55) !important;
-  box-shadow: 0 10px 24px -6px rgba(184, 134, 11, 0.24), 0 4px 12px -4px rgba(56, 189, 248, 0.16) !important;
+  border-color: rgba(16, 185, 129, 0.55) !important;
+  box-shadow: 0 10px 24px -6px rgba(4, 120, 87, 0.24), 0 4px 12px -4px rgba(52, 211, 153, 0.16) !important;
 }
 
 /* Floating Footer (All 7 Pages) — Deep Celestial Sapphire & Zeus Imperial Gold */
 .site-footer::before {
   background:
-    radial-gradient(50% 60% at 25% 50%, rgba(212, 175, 55, 0.28), transparent 72%),
-    radial-gradient(45% 55% at 75% 50%, rgba(14, 165, 233, 0.24), transparent 70%) !important;
+    radial-gradient(50% 60% at 25% 50%, rgba(16, 185, 129, 0.28), transparent 72%),
+    radial-gradient(45% 55% at 75% 50%, rgba(16, 185, 129, 0.24), transparent 70%) !important;
 }
 
 .footer-glass {
-  background-color: #162238 !important;
-  background-image: linear-gradient(135deg, rgba(24, 38, 66, 0.96) 0%, rgba(18, 30, 52, 0.95) 56%, rgba(124, 88, 14, 0.92) 100%) !important;
-  border: 1px solid rgba(212, 175, 55, 0.4) !important;
+  background-color: #042F2E !important;
+  background-image: linear-gradient(135deg, rgba(4, 47, 46, 0.96) 0%, rgba(6, 78, 59, 0.95) 56%, rgba(6, 95, 70, 0.92) 100%) !important;
+  border: 1px solid rgba(16, 185, 129, 0.4) !important;
   box-shadow:
-    inset 0 1.5px 1px rgba(255, 248, 220, 0.32),
+    inset 0 1.5px 1px rgba(209, 250, 229, 0.32),
     0 22px 48px -12px rgba(15, 23, 42, 0.36),
-    0 8px 20px -6px rgba(184, 134, 11, 0.22) !important;
+    0 8px 20px -6px rgba(4, 120, 87, 0.22) !important;
 }

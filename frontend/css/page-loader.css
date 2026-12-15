@@ -36,8 +36,8 @@
   object-fit: contain;
   display: block;
   filter:
-    drop-shadow(0 10px 24px rgba(184, 134, 11, 0.22))
-    drop-shadow(0 4px 14px rgba(56, 189, 248, 0.16));
+    drop-shadow(0 10px 24px rgba(4, 120, 87, 0.22))
+    drop-shadow(0 4px 14px rgba(52, 211, 153, 0.16));
   animation: patriotPulse 1.8s ease-in-out infinite;
 }
 
