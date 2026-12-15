@@ -443,3 +443,37 @@ a {
 .plant-panel__logo.tpl-img-slot {
   display: none !important;
 }
+
+
+/* ============================================================================
+   LUXURY WHITE SILK & GOLD WAVES SITE BACKGROUND (FIXED 60FPS LAYER)
+   ============================================================================ */
+html,
+body {
+  background-color: #F8F9FB;
+}
+
+.ambient {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-color: #F8F9FB;
+  background-image: url('../assets/background/silk-gold-bg.jpg?v=20261215bg');
+  background-position: center center;
+  background-size: cover;
+  background-repeat: no-repeat;
+  transform: translateZ(0);
+}
+
+.ambient::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.24) 100%);
+  pointer-events: none;
+}
+
+.ambient .orb {
+  display: none !important;
+}
