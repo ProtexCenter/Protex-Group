@@ -124,11 +124,11 @@
       phone: '085-392-4448',
       phoneClean: '0853924448',
       servicePhone: '085-392-4448',
-      lineId: 'protex000',
+      lineId: '@protex000',
       lineUrl: 'https://line.me/ti/p/~protex000',
       email: 'protexgroupa@gmail.com',
-      address: '56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270',
-      hours: 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)',
+      address: '56/360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270',
+      hours: 'จันทร์ – เสาร์ 08:30 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)',
       contactPageUrl: 'contact.html',
     },
     customIntents: [
@@ -808,24 +808,24 @@
     try {
       const apiRes = await fetch(`/api/chatbot-knowledge?_t=${Date.now()}`, { cache: 'no-store' });
       if (apiRes.ok) kb = await apiRes.json();
-    } catch (e) {}
+    } catch (e) { }
 
     if (!kb) {
       try {
         const localRes = await fetch(`../backend/data/chatbot-knowledge.json?_t=${Date.now()}`, { cache: 'no-store' });
         if (localRes.ok) kb = await localRes.json();
-      } catch (err) {}
+      } catch (err) { }
       if (!kb) {
         try {
           const staticRes = await fetch(`data/chatbot-knowledge.json?_t=${Date.now()}`, { cache: 'no-store' });
           if (staticRes.ok) kb = await staticRes.json();
-        } catch (err2) {}
+        } catch (err2) { }
       }
     }
 
     if (kb) {
       knowledgeData = kb;
-      try { localStorage.setItem('ptx_cms_collection_chatbot-knowledge', JSON.stringify(kb)); } catch (e) {}
+      try { localStorage.setItem('ptx_cms_collection_chatbot-knowledge', JSON.stringify(kb)); } catch (e) { }
       return knowledgeData;
     }
 
@@ -839,7 +839,7 @@
           return knowledgeData;
         }
       }
-    } catch (e) {}
+    } catch (e) { }
 
     knowledgeData = FALLBACK_KNOWLEDGE;
     return knowledgeData;
@@ -1070,7 +1070,7 @@
   function saveHistory(messages) {
     try {
       sessionStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-30)));
-    } catch (e) {}
+    } catch (e) { }
   }
 
   /* -------------------- UI Construction & Lifecycle -------------------- */
@@ -1159,11 +1159,11 @@
 
         <div class="ptx-chatbot__chips" id="ptxChatChips" role="toolbar" aria-label="คำถามด่วน">
           ${chips
-            .map(
-              (c) =>
-                `<button type="button" class="ptx-chatbot__chip" data-chip-query="${esc(c.query)}">${esc(c.label)}</button>`
-            )
-            .join('')}
+        .map(
+          (c) =>
+            `<button type="button" class="ptx-chatbot__chip" data-chip-query="${esc(c.query)}">${esc(c.label)}</button>`
+        )
+        .join('')}
         </div>
 
         <div class="ptx-chatbot__composer">
@@ -1309,7 +1309,7 @@
     function isMobileOrTouchDevice() {
       return Boolean(
         window.matchMedia &&
-          window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches
+        window.matchMedia('(max-width: 900px), (hover: none) and (pointer: coarse)').matches
       );
     }
 
@@ -1352,8 +1352,8 @@
       const isMobileNarrow = window.innerWidth <= 639;
       const kbOpen = Boolean(
         isMobileNarrow &&
-          root.classList.contains('is-open') &&
-          (heightDrop > 100 || (document.activeElement === inputEl && heightDrop > 60))
+        root.classList.contains('is-open') &&
+        (heightDrop > 100 || (document.activeElement === inputEl && heightDrop > 60))
       );
 
       const wasKbOpen = root.classList.contains('is-kb-open');

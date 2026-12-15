@@ -5705,7 +5705,7 @@
             </div>
             <div class="adm-field adm-field--emerald">
               <label for="fSetHours">เวลาทำการ</label>
-              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)')}">
+              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:30 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)')}">
             </div>
             ${buildSectionHeader('sapphire', 'ช่องทางติดต่อหลัก 4 ช่องทาง (Direct Contact Channels)', 'ซิงก์กับการ์ดติดต่อทั้ง 4 ใบและปุ่มคัดลอกอัตโนมัติ', '4 CHANNELS')}
             <div class="adm-field adm-field--sapphire">
@@ -7140,7 +7140,7 @@
         sessionStorage.removeItem('ptx_admin_token');
         sessionStorage.removeItem('ptx_admin_expires_at');
         sessionStorage.removeItem('ptx_admin_auth');
-      } catch (_) {}
+      } catch (_) { }
       state.token = '';
       lockDashboard();
       return;
