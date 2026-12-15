@@ -1,10 +1,10 @@
 ::selection {
-  background: rgba(200, 30, 43, 0.16);
+  background: rgba(184, 134, 11, 0.16);
   color: #0F172A;
 }
 
 :focus-visible {
-  outline: 2px solid rgba(200, 30, 43, 0.78);
+  outline: 2px solid rgba(184, 134, 11, 0.78);
   outline-offset: 3px;
 }
 
@@ -36,7 +36,7 @@ a {
   pointer-events: none;
   transform-origin: 0 50%;
   transform: scaleX(0);
-  background: linear-gradient(90deg, #991B1B 0%, #DC2626 65%, #EF4444 100%);
+  background: linear-gradient(90deg, #8A6207 0%, #B8860B 65%, #D4AF37 100%);
   opacity: 0;
   transition: opacity 260ms var(--ease);
   will-change: transform;
@@ -71,7 +71,7 @@ a {
 }
 
 .main-nav a[aria-current="page"]:not(.is-lit) {
-  color: #B91C1C;
+  color: #996515;
 }
 
 /* 4. Editorial Typography, AA+ Contrast & Balanced Whitespace Rhythm */
@@ -105,7 +105,7 @@ a {
 }
 
 .qt-a4-docbadge {
-  color: #991B1B;
+  color: #8A6207;
 }
 
 .career-success__icon {
@@ -137,12 +137,12 @@ a {
 .btn--red {
   position: relative;
   overflow: hidden;
-  background: linear-gradient(145deg, #C81E2B 0%, #B91C1C 52%, #991B1B 100%);
+  background: linear-gradient(145deg, #B8860B 0%, #996515 52%, #8A6207 100%);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.36),
-    inset 0 -1px 0 rgba(127, 29, 29, 0.28),
-    0 10px 24px -6px rgba(185, 28, 28, 0.36),
-    0 2px 6px -1px rgba(153, 27, 27, 0.2);
+    inset 0 -1px 0 rgba(113, 78, 6, 0.28),
+    0 10px 24px -6px rgba(153, 101, 21, 0.36),
+    0 2px 6px -1px rgba(138, 98, 7, 0.2);
 }
 
 .btn--red::after {
@@ -163,8 +163,8 @@ a {
   transform: translateY(-1.5px);
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 0.46),
-    0 16px 32px -8px rgba(185, 28, 28, 0.44),
-    0 4px 10px -2px rgba(153, 27, 27, 0.24);
+    0 16px 32px -8px rgba(153, 101, 21, 0.44),
+    0 4px 10px -2px rgba(138, 98, 7, 0.24);
 }
 
 .btn--red:active {
@@ -180,7 +180,7 @@ a {
 .btn--glass:hover {
   transform: translateY(-1px);
   background: rgba(255, 255, 255, 0.92);
-  border-color: rgba(200, 30, 43, 0.26);
+  border-color: rgba(184, 134, 11, 0.26);
   color: #0F172A;
   box-shadow:
     inset 0 1px 0 rgba(255, 255, 255, 1),
@@ -210,7 +210,7 @@ a {
 }
 
 .spec-sheet__row:hover {
-  background-color: rgba(200, 30, 43, 0.035);
+  background-color: rgba(184, 134, 11, 0.035);
 }
 
 /* 7. Promotion Bento Grid — Strictly Image-Only, Zero Hover Lift/Bounce */
@@ -275,8 +275,8 @@ a {
 .swatch.is-active {
   box-shadow:
     0 0 0 2.5px #FFFFFF,
-    0 0 0 4.5px #B91C1C,
-    0 8px 18px -4px rgba(185, 28, 28, 0.34);
+    0 0 0 4.5px #996515,
+    0 8px 18px -4px rgba(153, 101, 21, 0.34);
 }
 
 /* 11. Fluid Responsive Hardening for Mobile (320px–480px) & Tablet */
@@ -435,7 +435,7 @@ a {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(55% 75% at 80% 25%, rgba(255, 224, 228, 0.45), transparent 70%),
+    radial-gradient(55% 75% at 80% 25%, rgba(224, 242, 254, 0.45), transparent 70%),
     linear-gradient(145deg, #F8FAFC 0%, #E2E8F0 100%);
 }
 

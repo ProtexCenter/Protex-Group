@@ -7,7 +7,7 @@
   background-color: #F8F9FB;
   background-image:
     radial-gradient(110% 65% at 50% -12%, rgba(255, 255, 255, 0.72) 0%, rgba(248, 249, 251, 0.22) 65%),
-    radial-gradient(55% 45% at 88% 12%, rgba(200, 30, 43, 0.045) 0%, rgba(200, 30, 43, 0) 70%),
+    radial-gradient(55% 45% at 88% 12%, rgba(184, 134, 11, 0.045) 0%, rgba(184, 134, 11, 0) 70%),
     linear-gradient(180deg, rgba(248, 249, 251, 0.52) 0%, rgba(248, 249, 251, 0.36) 48%, rgba(241, 244, 249, 0.62) 100%),
     url('../assets/images/background/luxury-road-bg.jpg');
   background-position: center top;
@@ -27,7 +27,7 @@
   height: 62vmax;
   top: -24vmax;
   left: -18vmax;
-  background: radial-gradient(circle, rgba(217, 4, 41, 0.30) 0%, rgba(217, 4, 41, 0.10) 38%, rgba(217, 4, 41, 0) 66%);
+  background: radial-gradient(circle, rgba(184, 134, 11, 0.30) 0%, rgba(184, 134, 11, 0.10) 38%, rgba(184, 134, 11, 0) 66%);
 }
 
 .orb--2 {
@@ -341,11 +341,11 @@
 
   0%,
   100% {
-    box-shadow: 0 0 0 3px rgba(217, 4, 41, 0.18);
+    box-shadow: 0 0 0 3px rgba(184, 134, 11, 0.18);
   }
 
   50% {
-    box-shadow: 0 0 0 7px rgba(217, 4, 41, 0);
+    box-shadow: 0 0 0 7px rgba(184, 134, 11, 0);
   }
 }
 
