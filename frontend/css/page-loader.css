@@ -5,7 +5,7 @@
   z-index: 99999;
   display: grid;
   place-items: center;
-  background: #070709;
+  background: #FFFFFF;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -31,11 +31,11 @@
 }
 
 .ptx-page-loader__logo {
-  width: min(240px, 60vw);
+  width: min(200px, 52vw);
   height: auto;
   object-fit: contain;
   display: block;
-  border-radius: 18px;
+  filter: drop-shadow(0 10px 24px rgba(15, 23, 42, 0.16));
   animation: patriotPulse 1.8s ease-in-out infinite;
 }
 
