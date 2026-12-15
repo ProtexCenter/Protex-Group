@@ -448,9 +448,12 @@ a {
 /* ============================================================================
    LUXURY WHITE SILK & GOLD WAVES SITE BACKGROUND (FIXED 60FPS LAYER)
    ============================================================================ */
-html,
-body {
+html {
   background-color: #F8F9FB;
+}
+
+body {
+  background: transparent !important;
 }
 
 .ambient {
@@ -459,7 +462,7 @@ body {
   z-index: -1;
   pointer-events: none;
   background-color: #F8F9FB;
-  background-image: url('../assets/background/silk-gold-bg.jpg?v=20261215bg');
+  background-image: url('../assets/background/silk-gold-bg.jpg?v=20261215bg2');
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
@@ -467,11 +470,7 @@ body {
 }
 
 .ambient::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.24) 100%);
-  pointer-events: none;
+  display: none;
 }
 
 .ambient .orb {
