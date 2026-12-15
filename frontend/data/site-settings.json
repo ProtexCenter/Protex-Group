@@ -1,88 +1,13 @@
 {
-  "companyName": "หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล",
-  "companyNameEn": "PROTEX ACCESSORY INDUSTRIAL LTD., PART. — Asphalt Plant Engineering",
-  "legalCompanyEn": "PROTEX ACCESSORY INDUSTRIAL LTD., PART.",
-  "legalAddressEn": "56/360 M.1, Soi Wattrisamakkhi 3, Sukhumvit Rd., T. Bangmuangmai, A. Muangsamutprakarn, Samutprakarn 10270, Thailand",
-  "legalTel": "085-392-4448",
-  "legalFax": "02-121-7845",
-  "legalWeb": "www.protexgroup2002.com",
-  "legalEmail": "protexgroupa@gmail.com",
-  "taxId": "0113545005517",
-  "bankAccountName": "หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล",
-  "bankDetails": "ธนาคารกรุงศรีอยุธยา เลขที่บัญชี 063-0-03989-5 ประเภทกระแสรายวัน สาขาสำโรง",
-  "defaultRevision": "RE.1",
-  "defaultAttn": "กรรมการผู้จัดการ",
-  "defaultDeliveryTerm": "ตามกำหนดการที่ตกลงร่วมกัน",
-  "defaultPriceValidFor": "30 วัน นับจากวันที่ออกเอกสาร",
-  "defaultPaymentTerms": [
-    "งวดที่ 1 ชำระเงินมัดจำ 30% พร้อมใบสั่งซื้อ เพื่อเริ่มดำเนินการผลิตและจัดเตรียมอุปกรณ์",
-    "งวดที่ 2 ชำระเงิน 50% ก่อนจัดส่งเครื่องจักรและอุปกรณ์เข้าพื้นที่ติดตั้งหน้างาน",
-    "งวดที่ 3 ชำระส่วนที่เหลือ 20% หลังติดตั้งและทดสอบเดินเครื่อง (Commissioning) เรียบร้อยแล้ว"
-  ],
-  "defaultProposerName": "นายบุญรุ่ง หินดี",
-  "defaultProposerTitle": "Sale Engineer",
-  "defaultProposerTel": "Tel. 065-241-5250",
-  "defaultApproverName": "คุณสมศักดิ์ ประคองศรี",
-  "defaultApproverTitle": "Managing Director",
-  "phone": "085-392-4448",
-  "servicePhone": "085-392-4448",
-  "lineId": "@protex000",
-  "lineUrl": "https://line.me/ti/p/~protex000",
-  "email": "protexgroupa@gmail.com",
-  "address": "56/360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270",
-  "hours": "จันทร์ – เสาร์ 08:30 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)",
-  "googleMapsUrl": "https://www.google.com/maps/search/?api=1&query=13.63049,100.59052",
-  "lat": 13.63049,
-  "lng": 100.59052,
-  "facebookUrl": "https://www.facebook.com/PROTEXGroup2002",
-  "tiktokUrl": "https://www.tiktok.com/@protexgroup",
-  "instagramUrl": "https://www.instagram.com/protex.group/",
-  "heroVideos": [
-    {
-      "id": "hero-main",
-      "src": "assets/videos/protex-hero.mp4",
-      "label": "แพล้นท์ยางมะตอย PROTEX มุมมองหลัก",
-      "startTime": 0,
-      "objectPosition": "center 45%"
-    },
-    {
-      "id": "hero-silo",
-      "src": "assets/videos/protex-hero.mp4",
-      "label": "ระบบผลิตและไซโล PROTEX",
-      "startTime": 3.5,
-      "objectPosition": "78% 48%",
-      "scale": 1.06
-    },
-    {
-      "id": "hero-engineering",
-      "src": "assets/videos/protex-hero.mp4",
-      "label": "โครงสร้างวิศวกรรม PROTEX",
-      "startTime": 7,
-      "objectPosition": "22% 40%",
-      "scale": 1.05
-    }
-  ],
-  "plantCareStandards": [
-    {
-      "step": 1,
-      "title": "บริการเข้าตรวจเช็ก 5 ครั้ง",
-      "description": "เข้าตรวจสอบสภาพเครื่องจักรและประสิทธิภาพการทำงาน พร้อมให้คำแนะนำด้านการบำรุงรักษาโดยทีมช่างผู้เชี่ยวชาญจาก PROTEX GROUP"
-    },
-    {
-      "step": 2,
-      "title": "ทีมงานดูแลหลังการขาย 19/7",
-      "description": "มีทีมช่างและวิศวกรคอยให้คำปรึกษา แนะนำการใช้งาน และประสานงานเมื่อเกิดปัญหา เพื่อให้ลูกค้าสามารถดำเนินงานได้อย่างต่อเนื่อง"
-    },
-    {
-      "step": 3,
-      "title": "บริการซ่อมบำรุงและแก้ไขปัญหา",
-      "description": "พร้อมเข้าตรวจสอบและประเมินอาการเมื่อเครื่องจักรขัดข้อง โดยแจ้งรายละเอียดค่าบริการและค่าเดินทางก่อนดำเนินงานทุกครั้ง"
-    },
-    {
-      "step": 4,
-      "title": "ดูแลและให้คำปรึกษาอย่างต่อเนื่อง",
-      "description": "ไม่ทอดทิ้งลูกค้าหลังส่งมอบงาน พร้อมให้คำแนะนำด้านการใช้งานและบำรุงรักษา เพื่อยืดอายุการใช้งานและรักษาประสิทธิภาพของระบบในระยะยาว"
-    }
-  ],
-  "updatedAt": "2026-11-30T15:10:00.000Z"
+  "companyName": "รอให้ข้อมูล",
+  "phone": "รอให้ข้อมูล",
+  "email": "รอให้ข้อมูล",
+  "address": "รอให้ข้อมูล",
+  "hours": "รอให้ข้อมูล",
+  "lineUrl": "#",
+  "facebookUrl": "#",
+  "instagramUrl": "#",
+  "tiktokUrl": "#",
+  "heroVideos": [],
+  "plantCareStandards": []
 }

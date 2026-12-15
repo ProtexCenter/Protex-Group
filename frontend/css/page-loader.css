@@ -1,28 +1,15 @@
-/**
- * ============================================================================
- * PROTEX GROUP — ULTRA-MINIMAL SMART PAGE-TRANSITION PRELOADER
- * ============================================================================
- * Pure white canvas with ONLY the PROTEX GROUP logo centered, featuring:
- *  - Sculpted soft shadow hugging the exact logo typography (`drop-shadow`)
- *  - Masked 60fps specular light sweep gliding strictly across the logo letters
- *  - Zero boxes, zero rails, zero extra text
- * ============================================================================
- */
-
+/* PATRIOT DEVELOPER — SMART PAGE-TRANSITION PRELOADER */
 .ptx-page-loader {
   position: fixed;
   inset: 0;
-  z-index: 99980;
+  z-index: 99999;
   display: grid;
   place-items: center;
-  background: #FFFFFF;
+  background: #070709;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
-  transition:
-    opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
-    visibility 280ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: opacity;
+  transition: opacity 280ms cubic-bezier(0.22, 1, 0.36, 1), visibility 280ms ease;
 }
 
 .ptx-page-loader.is-visible {
@@ -31,92 +18,40 @@
   pointer-events: auto;
 }
 
-.ptx-page-loader.is-hiding {
+.ptx-page-loader.is-leaving {
   opacity: 0;
+  visibility: hidden;
   pointer-events: none;
 }
 
-/* Zero-flash white canvas when destination page receives slow-transition handoff */
-html.ptx-nav-loading body::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: 99979;
-  background: #FFFFFF;
-  pointer-events: none;
-}
-
-/* Pure Centered Logo — Sculpted Shadow on Logo Typography + Masked Specular Sheen */
-.ptx-page-loader__logo-mark {
-  position: relative;
-  display: inline-block;
-  width: clamp(148px, 34vw, 236px);
-  line-height: 0;
-  animation: ptx-logo-breathe 2.6s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  will-change: transform;
+.ptx-page-loader__stage {
+  display: grid;
+  place-items: center;
+  padding: 24px;
 }
 
 .ptx-page-loader__logo {
-  display: block;
-  width: 100%;
+  width: min(240px, 60vw);
   height: auto;
   object-fit: contain;
-  image-rendering: -webkit-optimize-contrast;
-  filter:
-    drop-shadow(0 12px 22px rgba(15, 23, 42, 0.13))
-    drop-shadow(0 3px 6px rgba(15, 23, 42, 0.08))
-    drop-shadow(0 1px 1px rgba(15, 23, 42, 0.05));
+  display: block;
+  border-radius: 18px;
+  animation: patriotPulse 1.8s ease-in-out infinite;
 }
 
-/* Specular reflection masked STRICTLY to the logo letters themselves */
-.ptx-page-loader__logo-mark::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    112deg,
-    rgba(255, 255, 255, 0) 34%,
-    rgba(255, 255, 255, 0.82) 50%,
-    rgba(255, 255, 255, 0) 66%
-  );
-  background-size: 240% 100%;
-  -webkit-mask-image: url('../assets/logo/protex-logo.png');
-  mask-image: url('../assets/logo/protex-logo.png');
-  -webkit-mask-size: contain;
-  mask-size: contain;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: center;
-  mask-position: center;
-  animation: ptx-logo-letter-sheen 1.85s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-  pointer-events: none;
-}
-
-@keyframes ptx-logo-breathe {
+@keyframes patriotPulse {
   0%, 100% {
-    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.92;
+    transform: scale(0.985);
   }
   50% {
-    transform: translate3d(0, -2px, 0) scale(1.015);
-  }
-}
-
-@keyframes ptx-logo-letter-sheen {
-  0% {
-    background-position: 145% 0;
-  }
-  100% {
-    background-position: -115% 0;
+    opacity: 1;
+    transform: scale(1.015);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ptx-page-loader__logo-mark,
-  .ptx-page-loader__logo-mark::after {
+  .ptx-page-loader__logo {
     animation: none;
-  }
-
-  .ptx-page-loader__logo-mark::after {
-    display: none;
   }
 }

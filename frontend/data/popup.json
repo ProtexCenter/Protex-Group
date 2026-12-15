@@ -1,23 +1,4 @@
 {
-  "enabled": true,
-  "frequency": "once_per_session",
-  "autoPlayMs": 4500,
-  "slides": [
-    {
-      "id": "slide-1",
-      "image": "assets/images/popup-industrial-products.jpg",
-      "link": "spare-parts.html"
-    },
-    {
-      "id": "slide-2",
-      "image": "assets/images/popup-asphalt-promo.jpg",
-      "link": "design-plant.html"
-    },
-    {
-      "id": "slide-3",
-      "image": "assets/images/popup-new-customer-promo.jpg",
-      "link": "promotions.html"
-    }
-  ],
-  "updatedAt": "2026-11-30T07:33:00.000000+00:00"
+  "enabled": false,
+  "slides": []
 }
