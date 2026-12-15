@@ -5709,7 +5709,7 @@
             </div>
             ${buildSectionHeader('sapphire', 'ช่องทางติดต่อหลัก 4 ช่องทาง (Direct Contact Channels)', 'ซิงก์กับการ์ดติดต่อทั้ง 4 ใบและปุ่มคัดลอกอัตโนมัติ', '4 CHANNELS')}
             <div class="adm-field adm-field--sapphire">
-              <label for="fSetPhone">เบอร์โทรศัพท์สำนักงานใหญ่ &amp; ฝ่ายขาย</label>
+              <label for="fSetPhone">เบอร์โทรศัพท์สำนักงานใหญ่</label>
               <input type="text" id="fSetPhone" class="adm-input" value="${esc(s.phone || '085-392-4448')}">
             </div>
             <div class="adm-field adm-field--sapphire">
@@ -5725,7 +5725,7 @@
               <input type="url" id="fSetLineUrl" class="adm-input" value="${esc(s.lineUrl || 'https://line.me/ti/p/~protex000')}">
             </div>
             <div class="adm-field adm-field--full adm-field--violet">
-              <label for="fSetEmail">อีเมลฝ่ายขายและวิศวกรรม</label>
+              <label for="fSetEmail">ติดต่ออีเมลบริษัท</label>
               <input type="email" id="fSetEmail" class="adm-input" value="${esc(s.email || 'protexgroupa@gmail.com')}">
             </div>
             <div class="adm-field adm-field--full">
