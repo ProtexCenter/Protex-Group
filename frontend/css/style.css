@@ -4315,6 +4315,24 @@ main>.section--tight:last-of-type {
   transform: scale(1.03);
 }
 
+.case-card__media--brand {
+  display: grid;
+  place-items: center;
+  min-height: 210px;
+  padding: clamp(22px, 3vw, 34px);
+  background: linear-gradient(155deg, rgba(255, 255, 255, 0.96) 0%, rgba(248, 250, 252, 0.92) 100%);
+  border: 1px solid rgba(15, 23, 42, 0.06);
+}
+
+.case-card__brand-logo {
+  width: min(230px, 88%) !important;
+  height: auto !important;
+  max-height: 92px !important;
+  padding: 0 !important;
+  object-fit: contain !important;
+  display: block;
+}
+
 .case-card__actions {
   display: flex;
   flex-wrap: wrap;

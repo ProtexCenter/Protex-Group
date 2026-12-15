@@ -1396,7 +1396,7 @@
               { icon: 'power', label: 'Total Power', value: '550 kW' },
             ],
         process: [
-          { step: 'Cold Feed', th: 'ป้อนหินเย็น 4–6 ช่อง ชั่งตวงสายพานต่อเนื่อง' },
+          { step: 'DEWOO', th: 'กำลังผลิตอย่างต่อเนื่อง' },
           { step: 'Dryer Drum', th: 'อบแห้งที่ 160–180 °C เตาเผา High-Efficiency' },
           { step: 'Screening', th: 'คัดขนาด 4–5 ชั้น ตะแกรงสั่นสะเทือนแบบเฉียง' },
           { step: 'Weigh & Mix', th: 'ชั่งตวงแยกอิสระ ผสม Twin-shaft แม่นยำสูง' },
