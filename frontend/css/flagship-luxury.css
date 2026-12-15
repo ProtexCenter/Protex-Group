@@ -446,7 +446,7 @@ a {
 
 
 /* ============================================================================
-   LUXURY WHITE SILK & GOLD WAVES SITE BACKGROUND (FIXED 60FPS LAYER)
+   LUXURY 4K VECTOR WHITE SILK, ZEUS GOLD & SUBTLE SKY BACKGROUND (ZERO PIXELATION)
    ============================================================================ */
 html {
   background-color: #F8F9FB;
@@ -462,17 +462,178 @@ body {
   z-index: -1;
   pointer-events: none;
   background-color: #F8F9FB;
-  background-image: url('../assets/background/silk-gold-bg.jpg?v=20261215bg2');
+  background-image: url('../assets/background/silk-gold-4k.svg?v=20261215zeus');
   background-position: center center;
   background-size: cover;
   background-repeat: no-repeat;
   transform: translateZ(0);
 }
 
+/* Softened Readability Veil — gently softens background contrast for crisp text */
 .ambient::after {
-  display: none;
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(255, 255, 255, 0.38) 0%,
+    rgba(249, 251, 255, 0.48) 100%
+  );
+  pointer-events: none;
 }
 
 .ambient .orb {
   display: none !important;
+}
+
+/* ============================================================================
+   ZEUS IMPERIAL GOLD + CELESTIAL AZURE BLUE THEME
+   (Scoped strictly to After-Sales & Service-Plants pages — zero impact elsewhere)
+   ============================================================================ */
+body.page--after-sales,
+body.page--service-plants {
+  --zeus-gold-primary: linear-gradient(135deg, #D4AF37 0%, #B8860B 56%, #9A6B08 100%);
+  --zeus-gold-hover: linear-gradient(135deg, #DFBE4B 0%, #C59B27 52%, #A6760A 100%);
+  --zeus-gold-solid: #B8860B;
+  --zeus-gold-ink: #8A6207;
+  --zeus-gold-soft: rgba(212, 175, 55, 0.14);
+  --zeus-gold-border: rgba(212, 175, 55, 0.38);
+  --zeus-sky-blue: #0EA5E9;
+  --zeus-sky-light: #38BDF8;
+  --zeus-sky-soft: rgba(56, 189, 248, 0.14);
+  --red: #B8860B;
+  --red-deep: #8A6207;
+  --red-bright: #D4AF37;
+  --red-ink: #8A6207;
+  --red-tint: rgba(212, 175, 55, 0.14);
+  --red-tint-2: rgba(212, 175, 55, 0.22);
+  caret-color: #B8860B;
+}
+
+body.page--after-sales ::selection,
+body.page--service-plants ::selection {
+  background: rgba(212, 175, 55, 0.22);
+  color: #0F172A;
+}
+
+body.page--after-sales :focus-visible,
+body.page--service-plants :focus-visible {
+  outline: 2px solid rgba(184, 134, 11, 0.78);
+}
+
+/* Top Scroll Progress Bar — Zeus Gold to Celestial Sky */
+body.page--after-sales .ptx-scroll-progress,
+body.page--service-plants .ptx-scroll-progress {
+  background: linear-gradient(90deg, #9A6B08 0%, #D4AF37 62%, #38BDF8 100%);
+}
+
+/* Header Active Nav Notch — Zeus Imperial Gold with subtle sky rim */
+body.page--after-sales .nav-indicator .nav-notch__bar,
+body.page--service-plants .nav-indicator .nav-notch__bar,
+body.page--after-sales .nav-notch__bar,
+body.page--service-plants .nav-notch__bar {
+  background: var(--zeus-gold-primary) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.55),
+    0 10px 24px -6px rgba(184, 134, 11, 0.44),
+    0 2px 10px -2px rgba(56, 189, 248, 0.24) !important;
+}
+
+body.page--after-sales .main-nav a[aria-current="page"]:not(.is-lit),
+body.page--service-plants .main-nav a[aria-current="page"]:not(.is-lit) {
+  color: var(--zeus-gold-ink);
+}
+
+/* Leading Accent Line beside Subheading — Zeus Gold -> Celestial Azure */
+body.page--after-sales .display-th--accent::before,
+body.page--service-plants .display-th--accent::before {
+  background: linear-gradient(90deg, #C59B27 0%, #38BDF8 100%) !important;
+  box-shadow: 0 0 10px rgba(56, 189, 248, 0.28);
+}
+
+/* Primary Buttons (e.g. นัดหมายทีมวิศวกร / แจ้งซ่อม → & ดูรายการอะไหล่ทั้งหมด) */
+body.page--after-sales .btn--red,
+body.page--service-plants .btn--red {
+  background: var(--zeus-gold-primary) !important;
+  border: 1px solid rgba(255, 248, 220, 0.42) !important;
+  color: #FFFFFF !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.5),
+    0 10px 24px -6px rgba(184, 134, 11, 0.42),
+    0 4px 16px -4px rgba(56, 189, 248, 0.22) !important;
+}
+
+body.page--after-sales .btn--red:hover,
+body.page--service-plants .btn--red:hover {
+  background: var(--zeus-gold-hover) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 240, 0.62),
+    0 16px 32px -8px rgba(184, 134, 11, 0.5),
+    0 6px 20px -4px rgba(14, 165, 233, 0.28) !important;
+}
+
+/* Active Category Pill & Card Badges */
+body.page--after-sales .chip--red,
+body.page--service-plants .chip--red {
+  background: var(--zeus-gold-primary) !important;
+  color: #FFFFFF !important;
+  border: 1px solid rgba(255, 248, 220, 0.45) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 224, 0.45),
+    0 6px 16px -4px rgba(184, 134, 11, 0.36),
+    0 2px 10px -2px rgba(56, 189, 248, 0.22) !important;
+}
+
+body.page--after-sales .chip--soft,
+body.page--service-plants .chip--soft {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.14) 0%, rgba(56, 189, 248, 0.11) 100%) !important;
+  color: var(--zeus-gold-ink) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+}
+
+/* After-Sales 4 Cards — Zeus Gold Icon Frame + Subtle Celestial Sky Glow + Gold-Blue Bullets */
+body.page--after-sales .as-card__icon,
+body.page--service-plants .as-card__icon {
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.15) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.36) !important;
+  color: var(--zeus-gold-ink) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.9),
+    0 6px 16px -4px rgba(56, 189, 248, 0.16) !important;
+}
+
+body.page--after-sales .as-card:hover .as-card__icon {
+  border-color: rgba(14, 165, 233, 0.42) !important;
+  color: #9A6B08 !important;
+}
+
+body.page--after-sales .as-card__list li::before {
+  background: linear-gradient(135deg, #C59B27 0%, #0EA5E9 100%) !important;
+  box-shadow: 0 0 0 3px rgba(212, 175, 55, 0.14) !important;
+}
+
+body.page--after-sales .as-step__num {
+  color: var(--zeus-gold-ink) !important;
+  background: linear-gradient(135deg, rgba(212, 175, 55, 0.16) 0%, rgba(56, 189, 248, 0.12) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.34) !important;
+}
+
+/* Service-Plants & After-Sales Footer — Deep Celestial Sapphire & Zeus Gold Trim */
+body.page--after-sales .site-footer::before,
+body.page--service-plants .site-footer::before {
+  background:
+    radial-gradient(50% 60% at 25% 50%, rgba(212, 175, 55, 0.28), transparent 72%),
+    radial-gradient(45% 55% at 75% 50%, rgba(14, 165, 233, 0.24), transparent 70%);
+}
+
+body.page--after-sales .footer-glass,
+body.page--service-plants .footer-glass {
+  background-color: #162238 !important;
+  background-image: linear-gradient(135deg, rgba(30, 44, 72, 0.96) 0%, rgba(20, 32, 54, 0.95) 55%, rgba(120, 86, 14, 0.92) 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.38) !important;
+  box-shadow:
+    inset 0 1.5px 1px rgba(255, 248, 220, 0.32),
+    0 22px 48px -12px rgba(15, 23, 42, 0.36),
+    0 8px 20px -6px rgba(184, 134, 11, 0.2) !important;
 }
