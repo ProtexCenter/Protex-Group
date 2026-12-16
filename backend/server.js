@@ -1243,7 +1243,7 @@ async function dispatchQuotationEmails(quotationRecord, options = {}) {
     nodemailer = require('nodemailer');
   } catch (e) { }
 
-  const customerSubject = `ใบเสนอราคาฉบับทางการ PROTEX GROUP (${officialRecord.ref}) — ${modelLabel}`;
+  const customerSubject = `ใบเสนอราคาฉบับทางการ PROTEX Group (${officialRecord.ref}) — ${modelLabel}`;
   const internalCopySubject = `[สำเนาส่งลูกค้าแล้ว ${officialRecord.ref}] ${officialRecord.contact?.name || ''} - ${modelLabel}`;
 
   try {
@@ -1752,13 +1752,13 @@ async function dispatchOrderEmails(orderRecord) {
   }
 
   const internalSubject = `[คำสั่งซื้ออะไหล่ใหม่ #${orderRecord.ref}] ${orderRecord.customer?.name} (${fmtTHB(orderRecord.grandTotal)})`;
-  const customerSubject = `ยืนยันคำสั่งซื้ออะไหล่แท้ PROTEX GROUP (#${orderRecord.ref})`;
+  const customerSubject = `ยืนยันคำสั่งซื้ออะไหล่แท้ PROTEX Group (#${orderRecord.ref})`;
 
   try {
     await sendRawSmtpMail({
       user: smtpUser,
       pass: appPass,
-      from: `"PROTEX GROUP Spare Parts" <${smtpUser}>`,
+      from: `"PROTEX Group Spare Parts" <${smtpUser}>`,
       to: ['protexgroupa@gmail.com'],
       replyTo: orderRecord.customer?.email || smtpUser,
       subject: internalSubject,
@@ -1768,7 +1768,7 @@ async function dispatchOrderEmails(orderRecord) {
       await sendRawSmtpMail({
         user: smtpUser,
         pass: appPass,
-        from: `"PROTEX GROUP" <${smtpUser}>`,
+        from: `"PROTEX Group" <${smtpUser}>`,
         to: [orderRecord.customer.email],
         replyTo: 'protexgroupa@gmail.com',
         subject: customerSubject,

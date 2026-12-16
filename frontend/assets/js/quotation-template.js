@@ -346,7 +346,7 @@
       priceValidFor: String(q.priceValidFor || cfg.defaultPriceValidFor || DEFAULT_QUOTATION_SETTINGS.defaultPriceValidFor).trim(),
       remarkNote: String(q.remarkNote || '').trim(),
       preliminaryNotice:
-        'เอกสารนี้คำนวณจากรายการสินค้าหน้าเว็บ เป็นการเสนอรายการสินค้าราคาเบื้องต้นเท่านั้น ยังไม่มีการตรวจสอบจากบริษัท หากต้องการข้อมูลหรือเงื่อนไขเพิ่มเติม กรุณาติดต่อ LINE: protex000 หรือ โทร. 085-392-4448',
+        'เอกสารนี้คำนวณจากรายการสินค้าหน้าเว็บ เป็นการเสนอรายการสินค้าราคาเบื้องต้นเท่านั้น ยังไม่มีการตรวจสอบจากบริษัท หากต้องการข้อมูลหรือเงื่อนไขเพิ่มเติม กรุณาติดต่อ LINE: @protex000 หรือ โทร. 085-392-4448',
       paymentTerms,
       bankAccountName: String(q.bankAccountName || cfg.bankAccountName || DEFAULT_QUOTATION_SETTINGS.bankAccountName).trim(),
       bankDetails: String(q.bankDetails || cfg.bankDetails || DEFAULT_QUOTATION_SETTINGS.bankDetails).trim(),
@@ -1222,7 +1222,7 @@
                 <div class="ptx-oq-tax">TAX ID No. ${esc(d.letterhead.taxId)}</div>
               </div>
               <div class="ptx-oq-lh-right">
-                <img src="${esc(logoSrc)}" alt="PROTEX GROUP" class="ptx-oq-logo">
+                <img src="${esc(logoSrc)}" alt="PROTEX Group" class="ptx-oq-logo">
               </div>
             </header>
 
@@ -1571,8 +1571,8 @@
             อีเมลติดต่อกลับลูกค้า: <strong>${esc(rawQuote?.contact?.email || '-')}</strong> · กรุณาเข้าสู่หน้า Admin Dashboard เพื่อตรวจสอบราคา/เงื่อนไข ใส่ชื่อผู้ลงนาม และกดส่งใบเสนอราคาฉบับทางการกลับไปยังลูกค้า
           </div>`
         : `<div style="margin-bottom:14px;padding:10px 14px;border-radius:8px;background:#ECFDF5;border:1px solid #A7F3D0;color:#065F46;font-size:12.5px;line-height:1.5;">
-            <strong>ใบเสนอราคาฉบับทางการจาก PROTEX GROUP (ผ่านการตรวจสอบและอนุมัติแล้ว)</strong><br>
-            เลขที่เอกสาร NO. ${esc(d.displayNo)} (${esc(d.revision)}) · หากต้องการสอบถามเพิ่มเติม ติดต่อ โทร. 085-392-4448 หรือ LINE: protex000
+            <strong>ใบเสนอราคาฉบับทางการจาก PROTEX Group (ผ่านการตรวจสอบและอนุมัติแล้ว)</strong><br>
+            เลขที่เอกสาร NO. ${esc(d.displayNo)} (${esc(d.revision)}) · หากต้องการสอบถามเพิ่มเติม ติดต่อ โทร. 085-392-4448 หรือ LINE: @protex000
           </div>`
     }
     <table style="width:100%;border-collapse:collapse;border-bottom:2px solid #B91C1C;padding-bottom:10px;margin-bottom:12px;">

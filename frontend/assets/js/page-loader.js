@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * PROTEX GROUP — SMART THRESHOLD PAGE-TRANSITION LOADER (`page-loader.js`)
+ * PROTEX Group — SMART THRESHOLD PAGE-TRANSITION LOADER (`page-loader.js`)
  * ============================================================================
  * Trigger Rules:
  *  - Shows ONLY when navigating to another internal page takes >= 250ms.
@@ -55,7 +55,7 @@
     el.setAttribute('aria-label', 'กำลังโหลดหน้าถัดไป');
     el.innerHTML = `
       <div class="ptx-page-loader__logo-mark">
-        <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="ptx-page-loader__logo ptx-no-shield" width="236" height="84" decoding="async">
+        <img src="assets/logo/protex-logo.png" alt="PROTEX Group" class="ptx-page-loader__logo ptx-no-shield" width="236" height="84" decoding="async">
       </div>
     `;
     document.body.appendChild(el);

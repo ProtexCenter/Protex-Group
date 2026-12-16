@@ -8,7 +8,7 @@
  *   - Hover: Interactive 3D Head Tilt/Nod + Scale Up + Bright Crimson Core Glow
  *   - 'happy' (Click/Open): 360° 3D Spin Hop + Glowing Ruby Curved Happy Eyes (^ ^)
  *   - 'thinking' (Processing): High-Speed 3D Orbit Ring + Rhythmic Crimson Core Pulse
- * - Self-contained iOS 27 Liquid Glass Chat Widget for all PROTEX GROUP pages
+ * - Self-contained iOS 27 Liquid Glass Chat Widget for all PROTEX Group pages
  * - Modular `async getBotReply(userMessage)` ready for future LLM / Gemini API
  * ============================================================================
  */
@@ -29,7 +29,7 @@
       status: 'ผู้ช่วยอัจฉริยะ · ตอบทันที 24 ชม.',
       version: '4.0.0',
       greeting:
-        'สวัสดีครับ! ผม **PROTEX AI** ผู้ช่วยวิศวกรรมอัจฉริยะประจำ **PROTEX GROUP** พร้อมให้ข้อมูลสเปกแพล้นท์ยางมะตอย ระบบรีไซเคิล RAP ผลงานติดตั้งจริง อะไหล่แท้ และช่องทางติดต่อทีมวิศวกรครับ เลือกหัวข้อด้านบนหรือพิมพ์ถามผมได้เลยครับ',
+        'สวัสดีครับ! ผม **PROTEX AI** ผู้ช่วยวิศวกรรมอัจฉริยะประจำ **PROTEX Group** พร้อมให้ข้อมูลสเปกแพล้นท์ยางมะตอย ระบบรีไซเคิล RAP ผลงานติดตั้งจริง อะไหล่แท้ และช่องทางติดต่อทีมวิศวกรครับ เลือกหัวข้อด้านบนหรือพิมพ์ถามผมได้เลยครับ',
     },
     quickChips: [
       { id: 'chip-plants', label: 'รุ่นแพล้นท์ยางมะตอย', query: 'รุ่นแพล้นท์ยางมะตอย' },
@@ -124,11 +124,11 @@
       phone: '085-392-4448',
       phoneClean: '0853924448',
       servicePhone: '085-392-4448',
-      lineId: 'protex000',
-      lineUrl: 'https://line.me/ti/p/~protex000',
+      lineId: '@protex000',
+      lineUrl: 'https://line.me/R/ti/p/@protex000',
       email: 'protexgroupa@gmail.com',
-      address: '56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270',
-      hours: 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)',
+      address: '56/360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270',
+      hours: 'จันทร์ – เสาร์ 08:30 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)',
       contactPageUrl: 'contact.html',
     },
     customIntents: [
@@ -142,13 +142,13 @@
         id: 'spare-parts',
         keywords: ['อะไหล่', 'พาร์ท', 'หัวเผา', 'ถุงกรอง', 'โหลดเซลล์', 'ใบกวน', 'spare', 'parts', 'ซ่อม'],
         reply:
-          'PROTEX GROUP มีคลังอะไหล่แท้พร้อมจัดส่งด่วนทั่วประเทศ (ชุดใบกวน Mixer, ถุงกรอง Baghouse Nomex, หัวเผา Burner, Load Cell และชุด PLC) ดูรายการอะไหล่ได้ที่หน้า **[อะไหล่แท้ PROTEX](spare-parts.html)** หรือติดต่อฝ่าย Service โทร **085-392-4448** ครับ',
+          'PROTEX Group มีคลังอะไหล่แท้พร้อมจัดส่งด่วนทั่วประเทศ (ชุดใบกวน Mixer, ถุงกรอง Baghouse Nomex, หัวเผา Burner, Load Cell และชุด PLC) ดูรายการอะไหล่ได้ที่หน้า **[อะไหล่แท้ PROTEX](spare-parts.html)** หรือติดต่อฝ่าย Service โทร **085-392-4448** ครับ',
       },
       {
         id: 'after-sales',
         keywords: ['หลังการขาย', 'ประกัน', 'รับประกัน', 'pm', 'ซ่อมบำรุง', 'วิศวกร', 'ตั้งค่า', 'สอบเทียบ', 'calibration'],
         reply:
-          'ทีมวิศวกร **Service หลังการขาย** ของ PROTEX GROUP พร้อมดูแลตรวจเช็ก PM, สอบเทียบระบบชั่งน้ำหนัก, อัปเกรดระบบควบคุม PLC/SCADA และแก้ไขปัญหาหน้างานทั่วประเทศ ดูรายละเอียดที่หน้า **[บริการหลังการขาย](after-sales.html)** หรือโทร **085-392-4448** ได้เลยครับ',
+          'ทีมวิศวกร **Service หลังการขาย** ของ PROTEX Group พร้อมดูแลตรวจเช็ก PM, สอบเทียบระบบชั่งน้ำหนัก, อัปเกรดระบบควบคุม PLC/SCADA และแก้ไขปัญหาหน้างานทั่วประเทศ ดูรายละเอียดที่หน้า **[บริการหลังการขาย](after-sales.html)** หรือโทร **085-392-4448** ได้เลยครับ',
       },
       {
         id: 'promotions',
@@ -866,7 +866,7 @@
       .join('');
 
     return `
-      <p><strong>แพล้นท์ยางมะตอยเต็มระบบ (Fully Hot In Plant)</strong> ของ PROTEX GROUP ออกแบบตามมาตรฐานกรมทางหลวงและ ทช. มี 3 รุ่นหลักดังนี้ครับ:</p>
+      <p><strong>แพล้นท์ยางมะตอยเต็มระบบ (Fully Hot In Plant)</strong> ของ PROTEX Group ออกแบบตามมาตรฐานกรมทางหลวงและ ทช. มี 3 รุ่นหลักดังนี้ครับ:</p>
       <div class="ptx-chat-cards">${cardsHtml}</div>
       <div class="ptx-chat-action-links">
         <a href="index.html#fully-hot" class="ptx-chat-action-btn">ดูสเปกเต็มหน้าหลัก</a>
@@ -921,7 +921,7 @@
       .join('');
 
     return `
-      <p><strong>ผลงานติดตั้งจริงที่ได้รับความไว้วางใจ</strong> จากลูกค้ารายใหญ่ทั่วประเทศของ PROTEX GROUP ได้แก่:</p>
+      <p><strong>ผลงานติดตั้งจริงที่ได้รับความไว้วางใจ</strong> จากลูกค้ารายใหญ่ทั่วประเทศของ PROTEX Group ได้แก่:</p>
       <div class="ptx-chat-cards">${cardsHtml}</div>
       <div class="ptx-chat-action-links">
         <a href="service-plants.html" class="ptx-chat-action-btn">ดูแผนที่ผลงานติดตั้งจริงทั้งหมด</a>
@@ -932,7 +932,7 @@
   function buildContactReply(kb) {
     const c = kb.contact || FALLBACK_KNOWLEDGE.contact;
     return `
-      <p>ติดต่อทีมวิศวกรฝ่ายขายและ <strong>Service หลังการขาย PROTEX GROUP</strong> ได้โดยตรงทุกช่องทางครับ:</p>
+      <p>ติดต่อทีมวิศวกรฝ่ายขายและ <strong>Service หลังการขาย PROTEX Group</strong> ได้โดยตรงทุกช่องทางครับ:</p>
       <div class="ptx-chat-cards">
         <div class="ptx-chat-spec-card">
           <div class="ptx-chat-spec-card__head">
@@ -1290,7 +1290,7 @@
     function renderInitialFeed() {
       feedEl.innerHTML = '';
       if (!history.length) {
-        const conciseGreeting = 'สวัสดีครับ! ผม **Plant Ai** ผู้ช่วยวิศวกรรม **PROTEX GROUP** สอบถามสเปกแพล้นท์ อะไหล่ หรือบริการได้เลยครับ';
+        const conciseGreeting = 'สวัสดีครับ! ผม **Plant Ai** ผู้ช่วยวิศวกรรม **PROTEX Group** สอบถามสเปกแพล้นท์ อะไหล่ หรือบริการได้เลยครับ';
         const greetingHtml = `<p>${formatLiteMarkdown(conciseGreeting)}</p>`;
         history.push({ role: 'bot', html: greetingHtml });
         saveHistory(history);

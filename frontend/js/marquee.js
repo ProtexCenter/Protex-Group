@@ -357,7 +357,7 @@
         .split(/\r?\n/)
         .map((s) => s.trim())
         .filter(Boolean);
-      if (!lines.length) return '<div class="sp-spec-line">มาตรฐานอะไหล่แท้โรงงาน PROTEX GROUP</div>';
+      if (!lines.length) return '<div class="sp-spec-line">มาตรฐานอะไหล่แท้โรงงาน PROTEX Group</div>';
       return lines
         .map((line) => {
           const isBullet = /^[-•]\s*/.test(line);

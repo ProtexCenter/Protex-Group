@@ -2160,7 +2160,7 @@
       <html lang="th">
       <head>
         <meta charset="utf-8">
-        <title>ใบสรุปคำสั่งซื้อ / ใบจัดของ ${esc(ord.ref)} — PROTEX GROUP</title>
+        <title>ใบสรุปคำสั่งซื้อ / ใบจัดของ ${esc(ord.ref)} — PROTEX Group</title>
         <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&display=swap" rel="stylesheet">
         <style>
           body { font-family: 'IBM Plex Sans Thai', sans-serif; margin: 24px; background: #FFF; color: #0F172A; font-size: 13px; }
@@ -2183,8 +2183,8 @@
           <div class="head">
             <div>
               <div style="font-size:18px;font-weight:800;color:#DC2626;">หจก.โพรเทคส์ แอคเซสโซรี อินดัสเตรียล</div>
-              <div style="color:#475569;margin-top:3px;">56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270</div>
-              <div style="color:#475569;">สายด่วนคลังอะไหล่: 085-392-4448 · LINE: protex000 · protexgroupa@gmail.com</div>
+              <div style="color:#475569;margin-top:3px;">56/360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270</div>
+              <div style="color:#475569;">สายด่วนคลังอะไหล่: 085-392-4448 · LINE: @protex000 · protexgroupa@gmail.com</div>
             </div>
             <div style="text-align:right;">
               <div style="display:inline-block;padding:4px 10px;border-radius:6px;background:#FEF2F2;color:#DC2626;font-weight:800;font-size:11px;">ใบสรุปคำสั่งซื้อ / ใบจัดของ (ORDER &amp; PACKING SLIP)</div>
@@ -3123,7 +3123,7 @@
       badge: 'แคมเปญพิเศษ',
       title: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
       adminTitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
-      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX GROUP',
+      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX Group',
       highlight: 'SPECIAL',
       offer: 'SPECIAL',
       validUntil: '2027-12-31',
@@ -3138,7 +3138,7 @@
       badge: 'รับสมัครงาน',
       title: 'รับสมัครงาน ติดต่อสอบถามได้เลย',
       adminTitle: 'รับสมัครงาน ติดต่อสอบถามได้เลย',
-      subtitle: 'ร่วมงานกับทีมวิศวกรรมและสายงานผลิต PROTEX GROUP ติดต่อสอบถามได้เลย',
+      subtitle: 'ร่วมงานกับทีมวิศวกรรมและสายงานผลิต PROTEX Group ติดต่อสอบถามได้เลย',
       highlight: 'CAREERS',
       offer: 'CAREERS',
       validUntil: '2027-12-31',
@@ -3153,7 +3153,7 @@
       badge: 'ติดต่อสอบถาม',
       title: 'ติดต่อสอบถาม',
       adminTitle: 'ติดต่อสอบถาม (ภาพปกอะไหล่และแพล้นท์)',
-      subtitle: 'ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX GROUP',
+      subtitle: 'ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX Group',
       highlight: 'PARTS',
       offer: 'PARTS',
       validUntil: '2027-12-31',
@@ -3183,7 +3183,7 @@
       badge: 'ติดต่อสอบถาม',
       title: 'ติดต่อสอบถาม',
       adminTitle: 'ติดต่อสอบถาม',
-      subtitle: 'ติดต่อสอบถามข้อมูลแพล้นท์และบริการ PROTEX GROUP',
+      subtitle: 'ติดต่อสอบถามข้อมูลแพล้นท์และบริการ PROTEX Group',
       highlight: 'CONTACT',
       offer: 'CONTACT',
       validUntil: '2027-12-31',
@@ -3977,7 +3977,7 @@
     openEditorModal(isNew ? 'เพิ่มคลิปวิดีโอโปรโมท' : `แก้ไขคลิปวิดีโอ: ${item.title}`, html, async (bodyEl) => {
       item.platform = bodyEl.querySelector('#fVdPlat').value;
       item.duration = bodyEl.querySelector('#fVdDur').value.trim();
-      item.title = bodyEl.querySelector('#fVdTitle').value.trim() || 'วิดีโอ PROTEX GROUP';
+      item.title = bodyEl.querySelector('#fVdTitle').value.trim() || 'วิดีโอ PROTEX Group';
       item.embedId = bodyEl.querySelector('#fVdEmbed').value.trim();
       item.url = bodyEl.querySelector('#fVdUrl').value.trim();
       item.thumbnail = bodyEl.querySelector('#fVdThumb').value.trim();
@@ -4175,7 +4175,7 @@
       isNew ? 'เพิ่มผลงานติดตั้งลูกค้าใหม่' : `แก้ไขผลงานติดตั้ง: ${item.company}`,
       html,
       async (bodyEl) => {
-        item.company = bodyEl.querySelector('#fInstComp').value.trim() || 'ลูกค้า PROTEX GROUP';
+        item.company = bodyEl.querySelector('#fInstComp').value.trim() || 'ลูกค้า PROTEX Group';
         item.model = bodyEl.querySelector('#fInstModel').value.trim() || 'PT-2010RAP';
         item.province = bodyEl.querySelector('#fInstProv').value.trim() || 'จ.สมุทรปราการ';
         item.region = bodyEl.querySelector('#fInstReg').value;
@@ -5705,7 +5705,7 @@
             </div>
             <div class="adm-field adm-field--emerald">
               <label for="fSetHours">เวลาทำการ</label>
-              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:00 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)')}">
+              <input type="text" id="fSetHours" class="adm-input" value="${esc(s.hours || 'จันทร์ – เสาร์ 08:30 – 17:30 น. (Service หลังการขายพร้อมดูแล 19/7)')}">
             </div>
             ${buildSectionHeader('sapphire', 'ช่องทางติดต่อหลัก 4 ช่องทาง (Direct Contact Channels)', 'ซิงก์กับการ์ดติดต่อทั้ง 4 ใบและปุ่มคัดลอกอัตโนมัติ', '4 CHANNELS')}
             <div class="adm-field adm-field--sapphire">
@@ -5722,7 +5722,7 @@
             </div>
             <div class="adm-field adm-field--emerald">
               <label for="fSetLineUrl">ลิงก์แอดไลน์ (LINE URL)</label>
-              <input type="url" id="fSetLineUrl" class="adm-input" value="${esc(s.lineUrl || 'https://line.me/ti/p/~protex000')}">
+              <input type="url" id="fSetLineUrl" class="adm-input" value="${esc(s.lineUrl || 'https://line.me/R/ti/p/@protex000')}">
             </div>
             <div class="adm-field adm-field--full adm-field--violet">
               <label for="fSetEmail">อีเมลฝ่ายขายและวิศวกรรม</label>
@@ -5730,7 +5730,7 @@
             </div>
             <div class="adm-field adm-field--full">
               <label for="fSetAddr">ที่อยู่สำนักงานใหญ่ &amp; โรงงานประกอบหลัก</label>
-              <textarea id="fSetAddr" class="adm-textarea">${esc(s.address || '56, 360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270')}</textarea>
+              <textarea id="fSetAddr" class="adm-textarea">${esc(s.address || '56/360 ม.1 ซอย วัดไตรสามัคคี 3 ตำบล บางเมืองใหม่ อำเภอเมืองสมุทรปราการ สมุทรปราการ 10270')}</textarea>
             </div>
             <div class="adm-field adm-field--full">
               <button type="submit" class="adm-btn adm-btn--red" style="align-self:start;">บันทึกข้อมูลติดต่อเว็บไซต์</button>
@@ -6158,7 +6158,7 @@
             <div class="adm-careers-card-head">
               <div>
                 <h2 class="adm-h3">ประกาศรับสมัครงานทั้งหมด (${jobs.length})</h2>
-                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">${activeJobsCount > 0 ? `กำลังเปิดรับสมัคร ${activeJobsCount} ตำแหน่งบนหน้าติดต่อสอบถาม` : 'ยังไม่มีตำแหน่งที่เปิดรับ (หน้าเว็บจะแสดงแจ้งเตือน LINE @protex00)'}</p>
+                <p class="adm-muted" style="font-size:0.84rem;margin-top:4px;">${activeJobsCount > 0 ? `กำลังเปิดรับสมัคร ${activeJobsCount} ตำแหน่งบนหน้าติดต่อสอบถาม` : 'ยังไม่มีตำแหน่งที่เปิดรับ (หน้าเว็บจะแสดงแจ้งเตือน LINE @protex000)'}</p>
               </div>
             </div>
 

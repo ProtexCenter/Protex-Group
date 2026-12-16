@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * PROTEX GROUP — UNIFIED BENTO CONFIGURATOR STUDIO (`frontend/js/configurator.js`)
+ * PROTEX Group — UNIFIED BENTO CONFIGURATOR STUDIO (`frontend/js/configurator.js`)
  * - Part 1: 1-Row Horizontal Compact Plant Model Selector Bar
  * - Part 2 (Left): Multi-Layer Structure Color Visualizer + Integrated Single-Row Color Dock
  * - Part 2 (Right): Unified Optional Equipment Checklist Rows + Single Live Price Engine Deck
@@ -1404,7 +1404,7 @@
         document.getElementById('quoteRefCode').textContent = currentDraftRef;
         const mailMsgEl = document.getElementById('quoteEmailStatusMsg');
         if (mailMsgEl) {
-          mailMsgEl.textContent = `ส่งคำขอเรียบร้อยแล้ว อยู่ระหว่างรอทีมงานตรวจสอบและจะส่งใบเสนอราคาฉบับทางการกลับไปยังอีเมล (${contact.email}) ที่ท่านแจ้งไว้ หากต้องการติดต่อด่วน โทร. 085-392-4448 หรือ LINE: protex000`;
+          mailMsgEl.textContent = `ส่งคำขอเรียบร้อยแล้ว อยู่ระหว่างรอทีมงานตรวจสอบและจะส่งใบเสนอราคาฉบับทางการกลับไปยังอีเมล (${contact.email}) ที่ท่านแจ้งไว้ หากต้องการติดต่อด่วน โทร. 085-392-4448 หรือ LINE: @protex000`;
         }
         const finalGrand = savedQuote ? (savedQuote.grandTotal || Math.round((savedQuote.total || total) * 1.07)) : fallbackGrandTotal;
         document.getElementById('quoteConfirmTotal').textContent = `ยอดประเมินเบื้องต้นสุทธิ (รวม VAT 7%): ${fmt(finalGrand)} (THB)`;

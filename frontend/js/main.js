@@ -565,7 +565,7 @@
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></svg>
           </button>
           <div style="display:flex;flex-direction:column;align-items:center;text-align:center;gap:8px;margin-bottom:20px;">
-            <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" width="112" height="38" style="object-fit:contain;">
+            <img src="assets/logo/protex-logo.png" alt="PROTEX Group" width="112" height="38" style="object-fit:contain;">
             <span class="chip chip--red" style="font-size:0.7rem;letter-spacing:0.06em;">PROTEX ADMIN SECURITY GATEWAY</span>
             <h2 id="ptxSecretAdminTitle" style="margin:4px 0 0;font-size:1.28rem;font-weight:800;color:#0F172A;">ยืนยันสิทธิ์ผู้ดูแลระบบ</h2>
             <p style="margin:0;font-size:0.84rem;color:#475569;">กรุณากรอกรหัสผ่านแอดมินเพื่อเข้าสู่ระบบจัดการเว็บไซต์ (Full CMS)</p>
@@ -1098,7 +1098,7 @@
       badge: 'แคมเปญพิเศษ',
       title: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
       adminTitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์',
-      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX GROUP',
+      subtitle: 'แคมเปญพิเศษ ส่วนลดสุดคุ้ม สำหรับลูกค้าที่สนใจซื้อ โรงงานผสมแอสฟัลต์ PROTEX Group',
       highlight: 'SPECIAL',
       offer: 'SPECIAL',
       validUntil: '2027-12-31',
@@ -1113,7 +1113,7 @@
       badge: 'รับสมัครงาน',
       title: 'รับสมัครงาน ติดต่อสอบถามได้เลย',
       adminTitle: 'รับสมัครงาน ติดต่อสอบถามได้เลย',
-      subtitle: 'ร่วมงานกับทีมวิศวกรรมและสายงานผลิต PROTEX GROUP ติดต่อสอบถามได้เลย',
+      subtitle: 'ร่วมงานกับทีมวิศวกรรมและสายงานผลิต PROTEX Group ติดต่อสอบถามได้เลย',
       highlight: 'CAREERS',
       offer: 'CAREERS',
       validUntil: '2027-12-31',
@@ -1128,7 +1128,7 @@
       badge: 'ติดต่อสอบถาม',
       title: 'ติดต่อสอบถาม',
       adminTitle: 'ติดต่อสอบถาม (ภาพปกอะไหล่และแพล้นท์)',
-      subtitle: 'ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX GROUP',
+      subtitle: 'ติดต่อสอบถามอะไหล่แท้และบริการแพล้นท์ PROTEX Group',
       highlight: 'PARTS',
       offer: 'PARTS',
       validUntil: '2027-12-31',
@@ -1158,7 +1158,7 @@
       badge: 'ติดต่อสอบถาม',
       title: 'ติดต่อสอบถาม',
       adminTitle: 'ติดต่อสอบถาม',
-      subtitle: 'ติดต่อสอบถามข้อมูลแพล้นท์และบริการ PROTEX GROUP',
+      subtitle: 'ติดต่อสอบถามข้อมูลแพล้นท์และบริการ PROTEX Group',
       highlight: 'CONTACT',
       offer: 'CONTACT',
       validUntil: '2027-12-31',
@@ -1447,7 +1447,7 @@
             <div class="showcase showcase-slide" id="fhSlide-${sIdx}" data-index="${sIdx}" data-model="${esc(m.id)}">
               <div class="stage-card glass">
                 <div class="stage-view stage-view--photo" data-tilt>
-                  <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="plant-corner-logo" width="130" height="34" loading="lazy" decoding="async">
+                  <img src="assets/logo/protex-logo.png" alt="PROTEX Group" class="plant-corner-logo" width="130" height="34" loading="lazy" decoding="async">
                   <img ${sIdx === 0 ? 'id="fhImage"' : ''} src="${esc(m.image)}" alt="${esc(m.imageAlt || m.name)}" width="2048" height="1536" loading="${sIdx === 0 ? 'eager' : 'lazy'}" decoding="async">
                 </div>
               </div>
@@ -1455,7 +1455,7 @@
                 ${GEARS_SVG}
                 <div class="plant-panel__head">
                   <div class="plant-panel__brand-bar">
-                    <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="plant-panel__logo" width="92" height="33" loading="lazy" decoding="async">
+                    <img src="assets/logo/protex-logo.png" alt="PROTEX Group" class="plant-panel__logo" width="92" height="33" loading="lazy" decoding="async">
                     <span class="plant-panel__series">${esc(m.series || 'INDUSTRIAL BATCH MIX SERIES')}</span>
                   </div>
                   <h3>${esc(m.name)}</h3>
@@ -1624,7 +1624,7 @@
               <span class="model-tab__body">
                 <span class="model-tab__top">
                   <span class="model-tab__name">${esc(m.name)}</span>
-                  <img src="assets/logo/protex-logo.png" alt="PROTEX GROUP" class="model-tab__brand-logo" width="70" height="18" loading="lazy" decoding="async">
+                  <img src="assets/logo/protex-logo.png" alt="PROTEX Group" class="model-tab__brand-logo" width="70" height="18" loading="lazy" decoding="async">
                 </span>
                 <span class="model-tab__meta">${esc(m.capacity)} ${esc(m.capacityUnit || 'T/H')} · ${esc(m.tagline || '')}</span>
               </span>
@@ -2126,7 +2126,7 @@
             : '';
         const telClean = item.phone ? String(item.phone).replace(/[^0-9+]/g, '') : '';
         const phoneBtn = item.phone ? `<a class="ptx-popup__btn-ghost" href="tel:${esc(telClean)}">โทร ${esc(item.phone)}</a>` : '';
-        const tag = item.isInstallation ? 'ผลงานติดตั้งจริง' : (item.code || item.province || 'PROTEX GROUP');
+        const tag = item.isInstallation ? 'ผลงานติดตั้งจริง' : (item.code || item.province || 'PROTEX Group');
         return `
           <div class="ptx-popup">
             <span class="ptx-popup__tag">${esc(tag)}</span>
@@ -2371,14 +2371,18 @@
     const renderEmptyState = () => {
       container.innerHTML = `
         <div class="careers-empty glass">
-          <h3 class="careers-empty__title">ตอนนี้ทางบริษัทยังไม่มีการรับสมัคร หากมีเราจะทำการแจ้งเตือนไปยังไลน์ @protex00</h3>
-          <p class="careers-empty__sub">ติดตามประกาศรับสมัครงานและข่าวสารล่าสุดจาก PROTEX GROUP ได้ทาง LINE Official Account</p>
+          <h3 class="careers-empty__title">ติดตามข่าวสารและโปรโมชั่นล่าสุดจาก PROTEX Group</h3>
+          <p class="careers-empty__sub">ไม่พลาดทุกโปรโมชั่น แคมเปญพิเศษ และข่าวสารอัปเดตจาก PROTEX Group ได้ทาง LINE Official Account และ Facebook</p>
           <div class="careers-empty__actions">
-            <a href="https://line.me/R/ti/p/@protex00" target="_blank" rel="noopener noreferrer" class="btn btn--red">
-              <span>เพิ่มเพื่อน LINE @protex00</span>
+            <a href="https://line.me/R/ti/p/@protex000" target="_blank" rel="noopener noreferrer" class="btn btn--red">
+              <span>เพิ่มเพื่อน LINE @protex000</span>
               <svg class="btn__arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6" /></svg>
             </a>
-            <button type="button" class="btn btn--glass" data-copy="@protex00">คัดลอกไอดี @protex00</button>
+            <a href="https://www.facebook.com/PROTEXGroup2002" target="_blank" rel="noopener noreferrer" class="btn btn--glass">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3h-3.1V9.1c0-.9.3-1.5 1.5-1.5h1.7V4.9c-.3 0-1.3-.1-2.5-.1-2.4 0-4.1 1.5-4.1 4.2V11H7.5v3h2.6v8h3.4Z" /></svg>
+              <span>ติดตาม Facebook</span>
+            </a>
+            <button type="button" class="btn btn--glass" data-copy="@protex000">คัดลอกไอดี @protex000</button>
           </div>
         </div>`;
     };
@@ -2500,7 +2504,7 @@
                 <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
               </div>
               <h4>ส่งใบสมัครงานเรียบร้อยแล้ว!</h4>
-              <p id="careerSuccessMsg">ฝ่ายบุคคล PROTEX GROUP ได้รับข้อมูลและไฟล์ผลงานของคุณแล้ว จะติดต่อกลับโดยเร็วที่สุด</p>
+              <p id="careerSuccessMsg">ฝ่ายบุคคล PROTEX Group ได้รับข้อมูลและไฟล์ผลงานของคุณแล้ว จะติดต่อกลับโดยเร็วที่สุด</p>
               <button type="button" class="btn btn--glass btn--sm" id="careerApplyAgainBtn">ส่งใบสมัครเพิ่มเติม</button>
             </div>
           </article>
@@ -2622,7 +2626,7 @@
           if (pickLabel) pickLabel.textContent = 'แตะเพื่อเลือกรูปภาพผลงาน / เรซูเม่';
           applyForm.hidden = true;
           if (successMsg) {
-            successMsg.textContent = `เลขที่ใบสมัคร ${out.id} · ฝ่ายบุคคล PROTEX GROUP ได้รับข้อมูลและผลงานของคุณเรียบร้อยแล้ว จะติดต่อกลับโดยเร็วที่สุด`;
+            successMsg.textContent = `เลขที่ใบสมัคร ${out.id} · ฝ่ายบุคคล PROTEX Group ได้รับข้อมูลและผลงานของคุณเรียบร้อยแล้ว จะติดต่อกลับโดยเร็วที่สุด`;
           }
           if (successBox) successBox.hidden = false;
           showToast(`ส่งใบสมัครงานสำเร็จ (${out.id})`);

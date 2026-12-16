@@ -1,6 +1,6 @@
 /**
  * ============================================================================
- * PROTEX GROUP — ENTRANCE AD POPUP (IMAGE-ONLY SWIPEABLE CAROUSEL)
+ * PROTEX Group — ENTRANCE AD POPUP (IMAGE-ONLY SWIPEABLE CAROUSEL)
  * & LIVE SITE-SETTINGS SYNC (`promo-popup.js`)
  * - Renders Ultra-Clear iOS 27 Liquid Glass Image-Only Swipeable Carousel Popup
  *   on `index.html` when enabled in `backend/data/popup.json` (Module 7 CMS)
@@ -432,11 +432,11 @@
       modal.id = 'ptxEntranceAdModal';
       modal.setAttribute('role', 'dialog');
       modal.setAttribute('aria-modal', 'true');
-      modal.setAttribute('aria-label', 'โฆษณาและโปรโมชั่น PROTEX GROUP');
+      modal.setAttribute('aria-label', 'โฆษณาและโปรโมชั่น PROTEX Group');
 
       const slidesHTML = slides
         .map((s, idx) => {
-          const imgTag = `<img src="${esc(s.image)}" alt="PROTEX GROUP PROMOTION ${idx + 1}" class="ptx-ad-modal__img" draggable="false">`;
+          const imgTag = `<img src="${esc(s.image)}" alt="PROTEX Group PROMOTION ${idx + 1}" class="ptx-ad-modal__img" draggable="false">`;
           const inner = s.link
             ? `<a href="${esc(s.link)}" class="ptx-ad-modal__link" data-slide-link>${imgTag}</a>`
             : imgTag;

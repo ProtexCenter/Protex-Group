@@ -1,12 +1,12 @@
 /**
  * ============================================================================
- * PROTEX GROUP — NETWORK-AWARE ANTI-COPY SHIELD & WATERMARK CLIENT ENGINE
+ * PROTEX Group — NETWORK-AWARE ANTI-COPY SHIELD & WATERMARK CLIENT ENGINE
  * ============================================================================
  * Automatically checks the user's network trust status against the server
  * (`GET /api/security/network-context`):
  *  - OUTSIDE Office (`PROTEX_5G`):
  *      1. Routes protected images through `/api/media?src=...` so the server
- *         bakes the `PROTEX GROUP • OFFICIAL PROPERTY` watermark directly into
+ *         bakes the `PROTEX Group • OFFICIAL PROPERTY` watermark directly into
  *         the binary image file (works identically on Express & Vercel).
  *      2. Activates the non-intrusive Client-Side Anti-Copy Shield (blocks
  *         right-click, drag-save, long-press save on mobile, and image copy).
@@ -175,7 +175,7 @@
           if (state.trustedOffice) return;
           if (isProtectedTarget(e.target)) {
             e.preventDefault();
-            showShieldNotice('รูปภาพลิขสิทธิ์ของ PROTEX GROUP — ไม่อนุญาตให้บันทึกหรือคัดลอก');
+            showShieldNotice('รูปภาพลิขสิทธิ์ของ PROTEX Group — ไม่อนุญาตให้บันทึกหรือคัดลอก');
           }
         },
         true
@@ -198,7 +198,7 @@
           if (state.trustedOffice) return;
           if (isProtectedTarget(e.target)) {
             e.preventDefault();
-            showShieldNotice('รูปภาพลิขสิทธิ์ของ PROTEX GROUP');
+            showShieldNotice('รูปภาพลิขสิทธิ์ของ PROTEX Group');
           }
         },
         true

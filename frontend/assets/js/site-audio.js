@@ -310,9 +310,9 @@
     pill.className = 'ptx-audio-pill';
     pill.id = 'ptxAudioPill';
     pill.setAttribute('role', 'region');
-    pill.setAttribute('aria-label', 'ควบคุมเพลงต้อนรับ PROTEX GROUP');
+    pill.setAttribute('aria-label', 'ควบคุมเพลงต้อนรับ PROTEX Group');
     pill.innerHTML = `
-      <div class="ptx-audio-pill__logo" title="PROTEX GROUP Welcome Music">
+      <div class="ptx-audio-pill__logo" title="PROTEX Group Welcome Music">
         <span class="ptx-audio-pill__emblem" aria-hidden="true">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 18V5l12-2v13"/>
