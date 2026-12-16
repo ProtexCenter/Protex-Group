@@ -661,7 +661,86 @@
     modal.classList.add('is-open');
   }
 
-  function renderAccessories() {
+  function syncAccessoryRow(row, item) {
+    if (!row || !item) return;
+    const qty = parseCleanInt(state.selected[item.id] || 0);
+    const selected = qty > 0;
+    const maxQty = getEffectiveMaxQty(item);
+    const unitLabel = item.unit || 'ชุด';
+
+    row.classList.toggle('is-selected', selected);
+    row.setAttribute('aria-checked', String(selected));
+
+    const head = row.querySelector('.studio-acc-row__head');
+    if (head) {
+      let pill = head.querySelector('.studio-acc-row__sel-pill');
+      if (selected) {
+        if (!pill) {
+          pill = document.createElement('span');
+          pill.className = 'studio-acc-row__sel-pill';
+          head.appendChild(pill);
+        }
+        pill.textContent = `เลือก ${qty} ${unitLabel}`;
+      } else if (pill) {
+        pill.remove();
+      }
+    }
+
+    const foot = row.querySelector('.studio-acc-row__foot');
+    if (foot) {
+      let hint = foot.querySelector('.studio-acc-row__unit-hint');
+      if (!selected) {
+        if (!hint) {
+          hint = document.createElement('span');
+          hint.className = 'studio-acc-row__unit-hint';
+          foot.appendChild(hint);
+        }
+        hint.textContent = `หน่วย: ${unitLabel}`;
+      } else if (hint) {
+        hint.remove();
+      }
+    }
+
+    const controls = row.querySelector('.studio-acc-row__controls');
+    if (controls) {
+      const checkEl = controls.querySelector('.studio-acc-row__check');
+      if (checkEl) checkEl.classList.toggle('is-checked', selected);
+
+      let stepper = controls.querySelector('.studio-stepper');
+      if (selected) {
+        if (!stepper) {
+          stepper = document.createElement('div');
+          stepper.className = 'studio-stepper';
+          stepper.setAttribute('role', 'group');
+          stepper.setAttribute('aria-label', `ปรับจำนวน ${item.name}`);
+          stepper.innerHTML = `<button type="button" data-step="-1" data-id="${esc(item.id)}" aria-label="ลดจำนวน">−</button><output class="tnum">${qty}</output><button type="button" data-step="1" data-id="${esc(item.id)}" aria-label="เพิ่มจำนวน">+</button>`;
+          if (checkEl) controls.insertBefore(stepper, checkEl);
+          else controls.prepend(stepper);
+        }
+        const out = stepper.querySelector('output');
+        if (out) out.textContent = String(qty);
+        const plusBtn = stepper.querySelector('[data-step="1"]');
+        if (plusBtn) plusBtn.disabled = qty >= maxQty;
+      } else if (stepper) {
+        stepper.remove();
+      }
+    }
+  }
+
+  function syncAllAccessoryRows() {
+    const grid = document.getElementById('accGrid');
+    if (!grid) return false;
+    const rows = grid.querySelectorAll('[data-acc]');
+    if (!rows.length) return false;
+    rows.forEach((row) => {
+      const id = row.dataset.acc;
+      const item = state.items.find((x) => x.id === id);
+      if (item) syncAccessoryRow(row, item);
+    });
+    return true;
+  }
+
+  function renderAccessories(forceRebuild = false) {
     const grid = document.getElementById('accGrid');
     if (!grid) return;
 
@@ -669,9 +748,17 @@
       state.category === 'ทั้งหมด' ? state.items : state.items.filter((i) => i.category === state.category);
 
     if (!visible.length) {
+      grid.dataset.renderedIds = '';
       grid.innerHTML = `<div class="empty-state glass" style="padding:28px 16px;"><p>ไม่มีอุปกรณ์เสริมในหมวดหมู่นี้</p></div>`;
       return;
     }
+
+    const nextIdsKey = visible.map((i) => i.id).join('|');
+    if (!forceRebuild && grid.dataset.renderedIds === nextIdsKey && grid.querySelector('[data-acc]')) {
+      syncAllAccessoryRows();
+      return;
+    }
+    grid.dataset.renderedIds = nextIdsKey;
 
     grid.innerHTML = visible
       .map((item) => {
@@ -681,7 +768,7 @@
         const descText = String(item.description || item.nameEn || '').trim();
         const iconSvg = getIconSvg(item.icon);
         const mediaHtml = item.image
-          ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="lazy">`
+          ? `<img src="${esc(item.image)}" alt="${esc(item.name)}" class="studio-acc-row__thumb" loading="eager" decoding="async">`
           : iconSvg;
         const unitLabel = esc(item.unit || 'ชุด');
 
@@ -756,7 +843,12 @@
     if (clamped === 0) delete state.selected[id];
     else state.selected[id] = clamped;
     renderCategoryFilters();
-    renderAccessories();
+    const existingRow = document.getElementById(`acc-${id}`);
+    if (existingRow) {
+      syncAccessoryRow(existingRow, item);
+    } else {
+      renderAccessories();
+    }
     updatePrices(true);
   }
 
